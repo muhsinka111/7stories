@@ -372,7 +372,7 @@ export async function GET(req: Request) {
     rid = new URL(req.url).searchParams.get("id");
   if (!rid) {
     const { rows } = await pool.query(
-      "select id,created_at,cost,payload->>'total' as duration,payload->>'resolution' as resolution,payload->>'aspect' as aspect,payload->>'model' as model,jsonb_array_length(payload->'parts') as remaining,payload->'story'->'sections' as scenes,payload->'story'->>'title' as title from seven.renders where owner_id=$1 and task is not null and (cost is null or cost>0) order by created_at desc limit 30",
+      "select id,created_at,cost,(payload->>'total')::int as duration,payload->>'resolution' as resolution,payload->>'aspect' as aspect,payload->>'model' as model,jsonb_array_length(payload->'parts') as remaining,payload->'story'->'sections' as scenes,payload->'story'->>'title' as title from seven.renders where owner_id=$1 and task is not null and (cost is null or cost>0) order by created_at desc limit 30",
       [uid],
     );
     return NextResponse.json({ pending: rows });
