@@ -1,9 +1,20 @@
 import type { Metadata } from "next";
-import { Page, Meta, H2, P, Ul, Li, Callout, A, Table } from "@/components/DocUI";
+import {
+  Page,
+  Meta,
+  H2,
+  P,
+  Ul,
+  Li,
+  Callout,
+  A,
+  Table,
+} from "@/components/DocUI";
 
 export const metadata: Metadata = {
   title: "AI models — 7stories",
-  description: "Choose the right AI image, video, and language model in 7stories. What each engine does and what it costs in credits.",
+  description:
+    "Choose the right AI image, video, and language model in 7stories. What each engine does and what it costs in credits.",
 };
 
 export default function Models() {
@@ -14,50 +25,36 @@ export default function Models() {
         title="AI models"
         lede="7stories lets you pick the engine for each job — image, video, and writing. Here’s how to choose."
       />
-      <H2>Image engines</H2>
-      <P>Used for the cover image. Good defaults, and a few special-purpose picks:</P>
-      <Ul>
-        <Li><strong>ChatGPT Image (GPT-4o)</strong> — default. Versatile, great for people and scenes.</Li>
-        <Li><strong>Nano Banana (Gemini 2.5 Flash)</strong> — best for <strong>consistent characters</strong> across scenes.</Li>
-        <Li><strong>Seedream 4.5</strong> — also excellent for character consistency and realism.</Li>
-        <Li><strong>Flux Pro Ultra</strong> — highest quality cinematic/artistic images.</Li>
-        <Li><strong>Ideogram V3</strong> — best at text/typography in the image.</Li>
-        <Li><strong>Recraft V3</strong> — great for illustration and brand assets.</Li>
-      </Ul>
       <H2>Video engines</H2>
-      <P>Used for the film. Most give cinematic motion — the main differences are speed, realism, and style:</P>
-      <Ul>
-        <Li><strong>Sora 2 (OpenAI)</strong> — default. Strong, expressive motion.</Li>
-        <Li><strong>Veo 3 (Google)</strong> — premium, cinematic realism.</Li>
-        <Li><strong>Seedance 2.5 / 2.0</strong> — advanced, controllable motion.</Li>
-        <Li><strong>Kling 1.6</strong> — great motion and realism.</Li>
-        <Li><strong>Wan, MiniMax, LTX, Hunyuan, Runway, Pika</strong> — more styles and speeds.</Li>
-      </Ul>
-      <H2>Language models</H2>
-      <P>Used for the writing. Pick by quality or speed:</P>
-      <Ul>
-        <Li><strong>GPT-4.1</strong> — default, best prose.</Li>
-        <Li><strong>Claude Sonnet 4 / Opus 4</strong> — strong reasoning and writing.</Li>
-        <Li><strong>Gemini 2.0 Flash</strong> — fast and reliable.</Li>
-        <Li><strong>o3-mini / GPT-4o mini</strong> — fastest and cheapest.</Li>
-      </Ul>
-      <H2>Cost in credits</H2>
+      <P>
+        Compare the movie portion of a five-second render. Writing and optional
+        cover art appear separately before you generate.
+      </P>
       <Table
-        head={["Output", "Credits"]}
+        head={["Resolution", "HappyWan", "HappyWan Prime"]}
         rows={[
-          ["Text story", "2–10 (by model)"],
-          ["+ Image", "+5"],
-          ["+ Video", "+25"],
+          ["480p", "$2.00", "$2.72"],
+          ["720p", "$4.00", "$5.60"],
+          ["1080p", "$8.00", "$11.20"],
         ]}
       />
-      <Callout type="info" title="Your model is always used">
-        The engine you pick in the dropdown is sent to the API exactly as chosen — 7stories
-        never swaps in a default behind your back.
-      </Callout>
-      <Callout type="tip" title="Related">
-        See the <A href="/docs/credits">credits guide</A>, or learn{" "}
-        <A href="/tutorials/best-ai-images">how to pick an image model</A> for your goal.
-      </Callout>
+      <H2>From a shot to a film</H2>
+      <P>
+        Choose 2 seconds to 10 minutes. For longer films, the writer plans
+        scenes of up to 45 seconds. Each new scene starts from the preceding
+        shot’s final frame. Appearance and voices can vary between scenes.
+      </P>
+      <P>
+        Open a completed movie in My studio and choose Extend movie. Describe
+        the next action and choose how much time to add. The original stays in
+        your studio.
+      </P>
+      <H2>Writing and cover art</H2>
+      <P>
+        Choose GPT-4o mini for economical scripts or GPT-4.1 for more detailed
+        direction. Optional cover art uses GPT Image 1 at medium quality.
+      </P>
+      <A href="/dashboard?create=video">Make a movie</A>
     </Page>
   );
 }

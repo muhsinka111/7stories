@@ -25,8 +25,8 @@ export interface CreditPack {
 
 export const CREDIT_PACKS: CreditPack[] = [
   { key: "pack_small", name: "Starter pack", credits: 100, usd: 5 },
-  { key: "pack_medium", name: "Creator pack", credits: 500, usd: 20, per: "best value" },
-  { key: "pack_large", name: "Studio pack", credits: 2000, usd: 60 },
+  { key: "pack_medium", name: "Creator pack", credits: 500, usd: 25 },
+  { key: "pack_large", name: "Studio pack", credits: 2000, usd: 100 },
 ];
 
 export function getCreditPack(key: string): CreditPack | undefined {

@@ -1,5 +1,6 @@
 # 7stories — pinned to Node 22 (Next.js 16 requires >=20.9)
 FROM node:22-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && apt-get clean
 WORKDIR /app
 
 COPY package*.json ./

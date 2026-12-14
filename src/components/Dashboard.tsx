@@ -1,4 +1,5 @@
 "use client";
+import RenderShelf from "./RenderShelf";
 
 import { useEffect, useMemo, useState } from "react";
 import { PLOTS } from "@/lib/plots";
@@ -299,7 +300,7 @@ export default function Dashboard() {
                     <ArrowUpRight />
                   </a>
                 ))}
-              </section>
+              </section><RenderShelf/>
             </>
           )}
           {view.name === "account" && <AccountPanel />}

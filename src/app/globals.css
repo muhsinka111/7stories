@@ -431,3 +431,31 @@ body {
 .work {
   overflow-x: clip;
 }
+.price7{display:grid;gap:12px;min-width:0;padding:17px;background:#0c0d0f;border:1px solid #ffffff20;border-radius:17px;font-size:13px;color:#ddd}
+.price7 legend{padding:0 7px;font-size:11px;text-transform:uppercase;letter-spacing:1.7px;color:#aaa}
+.price7>div{display:flex;gap:10px;justify-content:space-between}
+.price7 label{display:grid;gap:5px;flex:1;min-width:0}
+.price7 select{width:100%;padding:10px;border-radius:9px;color:white;background:#202124;border:1px solid #ffffff20}
+.price7 .engines7 button{display:grid;text-align:left;gap:3px;padding:12px;color:#ccc;flex:1;min-width:0;border:1px solid #ffffff30;border-radius:12px}
+.price7 .engines7 button[aria-pressed=true]{background:#ceff5612;color:#ceff56;border-color:#ceff56}
+.price7 .engines7 span{font-size:11px}
+.price7 .total7{padding-top:12px;border-top:1px solid #ffffff30;flex-wrap:wrap;color:white}
+.price7 b{color:#ceff56}
+.price7 small{font-size:12px;color:#aaa}
+.shelf7{display:flex;gap:14px;overflow:auto;margin:14px 0 34px;scrollbar-width:thin}
+.shelf7 a{flex:0 0 180px;display:grid;gap:5px;padding-bottom:12px}
+.shelf7 img{border-radius:12px;aspect-ratio:16/10;width:100%;object-fit:cover}
+.shelf7 small{color:#bbb}
+@media(max-width:460px){.price7{padding:12px}.price7 .engines7 button{padding:8px;font-size:12px}.price7 .engines7 b{word-break:normal}.work form .price7 *{overflow-wrap:normal}}
+.preset7{flex-wrap:wrap}
+.price7 .preset7 button{background:#24252b;padding:6px 10px;border-radius:18px;font-size:12px}
+.price7 .preset7 button:hover{color:#ceff56}
+.render7{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);padding:18px;gap:24px;border-radius:18px;background:#161719;margin:15px 0 28px}
+.render7 h3{font-size:23px;font-weight:650}
+.render7 video,.waiting7{width:100%;border-radius:14px;max-height:480px}
+.waiting7{display:grid;place-items:center;aspect-ratio:16/9;background:#242629;color:#ceff56}
+.render7 small,.render7 p{color:#b7bac2}
+.render7 details{margin:16px 0}
+.render7 summary{cursor:pointer}
+.render7 p{margin:10px 0}
+@media(max-width:850px){.render7{grid-template-columns:minmax(0,1fr)}}

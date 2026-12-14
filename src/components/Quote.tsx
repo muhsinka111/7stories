@@ -1,0 +1,158 @@
+import {
+  splitTime,
+  quote,
+  Selection,
+  usd,
+  cents,
+  qualities,
+  videoRates,
+} from "@/lib/rates";
+export default function Quote({
+  settings,
+  change,
+  disabled,
+  previous = 0,
+}: {
+  previous?: number;
+  settings: Selection;
+  change: (s: Selection) => void;
+  disabled: boolean;
+}) {
+  const price = quote(settings),
+    max = 600 - previous;
+  function duration(n: number) {
+    change({
+      ...settings,
+      duration: Math.max(2, Math.min(max, Math.round(n))),
+    });
+  }
+  return (
+    <fieldset disabled={disabled} className="price7">
+      <legend>Production settings</legend>
+      {price.motion > 0 && (
+        <>
+          <div className="engines7">
+            {Object.keys(videoRates).map((key) => (
+              <button
+                type="button"
+                key={key}
+                aria-pressed={key === settings.videoModel}
+                onClick={() => change({ ...settings, videoModel: key })}
+              >
+                <b>{key === "happywan" ? "HappyWan" : "HappyWan Prime"}</b>
+                <span>
+                  {key === "happywan" ? "Standard" : "Faster rendering"} ·{" "}
+                  {usd(cents(quote({ ...settings, videoModel: key }).motion))}
+                </span>
+              </button>
+            ))}
+          </div>
+          <label>
+            Output quality
+            <select
+              disabled={previous > 0}
+              value={settings.resolution}
+              onChange={(e) =>
+                change({ ...settings, resolution: e.target.value })
+              }
+            >
+              {qualities.map((q) => (
+                <option key={q} value={q}>
+                  {q} ·{" "}
+                  {usd(cents(quote({ ...settings, resolution: q }).motion))}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="settings7">
+            <label>
+              {previous ? "Add minutes" : "Minutes"}
+              <select
+                value={Math.floor(settings.duration / 60)}
+                onChange={(e) =>
+                  duration(+e.target.value * 60 + (settings.duration % 60))
+                }
+              >
+                {Array.from({ length: Math.floor(max / 60) + 1 }, (_, i) => (
+                  <option key={i}>{i}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Seconds
+              <select
+                value={settings.duration % 60}
+                onChange={(e) =>
+                  duration(
+                    Math.floor(settings.duration / 60) * 60 +
+                      Number(e.target.value),
+                  )
+                }
+              >
+                {Array.from({ length: 60 }, (_, i) => i)
+                  .filter(
+                    (i) =>
+                      i + 60 * Math.floor(settings.duration / 60) >= 2 &&
+                      i + 60 * Math.floor(settings.duration / 60) <= max,
+                  )
+                  .map((n) => (
+                    <option key={n}>{n}</option>
+                  ))}
+              </select>
+            </label>
+          </div>
+          <div className="preset7">
+            {[5, 15, 45, 60, 180, 600]
+              .filter((t) => t <= max)
+              .map((n) => (
+                <button type="button" key={n} onClick={() => duration(n)}>
+                  {n < 60 ? n + "s" : n / 60 + "m"}
+                </button>
+              ))}
+          </div>
+          <small>
+            {previous > 0 ? "Existing film " + previous + "s + " : ""}
+            {settings.duration}s · {splitTime(settings.duration).length}{" "}
+            scene(s).{" "}
+            {settings.duration > 45
+              ? "A script links clips up to 45s each using their last frames. Rendering continues in My studio."
+              : ""}
+          </small>
+        </>
+      )}
+      <label>
+        Script model
+        <select
+          value={settings.model}
+          onChange={(e) => change({ ...settings, model: e.target.value })}
+        >
+          <option value="gpt-4o-mini">GPT-4o mini · Everyday</option>
+          <option value="gpt-4.1">GPT-4.1 · Detailed</option>
+        </select>
+      </label>
+      {price.motion > 0 && (
+        <div>
+          Movie with sound <span>{usd(cents(price.motion))}</span>
+        </div>
+      )}
+      {price.cover > 0 && (
+        <div>
+          GPT Image 1 · Medium <span>up to $0.72</span>
+        </div>
+      )}
+      <div>
+        Writing <span>up to {usd(Math.ceil(price.script * 800))}</span>
+      </div>
+      <div className="total7">
+        Maximum total{" "}
+        <b>
+          {usd(price.max)} · {price.max / 5} credits
+        </b>
+      </div>
+      <small>
+        We reserve the maximum and return unused credits after generation. Final
+        cost depends on OpenAI token use.
+      </small>
+    </fieldset>
+  );
+}

@@ -1,4 +1,8 @@
 "use client";
+import Quote from "./Quote"
+import {quote,usd} from "@/lib/rates"
+import {render} from "@/lib/render"
+
 import { useState } from "react";
 import { Upload, X, ArrowUpRight } from "lucide-react";
 import { films } from "@/lib/films";
@@ -13,11 +17,12 @@ export default function MovieMaker({
   ready: boolean;
 }) {
   const f = films[index];
+  const [settings,change]=useState({videoModel:index===11?"happywan-prime":"happywan",model:"gpt-4o-mini",resolution:"480p",duration:index===0?10:index===6?15:5,assetMode:"video"})
   const [photos, set] = useState<string[]>([]),
     [busy, wait] = useState(""),
     [note, say] = useState(""),
     [prompt, write] = useState(f?.[3] || ""),
-    [length, time] = useState(index === 0 ? 10 : 5),
+
     [aspect, frame] = useState("16:9"),
     [url, show] = useState(""),
     [saved, mark] = useState("");
@@ -54,10 +59,10 @@ export default function MovieMaker({
       createdAt: now,
       updatedAt: now,
       audience: "family" as const,
-      assetMode: "video" as const,
+
       plotKey: "the-quest" as const,
       status: "draft" as const,
-      duration: length,
+      ...settings,assetMode:"video" as const,
       aspectRatio: aspect,
       category,
     };
@@ -78,26 +83,14 @@ export default function MovieMaker({
         say("Sign in before generating. Save your draft before leaving.");
         return;
       }
-      const res = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...brief,
-          company: title,
-          referenceImages: photos,
-          videoModel: "alibaba/happy-wan/reference-to-video",
-          resolution: "720p",
-          tone: "warm",
-          style: "cinematic",
-        }),
-      });
+      const res=await render({...brief,company:title,referenceImages:photos,tone:"warm",style:"cinematic"} as typeof brief, wait)
       const data = await res.json();
       if (!res.ok) throw Error(data.message || "Movie generation failed.");
       const movie = data.story.assets?.find(
         (a: { kind: string }) => a.kind === "video",
       );
       if (!movie) throw Error("The provider returned no movie.");
-      show(movie.url);
+      show(movie.url);say("Movie ready · "+data.price+" charged. Open My studio to download or extend.");
       await saveCloud(true, { ...brief, story: data.story });
     } catch (e) {
       say((e as Error).message);
@@ -154,16 +147,7 @@ export default function MovieMaker({
         />
       </label>
       <div className="choices">
-        <select
-          aria-label="Length"
-          value={length}
-          disabled={!!busy}
-          onChange={(e) => time(+e.target.value)}
-        >
-          <option value="5">5 seconds</option>
-          <option value="10">10 seconds</option>
-        </select>
-        <select
+        Frame         <select
           aria-label="Frame"
           disabled={!!busy}
           value={aspect}
@@ -173,12 +157,11 @@ export default function MovieMaker({
             <option key={s}>{s}</option>
           ))}
         </select>
-        HappyWan · 720p
-      </div>
+      </div><Quote settings={settings} change={change} disabled={!!busy}/>
       <p>
         Use photos you have permission to share. Put your main subject first.{" "}
         {ready
-          ? "Generating sends your photos to fal."
+          ? "Generating sends your photos to Alibaba Cloud."
           : "Live generation is awaiting setup. You can save a draft now."}
       </p>
       <div className="choices">
@@ -195,7 +178,7 @@ export default function MovieMaker({
             disabled={!!busy}
             onClick={() => submit(true)}
           >
-            Generate · {length * 5 + 4} credits
+            Generate · {usd(quote(settings).max)} max
           </button>
         )}
         {saved && (
@@ -204,8 +187,8 @@ export default function MovieMaker({
           </a>
         )}
       </div>
-      <p role="status">{busy || note}</p>
-      {url && <video src={url} controls playsInline />}
+      <p role="status">{busy || note}</p>{note.includes("credits")&&<a href="/credits">View credit packs →</a>}{note.startsWith("Sign in")&&<a href="/login">Sign in →</a>}
+      {url && <><video src={url} controls playsInline /><a href="/dashboard">Extend in My studio ↗</a></>}
     </div>
   );
 }

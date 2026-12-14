@@ -1,3 +1,4 @@
+import {reserve,finish} from "@/lib/billing";import {writing,cents} from "@/lib/rates";
 import { allowRequest, getUserFromToken } from "@/lib/supabase";
 import { getSessionToken } from "@/lib/session";
 import { NextResponse } from "next/server";
@@ -58,6 +59,9 @@ export async function POST(request: Request) {
     "Now expand this into a rich raw-material prompt for the story engine.",
   ].join("\n");
 
+  if(Buffer.byteLength(system+user)>11800)return NextResponse.json({error:"Please shorten your prompt."},{status:400})
+  const rid=await reserve(userAccount.id,3)
+  if(!rid)return NextResponse.json({error:"Insufficient credits."},{status:402})
   try {
     const res = await fetch(`${baseURL.replace(/\/$/, "")}/chat/completions`, {
       method: "POST",
@@ -67,24 +71,25 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({
         model,
-        temperature: 0.7,
+        max_completion_tokens:800,temperature: 0.7,
         messages: [
           { role: "system", content: system },
           { role: "user", content: user },
         ],
       }),
     });
-    if (!res.ok) {
+    if (!res.ok) {await finish(userAccount.id,rid,0);
       return NextResponse.json(
         { error: `Enhance failed (${res.status})` },
         { status: 502 },
       );
     }
     const data = await res.json();
+    const usage=data.usage;const amount=await finish(userAccount.id,rid,Math.min(3,cents(writing(model,usage.prompt_tokens,usage.prompt_tokens_details?.cached_tokens||0,usage.completion_tokens))))
     const prompt = data?.choices?.[0]?.message?.content?.trim();
     if (!prompt) return NextResponse.json({ error: "empty" }, { status: 502 });
-    return NextResponse.json({ ok: true, prompt });
-  } catch (e: any) {
+    return NextResponse.json({ ok: true, amount,prompt });
+  } catch (e: any) {await finish(userAccount.id,rid,0);
     return NextResponse.json(
       { error: e?.message ?? "enhance_error" },
       { status: 500 },

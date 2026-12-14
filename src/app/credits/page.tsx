@@ -1,3 +1,4 @@
+import {videoRates,usd,cents} from "@/lib/rates"
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PLANS, CREDIT_PACKS } from "@/lib/credits";
@@ -16,36 +17,9 @@ export default function CreditsPage() {
         <p className="mono text-xs uppercase tracking-[0.3em] text-[--accent] mt-8 mb-3">Pricing</p>
         <h1 className="text-3xl md:text-5xl font-black tracking-tight mb-3">Credits & plans</h1>
         <p className="text-[--muted] max-w-xl mb-12">
-          Every generation uses credits. Pick a plan for monthly credits, or buy a pack
-          of credits to top up anytime. Each credit covers a text story; images and films
-          cost more.
+          One credit is worth $0.05. Your first 50 credits are included. The studio shows your maximum before you generate and returns any unused balance.
         </p>
-
-        {/* Plans */}
-        <h2 className="text-sm uppercase tracking-widest text-[--muted] mb-4">Plans</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-14">
-          {PLANS.map((p) => (
-            <div
-              key={p.key}
-              className={`card p-7 flex flex-col ${p.highlight ? "border-[--accent]/60 shadow-[0_0_0_1px_var(--accent),0_0_30px_rgba(139,124,255,0.25)]" : ""}`}
-            >
-              {p.highlight && (
-                <span className="self-start text-[10px] uppercase tracking-widest mono px-2 py-0.5 rounded-full bg-[--accent]/20 text-[--accent] mb-3">Most popular</span>
-              )}
-              <h3 className="text-lg font-bold">{p.name}</h3>
-              <p className="text-sm text-[--muted] mb-4">{p.tagline}</p>
-              <div className="text-3xl font-black mb-1">
-                ${p.usd}
-                <span className="text-sm font-normal text-[--muted]">/month</span>
-              </div>
-              <p className="text-sm text-[--muted] mb-6">{p.creditsPerMonth.toLocaleString()} credits / mo</p>
-              <div className="mt-auto">
-                <BuyButton packageKey={`plan_${p.key}`} credits={p.creditsPerMonth} usd={p.usd} variant={p.highlight ? "primary" : "ghost"} />
-              </div>
-            </div>
-          ))}
-        </div>
-
+        <section className="grid sm:grid-cols-2 gap-5 mb-12">{["HappyWan","HappyWan Prime"].map((name,i)=><article key={name} className="card p-6"><h2 className="text-xl font-bold">{name}</h2><p className="text-sm mb-4">5 seconds · Video with sound</p>{["480p","720p","1080p"].map((q,j)=><p key={q} className="flex justify-between py-2 border-t border-white/10">{q}<b>{usd(cents(videoRates[i?"happywan-prime":"happywan"][j]*5))}</b></p>)}<p className="mt-4 text-sm">Plus writing · up to $0.03 with GPT-4o mini or $0.30 with GPT-4.1.</p><Link className="btn btn-primary mt-5" href="/dashboard?create=video">Open studio</Link></article>)}</section>
         {/* A-la-carte packs */}
         <h2 className="text-sm uppercase tracking-widest text-[--muted] mb-4">Credit packs</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

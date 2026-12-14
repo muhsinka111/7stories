@@ -16,8 +16,8 @@ import {
   Snowflake,
   LayoutGrid,
 } from "lucide-react";
-import { films } from "@/lib/films";
-import { PLOTS } from "@/lib/plots";
+import { films, seconds } from "@/lib/films";
+import Legend from "./Legend";
 import MovieMaker from "./MovieMaker";
 
 function Loop({ id, stop }: { id: string; stop: boolean }) {
@@ -72,7 +72,20 @@ export default function Cinema({ ready }: { ready: boolean }) {
     if (location.hash === "#examples")
       document.getElementById("movies")?.scrollIntoView();
   }, []);
-  const order = [1, 4, 3, 2, 0];
+  const [genre, choose] = useState("All");
+  const order = [11, 1, 7, 8, 6, 5, 9, 10, 4, 3, 2, 0].filter(
+    (i) =>
+      saved ||
+      genre === "All" ||
+      (
+        {
+          "Real life": [1, 2, 3, 5],
+          Animation: [0, 4, 7],
+          Creators: [8, 9, 10, 11],
+          Documentary: [6],
+        } as Record<string, number[]>
+      )[genre]?.includes(i),
+  );
   const list = order
     .map((_, i) => order[(first + i) % order.length])
     .filter((i) => !saved || favorites.includes(films[i][0]));
@@ -86,6 +99,7 @@ export default function Cinema({ ready }: { ready: boolean }) {
         <nav className={menu ? "navOpen" : ""} onClick={() => toggle(false)}>
           <a href="#movies">Movies</a>
           <a href="#how">How it works</a>
+          <a href="#legend">Our story</a>
           <a href="/credits">Pricing</a>
           <a href="/dashboard">
             <LayoutGrid />
@@ -139,7 +153,7 @@ export default function Cinema({ ready }: { ready: boolean }) {
           <div>
             <strong>{current[1]}</strong>
             <div className="lines">
-              {films.map((f, i) => (
+              {films.slice(0, 5).map((f, i) => (
                 <button
                   key={i}
                   aria-label={"Feature " + f[1]}
@@ -168,13 +182,15 @@ export default function Cinema({ ready }: { ready: boolean }) {
               <>
                 <button
                   aria-label="Previous movies"
-                  onClick={() => scroll((first + 4) % 5)}
+                  onClick={() =>
+                    scroll((first + order.length - 1) % order.length)
+                  }
                 >
                   <ArrowLeft />
                 </button>
                 <button
                   aria-label="Next movies"
-                  onClick={() => scroll((first + 1) % 5)}
+                  onClick={() => scroll((first + 1) % order.length)}
                 >
                   <ArrowRight />
                 </button>
@@ -182,8 +198,26 @@ export default function Cinema({ ready }: { ready: boolean }) {
             )}
           </div>
         </div>
+        {!saved && (
+          <div className="genres7">
+            {["All", "Real life", "Animation", "Creators", "Documentary"].map(
+              (g) => (
+                <button
+                  key={g}
+                  aria-pressed={genre === g}
+                  onClick={() => {
+                    choose(g);
+                    scroll(0);
+                  }}
+                >
+                  {g}
+                </button>
+              ),
+            )}
+          </div>
+        )}
         <div className="movieGrid">
-          {list.slice(0, saved ? 5 : 4).map((i) => {
+          {list.map((i) => {
             const [id, name, cat] = films[i],
               fav = favorites.includes(id);
             return (
@@ -197,7 +231,7 @@ export default function Cinema({ ready }: { ready: boolean }) {
                     <Loop id={id} stop={stop} />
                     <span>
                       <Play fill="white" />
-                      {i ? "0:05" : "0:10"}
+                      {"0:" + String(seconds(i)).padStart(2, "0")}
                     </span>
                   </button>
                   <button
@@ -224,7 +258,9 @@ export default function Cinema({ ready }: { ready: boolean }) {
                     <ArrowUpRight />
                   </button>
                 </div>
-                <small>{cat} · Studio sample</small>
+                <small>
+                  {cat} · {i === 11 ? "HappyWan Prime" : "HappyWan"}
+                </small>
               </article>
             );
           })}
@@ -245,7 +281,7 @@ export default function Cinema({ ready }: { ready: boolean }) {
             [
               PenLine,
               "Tell your story",
-              "Describe one moment, from a first dance to a dragon ride. Choose five or ten seconds.",
+              "Describe one moment, from a first dance to a dragon ride. Choose 2 seconds to 10 minutes.",
             ],
             [
               Clapperboard,
@@ -265,38 +301,50 @@ export default function Cinema({ ready }: { ready: boolean }) {
           <ArrowUpRight />
         </button>
       </section>
-      <section id="plots">
-        <h2>Why seven stories?</h2>
-        <p>
-          Long before cinema, a storyteller could send someone into the woods
-          and bring them home changed. Christopher Booker called this Voyage and
-          Return. Explore his seven plots and choose one for your script.
-        </p>
-        {PLOTS.map((p, i) => (
-          <details key={p.key}>
-            <summary>
-              0{i + 1}　{p.title}
-            </summary>
-            <p>
-              {p.oneLiner}{" "}
-              {
-                [
-                  "A child faces the frost giant who stole the village fire.",
-                  "A stray becomes the town’s celebrated sleigh dog.",
-                  "Two friends cross the mountains to return a lost present.",
-                  "A girl steps inside a snow globe and returns home ready to forgive.",
-                  "Mixed-up gift tags bring two feuding families to the same table.",
-                  "A king hoards every candle and spends the longest night alone.",
-                  "A lonely toymaker opens his shutters and welcomes the village in.",
-                ][i]
-              }
-            </p>
-            <a href={"/dashboard?create=text&plot=" + p.key}>
-              Write this story <ArrowRight />
-            </a>
-          </details>
-        ))}
+      <section className="uses7">
+        <h2>What will you make next?</h2>
+        <div>
+          {[
+            [
+              8,
+              "Podcast teaser",
+              "Open with a punchline. Frame the speaker vertically for a 5-second Reel.",
+            ],
+            [
+              6,
+              "History in 15 seconds",
+              "Write three facts. Pair each one with a scene and a short voiceover for YouTube Shorts.",
+            ],
+            [
+              9,
+              "Music video",
+              "Start with your own lyric. Give the camera one move to follow through the chorus.",
+            ],
+          ].map(([i, title, desc]) => (
+            <article key={i}>
+              <button onClick={() => open(+i)}>
+                <img
+                  src={"/films/" + films[+i][0] + ".webp"}
+                  alt={"Play " + title}
+                />
+                <Play />
+              </button>
+              <h3>{title}</h3>
+              <p>{desc}</p>
+              <button onClick={() => start(+i)}>
+                Use this idea <ArrowUpRight />
+              </button>
+            </article>
+          ))}
+        </div>
       </section>
+      <Legend paused={paused} />
+      <div className="end7">
+        <h2>Your turn to tell a story.</h2>
+        <button className="primary" onClick={() => start(-1)}>
+          Make my movie <ArrowRight />
+        </button>
+      </div>
       <footer>
         <a href="/dashboard">My studio</a>
         <a href="/templates">Templates</a>
@@ -334,8 +382,9 @@ export default function Cinema({ ready }: { ready: boolean }) {
               <div>
                 <h2>{films[watch][1]}</h2>
                 <small>
-                  7stories studio sample · HappyWan · {watch ? "5" : "10"}{" "}
-                  seconds
+                  7stories studio sample ·{" "}
+                  {watch === 11 ? "HappyWan Prime" : "HappyWan"} ·{" "}
+                  {seconds(watch)} seconds
                 </small>
               </div>
               <button className="primary" onClick={() => start(watch)}>

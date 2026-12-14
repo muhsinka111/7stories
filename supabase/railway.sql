@@ -62,3 +62,41 @@ returns boolean language sql security definer set search_path='' as $$
 $$;
 revoke all on function seven.allow_request(text,integer) from public;
 grant execute on function seven.allow_request(text,integer) to seven_api;
+
+-- One credit = five US cents. Keep fractional credits for cent settlement.
+do $$ begin
+ if exists(select from information_schema.columns where table_schema='seven' and table_name='profiles' and column_name='credits' and data_type='integer') then
+ alter table seven.profiles alter column credits type numeric(14,2);
+ end if;
+end $$;
+create table if not exists seven.renders(
+ id uuid primary key default gen_random_uuid(), owner_id uuid not null references seven.profiles(id) on delete cascade,
+ held integer not null check(held>0), cost integer, task text, payload jsonb, created_at timestamptz default now()
+);
+create index if not exists renders_owner on seven.renders(owner_id,created_at);
+grant select,update(task,payload) on seven.renders to seven_api;
+create or replace function seven.reserve_render(uid uuid,amount integer) returns uuid language plpgsql security definer set search_path='' as $$
+declare rid uuid;
+begin
+ update seven.profiles set credits=credits-amount/5.0 where id=uid and credits>=amount/5.0;
+ if not found then return null; end if;
+ insert into seven.renders(owner_id,held) values(uid,amount) returning id into rid;
+ return rid;
+end $$;
+create or replace function seven.finish_render(uid uuid,rid uuid,charge integer) returns integer language plpgsql security definer set search_path='' as $$
+declare balance integer;
+begin
+ update seven.renders set cost=charge where id=rid and owner_id=uid and cost is null and charge between 0 and held returning held-charge into balance;
+ if found then update seven.profiles set credits=credits+balance/5.0 where id=uid; end if;
+ return (select cost from seven.renders where id=rid and owner_id=uid);
+end $$;
+revoke all on function seven.reserve_render(uuid,integer),seven.finish_render(uuid,uuid,integer) from public;
+grant execute on function seven.reserve_render(uuid,integer),seven.finish_render(uuid,uuid,integer) to seven_api;
+notify pgrst,'reload schema';
+
+-- Movie bytes are accessed by the authenticated app server only.
+create table if not exists seven.movies(
+ id uuid primary key references seven.renders(id) on delete cascade,
+ media bytea not null, created_at timestamptz default now()
+);
+alter table seven.movies add column if not exists last_task text;

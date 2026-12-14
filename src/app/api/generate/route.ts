@@ -1,9 +1,16 @@
+import { wan, advance } from "@/lib/wan";
+import { frame, pool } from "@/lib/movies";
+import { splitTime } from "@/lib/rates";
 import { NextResponse } from "next/server";
 import { generateStory } from "@/lib/story";
-import { MediaConfigError } from "@/lib/media";
-import { allowRequest, getSupabaseAdmin, getUserFromToken } from "@/lib/supabase";
+import {
+  allowRequest,
+  getSupabaseAdmin,
+  getUserFromToken,
+} from "@/lib/supabase";
 import { getSessionToken } from "@/lib/session";
-import { creditCost } from "@/lib/models";
+import { quote, cents, usd } from "@/lib/rates";
+import { reserve, finish } from "@/lib/billing";
 
 /**
  * POST /api/generate
@@ -17,20 +24,42 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
   }
 
-  const { plotKey, facts, company, tone, audience, category, style, format, videoModel, imageModel, model, referenceImages, language, aspectRatio, resolution, seed, assetMode, docIds } = body ?? {};
+  const {
+    plotKey,
+    facts,
+    company,
+    tone,
+    audience,
+    category,
+    style,
+    format,
+    videoModel,
+    imageModel,
+    model,
+    referenceImages,
+    language,
+    aspectRatio,
+    resolution,
+    seed,
+    assetMode,
+    docIds,
+  } = body ?? {};
 
   if (typeof plotKey !== "string" || typeof facts !== "string") {
     return NextResponse.json(
       { error: "plotKey and facts are required" },
-      { status: 400 }
+      { status: 400 },
     );
   }
   if (!facts.trim()) {
     return NextResponse.json({ error: "facts_required" }, { status: 400 });
   }
 
-  if (Array.isArray(referenceImages) && referenceImages.length>50) return NextResponse.json({error:"too_many_photos",message:"Select up to 50 photos."},{status:400})
-  const duration=body.duration===10?10:5
+  if (Array.isArray(referenceImages) && referenceImages.length > 50)
+    return NextResponse.json(
+      { error: "too_many_photos", message: "Select up to 50 photos." },
+      { status: 400 },
+    );
   // Attach uploaded document text as story context when the user supplies docIds.
   let mergedFacts: string = facts;
   if (Array.isArray(docIds) && docIds.length) {
@@ -56,64 +85,241 @@ export async function POST(request: Request) {
   if (!user) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  const mode: string = ["text", "image", "video", "both"].includes(assetMode) ? assetMode : "text";
-  const cost =
-    Math.max(1,creditCost(model)) +
-    (mode === "image" || mode === "both" ? 5 : 0) +
-    (mode === "video" || mode === "both" ? (duration===10 && (!videoModel || videoModel==="alibaba/happy-wan/reference-to-video") ? 50 : 25) : 0);
-  const supabase = getSupabaseAdmin();
-  const { data: prof } = await supabase
-    .from("profiles")
-    .select("credits")
-    .eq("id", user.id)
-    .maybeSingle();
-  const credits = prof?.credits ?? 0;
-  if (credits < cost) {
-    return NextResponse.json(
-      { error: "insufficient_credits", credits, cost, message: `You need ${cost} credits but have ${credits}.` },
-      { status: 402 }
+  const s = {
+    assetMode: assetMode ?? "text",
+    duration: body.duration ?? 5,
+    videoModel: videoModel ?? "happywan",
+    model: model ?? "gpt-4o-mini",
+    resolution: resolution ?? "480p",
+  };
+  let previous = 0;
+  if (body.extend) {
+    const { rows } = await pool.query(
+      "select payload from seven.renders join seven.movies using(id) where id=$1 and owner_id=$2 and cost>0",
+      [body.extend, user.id],
     );
+    if (!rows[0] || !["video", "both"].includes(s.assetMode))
+      return fail("Choose your own completed movie.", 400);
+    const source = rows[0].payload;
+    previous = source.total;
+    mergedFacts =
+      "Previous film: " +
+      source.story.title +
+      "\nFinal scene: " +
+      JSON.stringify(source.story.sections.slice(-1)).slice(0, 1600) +
+      "\nContinue with: " +
+      mergedFacts;
+    if (
+      previous + s.duration > 600 ||
+      source.resolution !== s.resolution ||
+      source.aspect !== aspectRatio
+    )
+      return fail(
+        "Keep the original resolution and frame. Maximum total is ten minutes.",
+        400,
+      );
   }
-
+  let price;
   try {
-    if(!await allowRequest("generate:"+user.id,60))return NextResponse.json({error:"rate_limited",message:"Please try again later."},{status:429});
-    const story = await generateStory({
-      plotKey,
-      facts: mergedFacts,
-      company: typeof company === "string" ? company : "",
-      tone,
-      audience,
-      category: typeof category === "string" ? category : undefined,
-      style: typeof style === "string" ? style : undefined,
-      format: ["story", "book", "poem", "letter"].includes(format) ? format : undefined,
-      videoModel: typeof videoModel === "string" ? videoModel : undefined,
-      imageModel: typeof imageModel === "string" ? imageModel : undefined,
-      referenceImages: Array.isArray(referenceImages) ? referenceImages.filter((x) => typeof x === "string") : undefined,
-      model: typeof model === "string" ? model : undefined,
-      language: typeof language === "string" ? language : undefined,
-      aspectRatio: typeof aspectRatio === "string" ? aspectRatio : undefined,
-      duration, resolution: typeof resolution === "string" ? resolution : undefined,
-      seed: typeof seed === "number" ? seed : undefined,
-      assetMode: ["text", "image", "video", "both"].includes(assetMode)
-        ? assetMode
-        : "text",
-    });
-    // Deduct credits only on full success (text + any requested media).
-    await supabase
-      .from("profiles")
-      .update({ credits: Math.max(0, credits - cost) })
-      .eq("id", user.id);
-    return NextResponse.json({ ok: true, story, cost, creditsLeft: Math.max(0, credits - cost) });
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : "unknown error";
-    const isConfig = msg.includes("OPENAI_API_KEY");
-    const isMediaConfig = err instanceof MediaConfigError;
+    price = quote(s);
+  } catch {
+    return fail("Unsupported model or format.", 400);
+  }
+  if (body.maxCents !== price.max)
+    return fail("Price changed. Refresh the page to review it.", 409);
+  if (!(await allowRequest("generate:" + user.id, 60)))
+    return fail("Try again later.", 429);
+  const uid = user.id,
+    db = getSupabaseAdmin(),
+    rid = await reserve(uid, price.max);
+  if (!rid)
     return NextResponse.json(
       {
-        error: isConfig ? "config_missing" : isMediaConfig ? "media_config_missing" : "generation_failed",
-        message: "Generation failed. Check provider settings and available credits.",
+        error: "insufficient_credits",
+        message:
+          "You need " +
+          price.max / 5 +
+          " credits (" +
+          usd(price.max) +
+          ") for this selection.",
       },
-      { status: isConfig ? 503 : isMediaConfig ? 503 : 502 }
+      { status: 402 },
+    );
+  let spent = 0;
+  try {
+    const story = await generateStory(
+      {
+        scenes: price.motion ? splitTime(s.duration) : undefined,
+        plotKey,
+        facts: mergedFacts,
+        company: company || "",
+        tone,
+        audience,
+        category,
+        style,
+        format,
+        model: s.model,
+        language,
+        seed,
+        assetMode: "text",
+      },
+      (cost) => (spent += cost),
+    );
+    story.assets = [];
+    if (price.cover) {
+      const response = await fetch(
+        "https://api.openai.com/v1/images/generations",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + process.env.OPENAI_API_KEY,
+          },
+          body: JSON.stringify({
+            model: "gpt-image-1",
+            quality: "medium",
+            size:
+              aspectRatio === "16:9"
+                ? "1536x1024"
+                : aspectRatio === "9:16"
+                  ? "1024x1536"
+                  : "1024x1024",
+            prompt: (
+              style +
+              " cinematic poster without lettering. " +
+              story.hook
+            ).slice(0, 450),
+            output_format: "jpeg",
+          }),
+        },
+      );
+      const result = await response.json();
+      if (!response.ok || !result.data?.[0]?.b64_json || !result.usage)
+        throw Error("Image failed");
+      spent +=
+        (result.usage.input_tokens * 5 + result.usage.output_tokens * 40) / 1e6;
+      story.assets.push({
+        kind: "image",
+        url: "data:image/jpeg;base64," + result.data[0].b64_json,
+        provider: "OpenAI",
+      });
+    }
+    if (price.motion) {
+      const refs = Array.isArray(referenceImages) ? referenceImages : [];
+      if (
+        refs.some(
+          (x) =>
+            typeof x !== "string" ||
+            !/^data:image\/(jpeg|png|webp);base64,|^https:\/\//.test(x),
+        )
+      )
+        throw Error("Invalid photo");
+      const parts = splitTime(s.duration);
+      const aspect = ["16:9", "9:16", "1:1", "4:3"].includes(aspectRatio)
+        ? aspectRatio
+        : "16:9";
+      if (story.sections.length !== parts.length)
+        throw Error("Scene count mismatch");
+      const prompts = story.sections.map((section) =>
+        [style, language, section.body].filter(Boolean).join("\n"),
+      );
+      const prompt = [
+        previous
+          ? "Continue from this exact frame."
+          : refs.length
+            ? "Use Image 1 as the main character. Match the other reference images in order."
+            : "",
+        prompts[0],
+      ]
+        .filter(Boolean)
+        .join("\n")
+        .slice(0, 20000);
+      const job = await wan("services/aigc/video-generation/video-synthesis", {
+        model: s.videoModel,
+        input: {
+          prompt,
+          ...(previous
+            ? {
+                media: [{ url: await frame(body.extend), type: "first_frame" }],
+              }
+            : refs.length
+              ? { media: refs.map((url) => ({ url, type: "reference_image" })) }
+              : {}),
+        },
+        parameters: {
+          duration: parts[0],
+          ratio: previous ? "adaptive" : aspect,
+          resolution: s.resolution.toUpperCase(),
+          audio: true,
+        },
+      });
+      if (!job.task_id) throw Error("Submission failed");
+      const { error } = await db
+        .from("renders")
+        .update({
+          task: job.task_id,
+          payload: {
+            story,
+            spent,
+            motion: price.motion,
+            model: s.videoModel,
+            aspect,
+            resolution: s.resolution,
+            parts,
+            previous: body.extend || null,
+            total: previous + s.duration,
+            prompts,
+          },
+        })
+        .eq("id", rid)
+        .eq("owner_id", uid);
+      if (error) throw Error("Storage failed");
+      return NextResponse.json({ rid }, { status: 202 });
+    }
+    const amount = await finish(uid, rid, Math.min(price.max, cents(spent)));
+    return NextResponse.json({ story, cost: amount / 5, price: usd(amount) });
+  } catch (e) {
+    await finish(uid, rid, 0);
+    return fail(
+      e instanceof Error && e.message === "prompt_limit"
+        ? "Shorten your brief or remove a document."
+        : "Generation failed. Your reservation was released.",
+      502,
     );
   }
+}
+function fail(message: string, status: number) {
+  return NextResponse.json({ message }, { status });
+}
+export async function GET(req: Request) {
+  const user = await getUserFromToken(await getSessionToken());
+  if (!user) return fail("Sign in to view renders.", 401);
+  const uid = user.id,
+    rid = new URL(req.url).searchParams.get("id");
+  if (!rid) {
+    const { rows } = await pool.query(
+      "select id,created_at,cost,payload->>'total' as duration,payload->>'resolution' as resolution,payload->>'aspect' as aspect,payload->>'model' as model,jsonb_array_length(payload->'parts') as remaining,payload->'story'->'sections' as scenes,payload->'story'->>'title' as title from seven.renders where owner_id=$1 and task is not null and (cost is null or cost>0) order by created_at desc limit 30",
+      [uid],
+    );
+    return NextResponse.json({ pending: rows });
+  }
+  if (!/^[a-f0-9-]{36}$/i.test(rid)) return fail("Invalid movie.", 400);
+  const { rows } = await pool.query(
+    "select cost,payload from seven.renders where id=$1 and owner_id=$2 and task is not null",
+    [rid, uid],
+  );
+  if (!rows.length) return fail("No such movie.", 404);
+  const { cost, payload } = rows[0];
+  if (cost === null) {
+    void advance(rid).catch(() => {});
+    return NextResponse.json({ rid }, { status: 202 });
+  }
+  if (!cost) return fail("Render failed. Credits released.", 410);
+  const story = payload.story;
+  story.assets.push({
+    kind: "video",
+    url: "/api/movie?id=" + rid,
+    provider: payload.model,
+  });
+  return NextResponse.json({ story, cost: cost / 5, price: usd(cost) });
 }

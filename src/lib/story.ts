@@ -1,3 +1,4 @@
+import {writing} from "./rates";
 // The 7stories generation engine.
 // Takes a plot arc + raw facts and returns a structured, on-brand story built
 // on that arc's beats. Provider-agnostic (OpenAI-compatible chat endpoint).
@@ -27,7 +28,7 @@ export interface GenerateInput {
   /** Image aspect ratio (16:9, 1:1, 9:16, 4:3). */
   aspectRatio?: string;
   /** Video resolution (720p, 1080p, 4K). */
-  duration?: number;
+  scenes?: number[]; duration?: number;
   resolution?: string;
   /** Random seed for variation (regenerate/redesign). */
   seed?: number;
@@ -79,6 +80,7 @@ function toneLine(tone: GenerateInput["tone"]): string {
 }
 
 function buildSystemPrompt(plot: Plot, input: GenerateInput): string {
+  if(input.scenes)return `You are the screenwriter and continuity director of an original ${input.style||"cinematic"} film in ${input.language||"English"}. Write precise visual directions for HappyWan. Use the supplied brief, respect factual claims and keep cast, clothing, geography and lighting consistent. If a previous script is included continue after its final beat. Return strict JSON with title, hook, sections (array of heading and body strings), cta (empty). One section per clip, exactly ${input.scenes.length} in order. Clip lengths in seconds: ${input.scenes.join(", ")}. Each body is a self-contained shooting script with timed action, camera motion, exact spoken words if needed, ambience and a clear final frame that motivates the next shot. Use up to ${input.scenes.length>4?92:135} words per clip. Fit dialogue to duration. No headings in the video. End on a payoff.`
   const audience = getAudience(input.audience ?? "brand");
   const fmt = input.format ?? "story";
   const formatLine: Record<string, string> = {
@@ -119,6 +121,7 @@ function buildSystemPrompt(plot: Plot, input: GenerateInput): string {
 }
 
 function buildUserPrompt(plot: Plot, input: GenerateInput): string {
+  if(input.scenes)return input.facts;
   return [
     `RAW MATERIAL (only use this):`,
     input.facts.trim() || "(no raw material provided)",
@@ -175,7 +178,7 @@ function normalize(story: any): GeneratedStory {
 }
 
 /** Provider-aware chat call: routes to OpenAI, Anthropic, or Google by model. */
-async function chatLLM(provider: LlmProvider, model: string, system: string, user: string, seed?: number): Promise<string> {
+async function chatLLM(provider: LlmProvider, model: string, system: string, user: string, seed?: number, meter?:(cost:number)=>void,limit=1600): Promise<string> {
   if (provider === "anthropic") {
     const key = process.env.ANTHROPIC_API_KEY;
     if (!key) throw new Error("ANTHROPIC_API_KEY is not configured for Claude models.");
@@ -213,6 +216,7 @@ async function chatLLM(provider: LlmProvider, model: string, system: string, use
   }
 
   // default: openai
+  if(Buffer.byteLength(system+user)>11800)throw Error("prompt_limit");
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) throw new Error("OPENAI_API_KEY is not configured for OpenAI models.");
   const baseURL = process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1";
@@ -224,6 +228,7 @@ async function chatLLM(provider: LlmProvider, model: string, system: string, use
       temperature: 0.8,
       ...(seed ? { seed } : {}),
       response_format: { type: "json_object" },
+      max_completion_tokens:limit,
       messages: [
         { role: "system", content: system },
         { role: "user", content: user },
@@ -232,18 +237,19 @@ async function chatLLM(provider: LlmProvider, model: string, system: string, use
   });
   if (!res.ok) throw new Error(`Generation failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
   const data = await res.json();
+  if(!data.usage)throw Error("Missing usage");meter?.(writing(model,data.usage.prompt_tokens,data.usage.prompt_tokens_details?.cached_tokens||0,data.usage.completion_tokens));
   const content = data?.choices?.[0]?.message?.content ?? "";
   if (!content) throw new Error("Empty response from model");
   return content;
 }
 
 export async function generateStory(
-  input: GenerateInput
+  input: GenerateInput,meter?:(cost:number)=>void
 ): Promise<GeneratedStory> {
   const plot = getPlot(input.plotKey);
 
   const llm = getLlmModel(input.model ?? process.env.OPENAI_MODEL);
-  const content = await chatLLM(llm.provider, llm.key, buildSystemPrompt(plot, input), buildUserPrompt(plot, input), input.seed);
+  const content = await chatLLM(llm.provider, llm.key, buildSystemPrompt(plot, input), buildUserPrompt(plot, input), input.seed,meter,input.scenes&&input.scenes.length>4?4200:1600);
   const story = normalize(extractJSON(content));
 
   // Generate media assets when the user asked for image / video / both.

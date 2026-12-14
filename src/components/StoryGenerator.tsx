@@ -1,4 +1,8 @@
 "use client";
+import Quote from "./Quote"
+import {quote,usd} from "@/lib/rates"
+import {render} from "@/lib/render"
+
 
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -49,13 +53,13 @@ export default function StoryGenerator() {
   const [category, setCategory] = useState(CATEGORIES[0].key);
   const [style, setStyle] = useState("cinematic");
   const [format, setFormat] = useState("story");
-  const [videoModel, setVideoModel] = useState(VIDEO_MODELS[0].key);
-  const [imageModel, setImageModel] = useState(IMAGE_MODELS[0].key);
-  const [llmModel, setLlmModel] = useState(LLM_MODELS[0].key);
+  const [videoModel, setVideoModel] = useState("happywan");
+  const [imageModel] = useState(IMAGE_MODELS[0].key);
+  const [llmModel, setLlmModel] = useState("gpt-4o-mini");
   const [tone, setTone] = useState("professional");
   const [language, setLanguage] = useState("English");
   const [aspectRatio, setAspectRatio] = useState("16:9");
-  const [resolution, setResolution] = useState("720p");
+  const [resolution, setResolution] = useState("480p");
   const [duration, setDuration] = useState(5);
   const [preparing, setPreparing] = useState(false);
   const [platform, setPlatform] = useState("custom");
@@ -142,7 +146,7 @@ export default function StoryGenerator() {
     const f = films.find((f) => f[0] === q.get("sample"));
     setCategory("family");
     if (f) {
-      setSample(f[0]);
+      setSample(f[0]); if(f[0]==="orbit")setVideoModel("happywan-prime");
       setCompany(f[1]);
       setFacts(f[3]);
       setTone("warm");
@@ -155,7 +159,7 @@ export default function StoryGenerator() {
               ? "travel"
               : "family",
       );
-      setDuration(f[0] === "sleigh" ? 10 : 5);
+      setDuration(f[0] === "sleigh" ? 10 : f[0]==="rome"?15:5);
     }
     setArc(PLOTS.find((p) => p.key === q.get("plot"))?.key || "");
     if (q.get("draft"))
@@ -170,7 +174,7 @@ export default function StoryGenerator() {
             setCompany(s.title);
             setArc(s.plotKey);
             if (films.some((f) => f[0] === s.sample)) setSample(s.sample);
-            setDuration(s.duration || 5);
+            setDuration(s.duration || 5);setResolution(s.resolution||"480p");setLlmModel(s.model||"gpt-4o-mini");setVideoModel(s.videoModel||"happywan");
             setAspectRatio(s.aspectRatio || "16:9");
             setDraftId(s.id);
             const found = CATEGORIES.find((c) => c.key === s.category);
@@ -194,7 +198,7 @@ export default function StoryGenerator() {
         facts,
         createdAt: now,
         updatedAt: now,
-        assetMode: output,
+        assetMode: output,model:llmModel,videoModel,resolution,
         sample,
         duration,
         aspectRatio,
@@ -212,6 +216,7 @@ export default function StoryGenerator() {
       toast("Unable to save project", "error");
     }
   }
+  const settings={model:llmModel,videoModel,resolution,duration,assetMode:output}
   async function submit(body: any) {
     const authed = await isAuthed();
     if (!authed) {
@@ -225,11 +230,7 @@ export default function StoryGenerator() {
     setEditing(false);
     setPhase("Writing your story…");
     try {
-      const res = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
+      const res=await render({...body,...settings},setPhase)
       const data = await res.json();
       if (!res.ok) {
         if (data.error === "unauthorized") {
@@ -252,7 +253,7 @@ export default function StoryGenerator() {
         }
         return false;
       }
-      setStory(data.story);
+      setStory(data.story);setPhase(data.price+" charged");
       toast(
         data.cost
           ? `Your story is ready! (used ${data.cost} credits)`
@@ -345,7 +346,7 @@ export default function StoryGenerator() {
         return;
       }
       setFacts(data.prompt);
-      setEnhanceMsg("✨ Enhanced — review and tweak, then generate.");
+      setEnhanceMsg("Enhanced · "+usd(data.amount)+" charged");
     } catch {
       setEnhanceMsg("Enhance failed. Try again.");
     } finally {
@@ -427,7 +428,7 @@ export default function StoryGenerator() {
                 disabled={enhancing}
                 className="btn btn-ghost text-sm px-4 py-2 shrink-0 disabled:opacity-60"
               >
-                {enhancing ? "Enhancing…" : "✨ Enhance prompt"}
+                {enhancing ? "Enhancing…" : "Enhance · $0.03 max"}
               </button>
             </div>
             {enhanceMsg && (
@@ -599,8 +600,7 @@ export default function StoryGenerator() {
               </div>
             )}
             <p className="text-[11px] text-[--muted] mt-2">
-              HappyWan uses up to 50 photos in order. Other video models may use
-              only the first photo.
+              HappyWan uses up to 50 photos in order. Covers use the written brief.
             </p>
 
             {/* Character builder */}
@@ -678,69 +678,6 @@ export default function StoryGenerator() {
                 </button>
               ))}
             </div>
-          </div>
-
-          <div>
-            <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
-              Image engine
-            </label>
-            <select
-              value={imageModel}
-              onChange={(e) => setImageModel(e.target.value)}
-              className="w-full px-4 py-3 appearance-none cursor-pointer"
-            >
-              {IMAGE_MODELS.map((m) => (
-                <option key={m.key} value={m.key}>
-                  {m.label} — {m.vendor} ({m.hint})
-                </option>
-              ))}
-            </select>
-            <p className="text-[11px] text-[--muted] mt-1">
-              Used when output includes an image.
-            </p>
-          </div>
-
-          <div>
-            <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
-              Video engine
-            </label>
-            <select
-              value={videoModel}
-              onChange={(e) => {
-                setVideoModel(e.target.value);
-                setResolution("720p");
-              }}
-              className="w-full px-4 py-3 appearance-none cursor-pointer"
-            >
-              {VIDEO_MODELS.map((v) => (
-                <option key={v.key} value={v.key}>
-                  {v.label} — {v.vendor} ({v.hint})
-                </option>
-              ))}
-            </select>
-            <p className="text-[11px] text-[--muted] mt-1">
-              Choose HappyWan to use multiple photos.
-            </p>
-          </div>
-
-          <div>
-            <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
-              Language model
-            </label>
-            <select
-              value={llmModel}
-              onChange={(e) => setLlmModel(e.target.value)}
-              className="w-full px-4 py-3 appearance-none cursor-pointer"
-            >
-              {LLM_MODELS.map((m) => (
-                <option key={m.key} value={m.key}>
-                  {m.label} — {m.vendor} ({m.hint})
-                </option>
-              ))}
-            </select>
-            <p className="text-[11px] text-[--muted] mt-1">
-              Powers the writing. GPT-4.1 gives the best prose.
-            </p>
           </div>
 
           <div>
@@ -835,49 +772,14 @@ export default function StoryGenerator() {
                 </button>
               ))}
             </div>
-            <select
-              value={resolution}
-              onChange={(e) => setResolution(e.target.value)}
-              className="w-full px-4 py-3 appearance-none cursor-pointer"
-            >
-              {(videoModel === VIDEO_MODELS[0].key
-                ? ["720p", "1080p"]
-                : ["720p", "1080p", "4K"]
-              ).map((s) => (
-                <option key={s} value={s}>
-                  {s === "4K"
-                    ? "4K Ultra HD"
-                    : s === "1080p"
-                      ? "1080p Full HD"
-                      : "720p HD"}
-                </option>
-              ))}
-            </select>
-            <p className="text-[11px] text-[--muted] mt-1">
-              HappyWan supports landscape, square and portrait movies.
-            </p>
           </div>
-
-          {videoModel === VIDEO_MODELS[0].key &&
-            (output === "video" || output === "both") && (
-              <label>
-                Movie length
-                <select
-                  value={duration}
-                  onChange={(e) => setDuration(Number(e.target.value))}
-                  className="w-full p-3"
-                >
-                  <option value={5}>5 seconds · 25 video credits</option>
-                  <option value={10}>10 seconds · 50 video credits</option>
-                </select>
-              </label>
-            )}
+          <Quote settings={settings} disabled={loading} change={s=>{setDuration(s.duration);setLlmModel(s.model);setVideoModel(s.videoModel);setResolution(s.resolution)}}/>
           <button
             type="submit"
             disabled={loading || preparing}
             className="btn btn-primary w-full justify-center disabled:opacity-60"
           >
-            {loading ? phase || "Working…" : "✨ Generate my story"}
+            {loading ? phase || "Working…" : "Generate · "+usd(quote(settings).max)+" max"}
           </button>
 
           {error && (
@@ -929,7 +831,7 @@ export default function StoryGenerator() {
                   className="btn btn-ghost text-sm px-3 py-1.5 disabled:opacity-60"
                   title="Re-run with a new seed for a fresh variation"
                 >
-                  🎲 Regenerate
+                  Regenerate · {usd(quote(settings).max)} max
                 </button>
                 <button
                   type="button"

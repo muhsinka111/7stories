@@ -51,7 +51,7 @@ export default function BuyButton({
       disabled={busy}
       className={`w-full justify-center disabled:opacity-60 ${variant === "primary" ? "btn btn-primary" : "btn btn-ghost"}`}
     >
-      {busy ? "Processing…" : `Buy ${credits} credits · $${usd}`}
+      {busy ? "Processing…" : `Request ${credits} credits · $${usd}`}
     </button>
   );
 }
