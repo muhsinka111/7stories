@@ -13,7 +13,7 @@ export default function LoginPage() {
         <img src="/logo.svg" width="160" alt="7Stories" />
       </Link>
       {enabled ? (
-        <AuthForm />
+        <AuthForm delivery={!!(process.env.RESEND_API_KEY&&process.env.EMAIL_FROM)} />
       ) : (
         <div className="card p-8 text-center">
           <h1>Sign-in is not configured yet</h1>

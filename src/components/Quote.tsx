@@ -47,23 +47,26 @@ export default function Quote({
               </button>
             ))}
           </div>
-          <label>
-            Output quality
-            <select
-              disabled={previous > 0}
-              value={settings.resolution}
-              onChange={(e) =>
-                change({ ...settings, resolution: e.target.value })
-              }
-            >
-              {qualities.map((q) => (
-                <option key={q} value={q}>
-                  {q} ·{" "}
+          <small>
+            {previous ? "Quality matches the original" : "Choose video quality"}
+          </small>
+          <div className="engines7 quality21">
+            {qualities.map((q, i) => (
+              <button
+                key={q}
+                disabled={previous > 0}
+                aria-pressed={settings.resolution === q}
+                type="button"
+                onClick={() => change({ ...settings, resolution: q })}
+              >
+                <strong>{["Preview", "HD", "Full HD"][i]}</strong>
+                <span>{q}</span>
+                <b>
                   {usd(cents(quote({ ...settings, resolution: q }).motion))}
-                </option>
-              ))}
-            </select>
-          </label>
+                </b>
+              </button>
+            ))}
+          </div>
           <div className="settings7">
             <label>
               {previous ? "Add minutes" : "Minutes"}
@@ -102,7 +105,7 @@ export default function Quote({
             </label>
           </div>
           <div className="preset7">
-            {[5, 15, 45, 60, 180, 600]
+            {[5, 10, 15, 45, 60, 180, 600]
               .filter((t) => t <= max)
               .map((n) => (
                 <button type="button" key={n} onClick={() => duration(n)}>

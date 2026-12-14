@@ -34,7 +34,7 @@ export default function BuyButton({
       const data = await res.json();
       if (res.status === 401) {
         toast("Please sign in to buy credits.", "info");
-        router.push("/login");
+        router.push("/dashboard?tab=billing");
         return;
       }
       if (!res.ok) {

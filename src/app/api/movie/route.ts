@@ -25,6 +25,7 @@ export async function GET(req: Request) {
     status: range ? 206 : 200,
     headers: {
       "Content-Type": "video/mp4",
+      ...(new URL(req.url).searchParams.has("download")?{"Content-Disposition": "attachment; filename=7Stories-"+id+".mp4"}:{}),
       "Content-Length": String(b - a + 1),
       "Cache-Control": "private, no-store",
       "Accept-Ranges": "bytes",

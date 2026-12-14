@@ -12,6 +12,7 @@ export type StoryStatus = "draft" | "published";
 
 export interface SavedStory {
   shots?: import("./astra").Shot[];
+  style?:string; language?:string; format?:string;
   model?:string;videoModel?:string;resolution?:string;sample?: string; duration?: number; aspectRatio?: string; category?: string;
   id: string;
   createdAt: string;

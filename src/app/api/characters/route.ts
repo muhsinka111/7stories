@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabaseAdmin, getUserFromToken } from "@/lib/supabase";
+import { getSupabaseAdmin, getVerifiedUser } from "@/lib/supabase";
 import { getSessionToken } from "@/lib/session";
 
 /**
@@ -10,7 +10,7 @@ import { getSessionToken } from "@/lib/session";
  */
 export async function GET() {
   const token = await getSessionToken();
-  const user = await getUserFromToken(token);
+  const user = await getVerifiedUser(token);
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const supabase = getSupabaseAdmin();
   const { data, error } = await supabase
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
   }
   const token = await getSessionToken();
-  const user = await getUserFromToken(token);
+  const user = await getVerifiedUser(token);
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const name = String(body?.name ?? "").trim();
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
 
 export async function DELETE(request: Request) {
   const token = await getSessionToken();
-  const user = await getUserFromToken(token);
+  const user = await getVerifiedUser(token);
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const id = new URL(request.url).searchParams.get("id");
   if (!id) return NextResponse.json({ error: "id_required" }, { status: 400 });

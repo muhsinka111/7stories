@@ -11,8 +11,8 @@ export async function POST(request: Request) {
   }
   const email = String(body?.email ?? "").trim().toLowerCase();
   const password = String(body?.password ?? "");
-  if (!email || password.length < 6) {
-    return NextResponse.json({ error: "email and password (min 6 chars) required" }, { status: 400 });
+  if (!email || password.length < 8) {
+    return NextResponse.json({ error: "email and password (min 8 chars) required" }, { status: 400 });
   }
 
   const supabase = getSupabaseAdmin();

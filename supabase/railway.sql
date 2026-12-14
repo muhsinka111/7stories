@@ -109,3 +109,16 @@ create table if not exists seven.bookmarks(
  film text not null,
  primary key(user_id,film)
 );
+
+create table if not exists seven.verified_emails(
+ user_id uuid primary key references seven.profiles(id) on delete cascade,
+ email text not null, verified_at timestamptz not null default now()
+);
+create table if not exists seven.email_challenges(
+ user_id uuid primary key references seven.profiles(id) on delete cascade,
+ digest text not null, expires_at timestamptz not null, attempts int not null default 0
+);
+create table if not exists seven.publishers(
+ user_id uuid primary key references seven.profiles(id) on delete cascade,
+ profile text unique not null
+);

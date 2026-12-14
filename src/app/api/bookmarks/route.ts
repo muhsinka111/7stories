@@ -1,10 +1,10 @@
 import { pool } from "@/lib/movies";
 import { getSessionToken } from "@/lib/session";
-import { getUserFromToken } from "@/lib/supabase";
+import { getVerifiedUser } from "@/lib/supabase";
 import { films } from "@/lib/films";
 
 export async function GET() {
-  const u = await getUserFromToken(await getSessionToken());
+  const u = await getVerifiedUser(await getSessionToken());
   if (!u) return Response.json({ guest: true });
   const { rows } = await pool.query(
     "select film from seven.bookmarks where user_id=$1",
@@ -16,7 +16,7 @@ export async function GET() {
   );
 }
 export async function POST(req: Request) {
-  const u = await getUserFromToken(await getSessionToken());
+  const u = await getVerifiedUser(await getSessionToken());
   if (!u) return new Response(null, { status: 401 });
   const data = await req.json().catch(() => null);
   if (typeof data?.saved !== "boolean" || !films.some((f) => f[0] === data.id))

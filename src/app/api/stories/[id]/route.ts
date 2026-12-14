@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { getSupabaseAdmin, getUserFromToken } from "@/lib/supabase";
+import { getSupabaseAdmin, getVerifiedUser } from "@/lib/supabase";
 import { getSessionToken } from "@/lib/session";
 
 export async function PATCH(request: Request, ctx: { params: Promise<{ id: string }> }) {
   const token = await getSessionToken();
-  const user = await getUserFromToken(token);
+  const user = await getVerifiedUser(token);
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const { id } = await ctx.params;
 
@@ -32,7 +32,7 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
 
 export async function DELETE(_request: Request, ctx: { params: Promise<{ id: string }> }) {
   const token = await getSessionToken();
-  const user = await getUserFromToken(token);
+  const user = await getVerifiedUser(token);
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const { id } = await ctx.params;
 

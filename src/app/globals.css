@@ -501,3 +501,16 @@ body {
 .pick7>div{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
 .pick7 button{font-size:12px;border:1px solid #ffffff22;color:#e3e4e2;text-align:left;border-radius:14px;padding:8px 12px}
 .pick7 button:hover{border-color:var(--accent)}
+.stage21{font-weight:650;font-size:19px;letter-spacing:-.02em;color:#ceff56}
+.brief21{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.brief21 button{display:flex;flex-direction:column;border-radius:12px;border:1px solid #ffffff20;text-align:left;overflow:hidden;background:#ffffff05}
+.brief21 button:is(:hover,[aria-pressed=true]){border-color:#ceff56;color:#ceff56}
+.brief21 img{width:100%;aspect-ratio:1.7;object-fit:cover}
+.brief21 span{padding:8px;font-size:12px;font-weight:600}
+.fold21{border:1px solid #ffffff25;border-radius:14px;padding:16px}
+.fold21>*+*{margin-top:18px}
+.fold21 summary,.pick7 summary{cursor:pointer;font-size:14px}
+.price7 .quality21{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.price7 .quality21 b{overflow-wrap:anywhere}
+.price7 .preset7{flex-wrap:wrap;justify-content:flex-start}
+@media(max-width:500px){.brief21{grid-template-columns:repeat(2,minmax(0,1fr))}.price7 .quality21 button{padding:6px}}

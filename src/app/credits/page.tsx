@@ -1,6 +1,6 @@
 import { checkoutEnabled } from "@/lib/checkout";
 export const dynamic = "force-dynamic";
-import { videoRates, usd, cents } from "@/lib/rates";
+import Calculator from "@/components/Calculator";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PLANS, CREDIT_PACKS } from "@/lib/credits";
@@ -9,7 +9,7 @@ import BuyButton from "@/components/BuyButton";
 export const metadata: Metadata = {
   title: "Credits & pricing — 7stories",
   description:
-    "Buy credits or pick a plan to generate AI stories, images, and films.",
+    "Estimate costs and buy credits to generate AI stories, images, and films.",
 };
 
 export default function CreditsPage() {
@@ -23,47 +23,14 @@ export default function CreditsPage() {
           Pricing
         </p>
         <h1 className="text-3xl md:text-5xl font-black tracking-tight mb-3">
-          Credits & plans
+          Pay for the scenes you make
         </h1>
         <p className="text-[--muted] max-w-xl mb-12">
           One credit is worth $0.05. Your first 50 credits are included. The
           studio shows your maximum before you generate and returns any unused
           balance.
         </p>
-        <section className="grid sm:grid-cols-2 gap-5 mb-12">
-          {["HappyWan", "HappyWan Prime"].map((name, i) => (
-            <article key={name} className="card p-6">
-              <h2 className="text-xl font-bold">{name}</h2>
-              <p className="text-sm mb-4">5 seconds · Video with sound</p>
-              {["480p", "720p", "1080p"].map((q, j) => (
-                <p
-                  key={q}
-                  className="flex justify-between py-2 border-t border-white/10"
-                >
-                  {q}
-                  <b>
-                    {usd(
-                      cents(
-                        videoRates[i ? "happywan-prime" : "happywan"][j] * 5,
-                      ),
-                    )}
-                  </b>
-                </p>
-              ))}
-              <p className="mt-4 text-sm">
-                Plus writing · up to $0.03 with GPT-4o mini or $0.30 with
-                GPT-4.1.
-              </p>
-              <Link
-                className="btn btn-primary mt-5"
-                href="/dashboard?create=video"
-              >
-                Open studio
-              </Link>
-            </article>
-          ))}
-        </section>
-        {/* A-la-carte packs */}
+<Calculator/>        {/* A-la-carte packs */}
         <h2 className="text-sm uppercase tracking-widest text-[--muted] mb-4">
           Credit packs
         </h2>

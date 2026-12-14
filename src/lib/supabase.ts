@@ -48,8 +48,8 @@ export function getSupabaseAdmin() {
         headers.delete("apikey");
         if (u.pathname.startsWith("/rest/v1/")) {
           headers.set("Authorization", "Bearer " + restToken(secret));
-          headers.set("Accept-Profile","seven");
-          headers.set("Content-Profile","seven");
+          headers.set("Accept-Profile", "seven");
+          headers.set("Content-Profile", "seven");
           return fetch(rest + u.pathname.slice(8) + u.search, {
             ...init,
             headers,
@@ -85,4 +85,15 @@ export async function allowRequest(bucket: string, ceiling: number) {
     ceiling,
   });
   return !error && data === true;
+}
+
+export async function getVerifiedUser(token?: string | null) {
+  const user = await getUserFromToken(token);
+  if (!user?.email) return null;
+  const { pool } = await import("./movies");
+  const { rows } = await pool.query(
+    "select 1 from seven.verified_emails where user_id=$1 and email=$2",
+    [user.id, user.email],
+  );
+  return rows.length ? user : null;
 }

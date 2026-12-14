@@ -34,7 +34,7 @@ export function useBookmarks(enabled = true) {
       next = saved ? [...ids, id] : ids.filter((x) => x !== id);
     wait(true);
     try {
-      if (guest) localStorage.setItem("seven.saved", JSON.stringify(next));
+      if (guest) {location.assign("/dashboard?tab=saved");return;}
       else {
         const r = await fetch("/api/bookmarks", {
           method: "POST",

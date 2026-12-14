@@ -1,4 +1,5 @@
 "use client";
+import PublishStudio from "./PublishStudio";import {Share2} from "lucide-react"
 import Billing from "./Billing"
 import Downloads from "./Downloads"
 import {Wallet,Download,Bookmark} from "lucide-react"
@@ -119,7 +120,7 @@ function MediaBlock({ assets, alt }: { assets: MediaAsset[]; alt: string }) {
 }
 
 type View =
-  | { name: "library" | "billing" | "downloads" | "saved" | "new" | "account" | "settings" | "stats" }
+  | { name: "library" | "publish" | "billing" | "downloads" | "saved" | "new" | "account" | "settings" | "stats" }
   | { name: "view"; id: string };
 
 type DisplayMode = "grid" | "table";
@@ -150,7 +151,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     const tab=new URLSearchParams(location.search).get("tab")
-    if(tab==="billing"||tab==="downloads"||tab==="saved"||tab==="account"||tab==="stats"||tab==="settings")setView({name:tab})
+    if(tab==="publish"||tab==="billing"||tab==="downloads"||tab==="saved"||tab==="account"||tab==="stats"||tab==="settings")setView({name:tab})
     if (new URLSearchParams(location.search).has("create"))
       setView({ name: "new" });
     (async () => {
@@ -244,6 +245,7 @@ export default function Dashboard() {
             { key: "library", icon: LayoutGrid, title: "My projects" },
             { key: "downloads", icon: Download, title:"Downloads" },
             { key: "saved", icon: Bookmark, title:"Saved ideas" },
+            {key:"publish",icon:Share2,title:"Share & publish"},
             { key: "billing", icon: Wallet, title:"Billing & credits" },
             { key: "stats", icon: ChartColumn, title: "Analytics" },
             { key: "account", icon: User, title: "Account & files" },
@@ -314,6 +316,7 @@ export default function Dashboard() {
               </section><RenderShelf/>
             </>
           )}
+          {view.name==="publish"&&<PublishStudio/>}
           {view.name==="billing"&&<Billing/>}
           {view.name==="saved"&&<RenderShelf mode="saved"/>}
           {view.name==="downloads"&&<><h1>Downloads</h1>

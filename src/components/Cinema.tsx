@@ -1,4 +1,5 @@
 "use client";
+import { briefs } from "@/lib/briefs";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -30,7 +31,6 @@ import { useBookmarks } from "./useBookmarks";
 import Trailers from "./Trailers";
 import StoryPaths from "./StoryPaths";
 import Legend from "./Legend";
-import MovieMaker from "./MovieMaker";
 
 const newCuts = Object.keys(highlights).map((id) =>
   films.findIndex((f) => f[0] === id),
@@ -80,7 +80,7 @@ function Loop({
     />
   );
 }
-export default function Cinema({ ready }: { ready: boolean }) {
+export default function Cinema() {
   const { ids: favorites, change, disabled, guest } = useBookmarks();
   const [sound, listen] = useState(false);
   const [trailerOpen, setTrailerOpen] = useState(false);
@@ -89,16 +89,15 @@ export default function Cinema({ ready }: { ready: boolean }) {
     [menu, toggle] = useState(false),
     [saved, filter] = useState(false),
     [watch, play] = useState<number | null>(null),
-    [make, create] = useState<number | null>(null),
     [first, scroll] = useState(0);
-  const preview = useRef<HTMLDialogElement>(null),
-    maker = useRef<HTMLDialogElement>(null);
+  const preview = useRef<HTMLDialogElement>(null);
   const current = films[hero],
-    stop = paused || trailerOpen || watch !== null || make !== null;
+    stop = paused || trailerOpen || watch !== null;
   function start(i: number) {
     preview.current?.close();
-    create(i);
-    maker.current?.showModal();
+    location.assign(
+      "/dashboard?create=video" + (i >= 0 ? "&sample=" + films[i][0] : ""),
+    );
   }
   function open(i: number) {
     play(i);
@@ -437,6 +436,27 @@ export default function Cinema({ ready }: { ready: boolean }) {
           <p>Save a movie with the bookmark icon to find it here.</p>
         )}
       </section>
+      <section className="show21">
+        <h2>One idea. A six-second story.</h2>
+        <div>
+          {briefs.slice(0, 3).map((b) => (
+            <article key={b.id}>
+              <video
+                preload="none"
+                controls
+                playsInline
+                poster={"/films/" + b.id + ".webp"}
+                src={"/films/" + b.id + ".mp4"}
+              />
+              <h3>{b.name}</h3>
+              <p>{"tag" in b ? b.tag : ""}</p>
+              <a href={"/dashboard?create=video&brief=" + b.id}>
+                Start with this brief ↗
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
       <Trailers onOpenChange={setTrailerOpen} />
       <section id="how">
         <h2>How it works</h2>
@@ -569,16 +589,6 @@ export default function Cinema({ ready }: { ready: boolean }) {
             </div>
           </div>
         )}
-      </dialog>
-      <dialog className="creator" ref={maker} onClose={() => create(null)}>
-        <button
-          className="close"
-          aria-label="Close creator"
-          onClick={() => maker.current?.close()}
-        >
-          <X />
-        </button>
-        {make !== null && <MovieMaker index={make} ready={ready} />}
       </dialog>
     </main>
   );

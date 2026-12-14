@@ -2,11 +2,11 @@ import Stripe from "stripe";
 import { getCreditPack } from "@/lib/credits";
 import { pool } from "@/lib/movies";
 import { getSessionToken } from "@/lib/session";
-import { allowRequest, getUserFromToken } from "@/lib/supabase";
+import { allowRequest, getVerifiedUser } from "@/lib/supabase";
 import { checkoutEnabled } from "@/lib/checkout";
 
 export async function POST(req: Request) {
-  const user = await getUserFromToken(await getSessionToken());
+  const user = await getVerifiedUser(await getSessionToken());
   if (!user) return Response.json({ error: "unauthorized" }, { status: 401 });
   const pack = getCreditPack((await req.json().catch(() => null))?.packageKey);
   if (!pack)

@@ -29,6 +29,20 @@ export default function Downloads({ story }: { story: GeneratedStory }) {
   return (
     <div className="flex flex-wrap gap-2 my-3">
       <ScriptLink {...story} />
+      {story.assets
+        ?.filter((a) => a.url.startsWith("/api/movie?id="))
+        .map((a) => (
+          <a
+            key={a.url}
+            className="btn btn-primary"
+            href={
+              "/dashboard?tab=publish&movie=" +
+              encodeURIComponent(a.url.split("=")[1])
+            }
+          >
+            Share & post
+          </a>
+        ))}
       {story.assets?.map(({ url, kind }, i) =>
         url.startsWith("/api/movie?") ||
         /^data:image\/(jpeg|png|webp);base64,/.test(url) ? (

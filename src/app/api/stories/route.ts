@@ -1,11 +1,11 @@
 import { pool } from "@/lib/movies";
 import { NextResponse } from "next/server";
-import { getSupabaseAdmin, getUserFromToken } from "@/lib/supabase";
+import { getSupabaseAdmin, getVerifiedUser } from "@/lib/supabase";
 import { getSessionToken } from "@/lib/session";
 
 export async function GET() {
   const token = await getSessionToken();
-  const user = await getUserFromToken(token);
+  const user = await getVerifiedUser(token);
   if (!user)
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
@@ -22,7 +22,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const token = await getSessionToken();
-  const user = await getUserFromToken(token);
+  const user = await getVerifiedUser(token);
   if (!user)
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 

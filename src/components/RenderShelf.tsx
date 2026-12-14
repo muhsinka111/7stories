@@ -101,9 +101,10 @@ function Progress({
         </details>
         {m.cost !== null && (
           <div className="flex gap-2 flex-wrap">
-            <a className="btn btn-ghost" href={url} download={m.title + ".mp4"}>
+            <a className="btn btn-ghost" href={url+"&download=1"} download={m.title + ".mp4"}>
               Download MP4
             </a>
+            <a className="btn btn-ghost" href={"/dashboard?tab=publish&movie="+m.id}>Share & post</a>
             <ScriptLink title={m.title} sections={m.scenes} />
             {m.duration <= 598 && (
               <button className="btn btn-primary" onClick={() => set(!open)}>

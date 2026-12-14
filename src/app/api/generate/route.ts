@@ -7,7 +7,7 @@ import { generateStory } from "@/lib/story";
 import {
   allowRequest,
   getSupabaseAdmin,
-  getUserFromToken,
+  getVerifiedUser,
 } from "@/lib/supabase";
 import { getSessionToken } from "@/lib/session";
 import { quote, cents, usd } from "@/lib/rates";
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
   let mergedFacts: string = facts;
   if (Array.isArray(docIds) && docIds.length) {
     const token = await getSessionToken();
-    const user = await getUserFromToken(token);
+    const user = await getVerifiedUser(token);
     if (user) {
       const supabase = getSupabaseAdmin();
       const { data } = await supabase
@@ -82,7 +82,7 @@ export async function POST(request: Request) {
 
   // Server-side auth + credit enforcement (generation requires sign-in + balance).
   const token = await getSessionToken();
-  const user = await getUserFromToken(token);
+  const user = await getVerifiedUser(token);
   if (!user) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
@@ -280,7 +280,7 @@ export async function POST(request: Request) {
       if (story.sections.length !== parts.length)
         throw Error("Scene count mismatch");
       const prompts = story.sections.map((section) =>
-        [style, language, section.body].filter(Boolean).join("\n"),
+        [style,language,company&&["brand","product"].includes(category)?category+" name: "+String(company).slice(0,100):"",section.body].filter(Boolean).join("\n"),
       );
       const prompt = [
         previous
@@ -366,7 +366,7 @@ function fail(message: string, status: number) {
   return NextResponse.json({ message }, { status });
 }
 export async function GET(req: Request) {
-  const user = await getUserFromToken(await getSessionToken());
+  const user = await getVerifiedUser(await getSessionToken());
   if (!user) return fail("Sign in to view renders.", 401);
   const uid = user.id,
     rid = new URL(req.url).searchParams.get("id");

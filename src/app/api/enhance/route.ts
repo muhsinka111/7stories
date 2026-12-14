@@ -1,5 +1,5 @@
 import {reserve,finish} from "@/lib/billing";import {writing,cents} from "@/lib/rates";
-import { allowRequest, getUserFromToken } from "@/lib/supabase";
+import { allowRequest, getVerifiedUser } from "@/lib/supabase";
 import { getSessionToken } from "@/lib/session";
 import { NextResponse } from "next/server";
 
@@ -9,7 +9,7 @@ import { NextResponse } from "next/server";
  * Body: { idea, category?, style?, format?, model? }
  */
 export async function POST(request: Request) {
-  const userAccount = await getUserFromToken(await getSessionToken());
+  const userAccount = await getVerifiedUser(await getSessionToken());
   if (!userAccount)
     return NextResponse.json(
       { error: "Sign in to enhance prompts." },

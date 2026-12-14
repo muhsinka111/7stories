@@ -1,11 +1,11 @@
 "use client";
-import Downloads from "./Downloads"
-import Astra,{current,type Plan} from "./Astra"
-import type {Track} from "@/lib/astra"
-import Quote from "./Quote"
-import {quote,usd} from "@/lib/rates"
-import {render} from "@/lib/render"
-
+import { briefs } from "@/lib/briefs";
+import Downloads from "./Downloads";
+import Astra, { current, type Plan } from "./Astra";
+import type { Track } from "@/lib/astra";
+import Quote from "./Quote";
+import { quote, usd } from "@/lib/rates";
+import { render } from "@/lib/render";
 
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -21,7 +21,7 @@ import { LLM_MODELS } from "@/lib/models";
 import { useToast } from "@/components/Toast";
 import { loadLibrary } from "@/lib/library";
 import { preparePhotos, draftPhotos } from "@/lib/photos";
-import { films, seconds, storyCategory,highlights } from "@/lib/films";
+import { films, seconds, storyCategory, highlights } from "@/lib/films";
 import { PLOTS } from "@/lib/plots";
 import { newId } from "@/lib/library";
 import { isAuthed, saveStory, loadStories } from "@/lib/storiesClient";
@@ -71,18 +71,18 @@ export default function StoryGenerator() {
     { key: "tiktok", label: "TikTok / Reels", ratio: "9:16", res: "1080p" },
     { key: "youtube", label: "YouTube / Ads", ratio: "16:9", res: "1080p" },
     { key: "instagram", label: "Instagram", ratio: "1:1", res: "1080p" },
-    { key: "cinematic", label: "Cinematic", ratio: "21:9", res: "1080p" },
   ] as const;
   function applyPlatform(k: string) {
     setPlatform(k);
     const p = PLATFORMS.find((x) => x.key === k);
     if (p && p.ratio) setAspectRatio(p.ratio as string);
-    if (p && p.res) setResolution(p.res as string);
   }
   const [enhancing, setEnhancing] = useState(false);
   const [enhanceMsg, setEnhanceMsg] = useState<string | null>(null);
   const [company, setCompany] = useState("");
-  const [tracks,setTracks]=useState<Track[]>([]),[plan,savePlan]=useState<Plan>(),[planning,lock]=useState(false)
+  const [tracks, setTracks] = useState<Track[]>([]),
+    [plan, savePlan] = useState<Plan>(),
+    [planning, lock] = useState(false);
   const [facts, setFacts] = useState("");
   const [refImages, setRefImages] = useState<string[]>([]);
   const [refUrl, setRefUrl] = useState("");
@@ -145,23 +145,45 @@ export default function StoryGenerator() {
   useEffect(() => {
     const q = new URLSearchParams(location.search),
       mode = q.get("create");
-    if (mode === "image" || mode === "video" || mode === "text")
-      {setOutput(mode);if(mode==="video")setLlmModel("direct")}
+    if (mode === "image" || mode === "video" || mode === "text") {
+      setOutput(mode);
+      if (mode === "video") setLlmModel("direct");
+    }
+
+    const preset = briefs.find((b) => b.id === q.get("brief"));
+    if (preset) {
+      setSample(preset.id);
+      setStyle(preset.style);
+      setCategory(preset.category);
+      setFacts(preset.prompt);
+    }
+    const duration = Number(q.get("duration"));
+    if (Number.isInteger(duration) && duration >= 2 && duration <= 600)
+      setDuration(duration);
+    if (["480p", "720p", "1080p"].includes(q.get("resolution") || ""))
+      setResolution(q.get("resolution")!);
+    if (q.get("videoModel") === "happywan-prime")
+      setVideoModel("happywan-prime");
+    if (["gpt-4.1", "gpt-4o-mini"].includes(q.get("model") || ""))
+      setLlmModel(q.get("model")!);
     const f = films.find((f) => f[0] === q.get("sample"));
-    const choice=CATEGORIES.find(c=>c.key===q.get("category"))
-    setCategory(choice?.key||"family");
-    if(choice){
-      setStyle(choice.visualStyle)
-      setFacts(mode==="video"?choice.videoConcepts[0]:choice.starterPrompt)
+    const choice = CATEGORIES.find((c) => c.key === q.get("category"));
+    if (!preset) setCategory(choice?.key || "family");
+    if (choice) {
+      setStyle(choice.visualStyle);
+      setFacts(
+        mode === "video" ? choice.videoConcepts[0] : choice.starterPrompt,
+      );
     }
     if (f) {
-      setSample(f[0]); if(f[0]==="orbit")setVideoModel("happywan-prime");
+      setSample(f[0]);
+      if (f[0] === "orbit") setVideoModel("happywan-prime");
       setCompany(f[1]);
       setFacts(f[3]);
       setTone("warm");
       setCategory(storyCategory(f[0]));
       setDuration(seconds(f[0]));
-      if(highlights[f[0]]?.portrait)setAspectRatio("9:16");
+      if (highlights[f[0]]?.portrait) setAspectRatio("9:16");
     }
     setArc(PLOTS.find((p) => p.key === q.get("plot"))?.key || "");
     if (q.get("draft"))
@@ -173,11 +195,35 @@ export default function StoryGenerator() {
           );
           if (s) {
             setFacts(s.facts);
-            if(Array.isArray(s.shots)&&s.duration)savePlan({brief:s.facts,duration:s.duration,shots:s.shots})
+            if (Array.isArray(s.shots) && s.duration)
+              savePlan({
+                brief: s.facts,
+                duration: s.duration,
+                shots: s.shots,
+              });
             setCompany(s.title);
             setArc(s.plotKey);
-            if (films.some((f) => f[0] === s.sample)) setSample(s.sample);
-            setDuration(s.duration || 5);setResolution(s.resolution||"480p");setLlmModel(s.model==="gpt-4.1"||s.model==="gpt-4o-mini"?s.model:mode==="video"?"direct":"gpt-4o-mini");setVideoModel(s.videoModel==="happywan-prime"?s.videoModel:"happywan");
+            if (
+              films.some((f) => f[0] === s.sample) ||
+              briefs.some((b) => b.id === s.sample)
+            )
+              setSample(s.sample);
+            if (s.style) setStyle(s.style);
+            if (s.language) setLanguage(s.language);
+            if (s.format) setFormat(s.format);
+            if (s.tone) setTone(s.tone);
+            setDuration(s.duration || 5);
+            setResolution(s.resolution || "480p");
+            setLlmModel(
+              s.model === "gpt-4.1" || s.model === "gpt-4o-mini"
+                ? s.model
+                : mode === "video"
+                  ? "direct"
+                  : "gpt-4o-mini",
+            );
+            setVideoModel(
+              s.videoModel === "happywan-prime" ? s.videoModel : "happywan",
+            );
             setAspectRatio(s.aspectRatio || "16:9");
             setDraftId(s.id);
             const found = CATEGORIES.find((c) => c.key === s.category);
@@ -201,8 +247,16 @@ export default function StoryGenerator() {
         facts,
         createdAt: now,
         updatedAt: now,
-        shots:current(plan,facts,duration),assetMode: output,model:llmModel,videoModel,resolution,
+        shots: current(plan, facts, duration),
+        assetMode: output,
+        model: llmModel,
+        videoModel,
+        resolution,
         sample,
+        style,
+        language,
+        format,
+        tone: tone as import("@/lib/library").SavedStory["tone"],
         duration,
         aspectRatio,
         category,
@@ -214,12 +268,22 @@ export default function StoryGenerator() {
         story: story || { title, hook: facts, sections: [], cta: "" },
       });
       setDraftId(id);
-      toast(signed ? "Project saved. Reference photos stay on this device." : "Saved on this device");
+      toast(
+        signed
+          ? "Project saved. Reference photos stay on this device."
+          : "Saved on this device",
+      );
     } catch {
       toast("Unable to save project", "error");
     }
   }
-  const settings={model:llmModel,videoModel,resolution,duration,assetMode:output}
+  const settings = {
+    model: llmModel,
+    videoModel,
+    resolution,
+    duration,
+    assetMode: output,
+  };
   async function submit(body: any) {
     const authed = await isAuthed();
     if (!authed) {
@@ -233,7 +297,7 @@ export default function StoryGenerator() {
     setEditing(false);
     setPhase("Writing your story…");
     try {
-      const res=await render({...body,...settings},setPhase)
+      const res = await render({ ...body, ...settings }, setPhase);
       const data = await res.json();
       if (!res.ok) {
         if (data.error === "unauthorized") {
@@ -256,7 +320,8 @@ export default function StoryGenerator() {
         }
         return false;
       }
-      setStory(data.story);setPhase(data.price+" charged");
+      setStory(data.story);
+      setPhase(data.price + " charged");
       toast(
         data.cost
           ? `Your story is ready! (used ${data.cost} credits)`
@@ -287,7 +352,9 @@ export default function StoryGenerator() {
       model: llmModel,
       company,
       facts,
-      referenceImages: refImages,tracks:output==="video"?tracks:[],shots:llmModel==="direct"?current(plan,facts,duration):undefined,
+      referenceImages: refImages,
+      tracks: output === "video" ? tracks : [],
+      shots: llmModel === "direct" ? current(plan, facts, duration) : undefined,
       tone,
       language,
       aspectRatio,
@@ -350,7 +417,7 @@ export default function StoryGenerator() {
         return;
       }
       setFacts(data.prompt);
-      setEnhanceMsg("Enhanced · "+usd(data.amount)+" charged");
+      setEnhanceMsg("Enhanced · " + usd(data.amount) + " charged");
     } catch {
       setEnhanceMsg("Enhance failed. Try again.");
     } finally {
@@ -379,10 +446,22 @@ export default function StoryGenerator() {
   }
 
   const cat = CATEGORIES.find((c) => c.key === category)!;
-  const styleOptions = recommendedStyles(category).map((s) =>
-    VISUAL_STYLES.find((v) => v.key === s)!,
-  );
 
+  const extra = briefs.map((b) => ({
+    key: b.style as string,
+    label: b.style as string,
+  }));
+  const styleOptions = Array.from(
+    new Map(
+      [
+        ...recommendedStyles(category).map((k) =>
+          VISUAL_STYLES.find((v) => v.key === k)!,
+        ),
+        ...VISUAL_STYLES,
+        ...extra.filter((e) => !VISUAL_STYLES.some((v) => v.key === e.key)),
+      ].map((s) => [s.key, s]),
+    ).values(),
+  );
   return (
     <>
       <div className="studioTitle">
@@ -397,35 +476,151 @@ export default function StoryGenerator() {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         {/* Form */}
         <form onSubmit={generate} className="card p-6 md:p-8 space-y-6">
-          <div className="pick7">
-            <label>Story category<select className="w-full px-4 py-3 mt-2" value={category} disabled={loading||planning} onChange={e=>{
-              const c=CATEGORIES.find(c=>c.key===e.target.value)!
-              setCategory(c.key);setStyle(c.visualStyle);
-              if(!facts.trim()||cat.videoConcepts.includes(facts)||facts===cat.starterPrompt)setFacts(output==="text"?c.starterPrompt:c.videoConcepts[0])
-            }}>{CATEGORIES.map(c=><option value={c.key} key={c.key}>{c.label}</option>)}</select></label>
-            <p>{cat.tagline}</p>
-            <div>{(output==="text"?[cat.starterPrompt]:cat.videoConcepts).map(idea=><button type="button" key={idea} disabled={planning||loading} onClick={()=>{if(!facts.includes(idea))setFacts([facts,idea].filter(Boolean).join("\n"))}}>+ {idea}</button>)}</div>
-          </div>
           <div>
             <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
-              Project title
+              Output
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {OUTPUTS.map((m) => (
+                <button
+                  type="button"
+                  key={m.key}
+                  onClick={() => {
+                    setOutput(m.key);
+                    setLlmModel(m.key === "video" ? "direct" : "gpt-4o-mini");
+                  }}
+                  className={`px-3 py-3 rounded-lg border text-center transition-all ${
+                    m.key === output
+                      ? "border-2 border-[--accent] bg-[--accent]/25 ring-2 ring-[--accent]/60 shadow-[0_0_0_1px_var(--accent),0_0_22px_rgba(139,124,255,0.45)] text-[--ink]"
+                      : "border-[--border] hover:bg-white/5"
+                  }`}
+                >
+                  <div className="text-xl mb-1">{m.icon}</div>
+                  <div className="font-semibold text-sm">{m.label}</div>
+                  <div className="text-[11px] text-[--muted]">{m.desc}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+          <h2 className="stage21">01 · Choose a starting point</h2>
+          <div className="brief21">
+            {briefs.map((b) => (
+              <button
+                type="button"
+                key={b.id}
+                disabled={planning || loading}
+                aria-pressed={sample === b.id}
+                onClick={() => {
+                  const changed =
+                    facts.trim() &&
+                    !briefs.some((v) => v.prompt === facts) &&
+                    !cat.videoConcepts.includes(facts) &&
+                    facts !== cat.starterPrompt &&
+                    !films.some((f) => f[3] === facts);
+                  if (
+                    changed &&
+                    !confirm(
+                      "Replace your current description with this example?",
+                    )
+                  )
+                    return;
+                  setCategory(b.category);
+                  setStyle(b.style);
+                  setSample(b.id);
+                  setFacts(b.prompt);
+                  savePlan(undefined);
+                  setArc("");
+                }}
+              >
+                <img src={"/films/" + b.id + ".webp"} alt="" />
+                <span>{b.name}</span>
+              </button>
+            ))}
+          </div>
+          <div className="pick7">
+            <label>
+              Story category
+              <select
+                className="w-full px-4 py-3 mt-2"
+                value={category}
+                disabled={loading || planning}
+                onChange={(e) => {
+                  const c = CATEGORIES.find((c) => c.key === e.target.value)!;
+                  setCategory(c.key);
+                  setStyle(c.visualStyle);
+                  setSample(briefs.find((b) => b.category === c.key)?.id);
+                  if (
+                    !facts.trim() ||
+                    briefs.some((b) => b.prompt === facts) ||
+                    cat.videoConcepts.includes(facts) ||
+                    facts === cat.starterPrompt
+                  )
+                    setFacts(
+                      output === "text" ? c.starterPrompt : c.videoConcepts[0],
+                    );
+                }}
+              >
+                {CATEGORIES.map((c) => (
+                  <option value={c.key} key={c.key}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p>{cat.tagline}</p>
+            <details>
+              <summary>More ideas for {cat.label}</summary>{" "}
+              <div>
+                {(output === "text"
+                  ? [cat.starterPrompt]
+                  : cat.videoConcepts
+                ).map((idea) => (
+                  <button
+                    type="button"
+                    key={idea}
+                    disabled={planning || loading}
+                    onClick={() => {
+                      if (!facts.includes(idea))
+                        setFacts([facts, idea].filter(Boolean).join("\n"));
+                    }}
+                  >
+                    + {idea}
+                  </button>
+                ))}
+              </div>
+            </details>{" "}
+          </div>
+          <h2 className="stage21">02 · Make it yours</h2>{" "}
+          <div>
+            <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
+              {category === "product"
+                ? "Product name"
+                : category === "brand"
+                  ? "Company name"
+                  : "Project title"}
             </label>
             <input
               value={company}
               onChange={(e) => setCompany(e.target.value)}
-              placeholder="e.g. Grandma Rosa's journey"
+              placeholder={
+                category === "brand"
+                  ? "Your company"
+                  : category === "product"
+                    ? "Your product"
+                    : "Grandma Rosa’s journey"
+              }
               className="w-full px-4 py-3"
             />
           </div>
-
           <div>
             <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
-              {output==="text"?"Tell us your story":"Describe your scene"}
+              {output === "text" ? "Tell us your story" : "Describe your scene"}
             </label>
             <textarea
               required
-              rows={6}
-              value={facts} disabled={planning}
+              rows={4}
+              value={facts}
+              disabled={planning}
               onChange={(e) => setFacts(e.target.value)}
               placeholder={cat.starterPrompt}
               className="w-full px-4 py-3 resize-none"
@@ -448,23 +643,134 @@ export default function StoryGenerator() {
               <p className="mt-2 text-xs text-[--accent]">{enhanceMsg}</p>
             )}
           </div>
+          <details className="fold21">
+            <summary>Add references · {refImages.length} photos</summary>{" "}
+            <div>
+              <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
+                Reference images{" "}
+                <span className="normal-case text-[--muted]/70">
+                  (optional — add photos)
+                </span>
+              </label>
+              <div className="flex items-center gap-2 mb-3">
+                <label className="btn btn-ghost text-sm px-4 py-2 cursor-pointer shrink-0">
+                  {preparing ? "Preparing…" : "Upload photos"} (
+                  {refImages.length}
+                  /50)
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    disabled={preparing}
+                    onChange={addRefFiles}
+                    className="hidden"
+                  />
+                </label>
+                <input
+                  value={refUrl}
+                  onChange={(e) => setRefUrl(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addRefUrl();
+                    }
+                  }}
+                  placeholder="…or paste an image URL"
+                  className="flex-1 px-3 py-2 text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={addRefUrl}
+                  className="btn btn-ghost text-sm px-3 py-2 shrink-0"
+                >
+                  Add
+                </button>
+              </div>
+              {refImages.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {refImages.map((src, i) => (
+                    <div
+                      key={i}
+                      className="relative w-16 h-16 rounded-lg overflow-hidden border border-[--border]"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={src}
+                        alt={`reference ${i}`}
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRefImages((p) => p.filter((_, j) => j !== i))
+                        }
+                        className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-black/80 text-white text-xs grid place-items-center"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <p className="text-[11px] text-[--muted] mt-2">
+                HappyWan uses up to 50 photos in order. Covers use the written
+                brief.
+              </p>
 
-          {output==="video"&&<Astra plan={plan} save={savePlan} settings={settings} tracks={tracks} setTracks={setTracks} lock={lock} brief={facts} write={setFacts} writer={setLlmModel} disabled={loading}/>}
-          <label className="block">
-            Story arc
-            <select
-              className="w-full p-3 mt-2"
-              value={arc}
-              onChange={(e) => setArc(e.target.value)}
-            >
-              <option value="">Match my category</option>
-              {PLOTS.map((p) => (
-                <option key={p.key} value={p.key}>
-                  {p.title}
-                </option>
-              ))}
-            </select>
-          </label>
+              {/* Character builder */}
+              <div className="mt-4 pt-4 border-t border-[--border] space-y-3">
+                <p className="text-xs uppercase tracking-widest text-[--muted]">
+                  🧑 Your characters
+                </p>
+                {characters.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {characters.map((c) => (
+                      <button
+                        type="button"
+                        key={c.id}
+                        onClick={() => useCharacter(c)}
+                        className="flex items-center gap-2 px-2 py-1.5 rounded-lg border border-[--border] hover:border-[--accent]/50 text-xs"
+                        title="Use this character in your story"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={c.image_url}
+                          alt={c.name}
+                          className="w-6 h-6 rounded object-cover"
+                        />
+                        {c.name}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-[--muted]">
+                    No characters yet — upload a photo and save it to reuse the
+                    same face.
+                  </p>
+                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    value={charName}
+                    onChange={(e) => setCharName(e.target.value)}
+                    placeholder="Character name (e.g. Elif)"
+                    className="flex-1 min-w-[140px] px-3 py-2 text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={saveCharacter}
+                    className="btn btn-ghost text-sm px-3 py-2 shrink-0"
+                  >
+                    💾 Save current photo as character
+                  </button>
+                </div>
+                <p className="text-[10px] text-[--muted]">
+                  The first uploaded photo is saved. Use a clear face-on shot
+                  for best consistency.
+                </p>
+              </div>
+            </div>
+          </details>
+          <h2 className="stage21">03 · Direct the scene</h2>
           <div>
             <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
               Visual style
@@ -486,238 +792,12 @@ export default function StoryGenerator() {
               ))}
             </div>
             <p className="text-[11px] text-[--muted] mt-1">
-              Recommended for {cat.label} — changes with your category.
+              Choose a look for your scene. Suggested styles appear first.
             </p>
           </div>
-
           <div>
             <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
-              Format
-            </label>
-            <div className="flex flex-wrap gap-2">
-              {FORMATS.map((f) => (
-                <button
-                  type="button"
-                  key={f.key}
-                  onClick={() => setFormat(f.key)}
-                  className={`px-3 py-1.5 rounded-lg border text-sm transition-all ${
-                    f.key === format
-                      ? "border-2 border-[--accent] bg-[--accent]/25 ring-2 ring-[--accent]/60 shadow-[0_0_0_1px_var(--accent),0_0_22px_rgba(139,124,255,0.45)] text-[--ink]"
-                      : "border-[--border] hover:bg-white/5"
-                  }`}
-                >
-                  {f.icon} {f.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
-              Reference images{" "}
-              <span className="normal-case text-[--muted]/70">
-                (optional — add photos)
-              </span>
-            </label>
-            <div className="flex items-center gap-2 mb-3">
-              <label className="btn btn-ghost text-sm px-4 py-2 cursor-pointer shrink-0">
-                {preparing ? "Preparing…" : "Upload photos"} ({refImages.length}
-                /50)
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  disabled={preparing}
-                  onChange={addRefFiles}
-                  className="hidden"
-                />
-              </label>
-              <input
-                value={refUrl}
-                onChange={(e) => setRefUrl(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    addRefUrl();
-                  }
-                }}
-                placeholder="…or paste an image URL"
-                className="flex-1 px-3 py-2 text-sm"
-              />
-              <button
-                type="button"
-                onClick={addRefUrl}
-                className="btn btn-ghost text-sm px-3 py-2 shrink-0"
-              >
-                Add
-              </button>
-            </div>
-            {refImages.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {refImages.map((src, i) => (
-                  <div
-                    key={i}
-                    className="relative w-16 h-16 rounded-lg overflow-hidden border border-[--border]"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={src}
-                      alt={`reference ${i}`}
-                      className="w-full h-full object-cover"
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setRefImages((p) => p.filter((_, j) => j !== i))
-                      }
-                      className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-black/80 text-white text-xs grid place-items-center"
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-            <p className="text-[11px] text-[--muted] mt-2">
-              HappyWan uses up to 50 photos in order. Covers use the written brief.
-            </p>
-
-            {/* Character builder */}
-            <div className="mt-4 pt-4 border-t border-[--border] space-y-3">
-              <p className="text-xs uppercase tracking-widest text-[--muted]">
-                🧑 Your characters
-              </p>
-              {characters.length > 0 ? (
-                <div className="flex flex-wrap gap-2">
-                  {characters.map((c) => (
-                    <button
-                      type="button"
-                      key={c.id}
-                      onClick={() => useCharacter(c)}
-                      className="flex items-center gap-2 px-2 py-1.5 rounded-lg border border-[--border] hover:border-[--accent]/50 text-xs"
-                      title="Use this character in your story"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={c.image_url}
-                        alt={c.name}
-                        className="w-6 h-6 rounded object-cover"
-                      />
-                      {c.name}
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-[11px] text-[--muted]">
-                  No characters yet — upload a photo and save it to reuse the
-                  same face.
-                </p>
-              )}
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  value={charName}
-                  onChange={(e) => setCharName(e.target.value)}
-                  placeholder="Character name (e.g. Elif)"
-                  className="flex-1 min-w-[140px] px-3 py-2 text-sm"
-                />
-                <button
-                  type="button"
-                  onClick={saveCharacter}
-                  className="btn btn-ghost text-sm px-3 py-2 shrink-0"
-                >
-                  💾 Save current photo as character
-                </button>
-              </div>
-              <p className="text-[10px] text-[--muted]">
-                The first uploaded photo is saved. Use a clear face-on shot for
-                best consistency.
-              </p>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
-              Output
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {OUTPUTS.map((m) => (
-                <button
-                  type="button"
-                  key={m.key}
-                  onClick={() => { setOutput(m.key);setLlmModel(m.key==="video"?"direct":"gpt-4o-mini") }}
-                  className={`px-3 py-3 rounded-lg border text-center transition-all ${
-                    m.key === output
-                      ? "border-2 border-[--accent] bg-[--accent]/25 ring-2 ring-[--accent]/60 shadow-[0_0_0_1px_var(--accent),0_0_22px_rgba(139,124,255,0.45)] text-[--ink]"
-                      : "border-[--border] hover:bg-white/5"
-                  }`}
-                >
-                  <div className="text-xl mb-1">{m.icon}</div>
-                  <div className="font-semibold text-sm">{m.label}</div>
-                  <div className="text-[11px] text-[--muted]">{m.desc}</div>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
-              Tone
-            </label>
-            <div className="flex flex-wrap gap-2">
-              {[
-                { k: "professional", l: "Professional" },
-                { k: "warm", l: "Warm" },
-                { k: "bold", l: "Bold" },
-                { k: "empathetic", l: "Empathetic" },
-              ].map((t) => (
-                <button
-                  type="button"
-                  key={t.k}
-                  onClick={() => setTone(t.k)}
-                  className={`px-3 py-1.5 rounded-lg border text-sm transition-all ${
-                    t.k === tone
-                      ? "border-2 border-[--accent] bg-[--accent]/25 ring-2 ring-[--accent]/60 text-[--ink]"
-                      : "border-[--border] hover:bg-white/5"
-                  }`}
-                >
-                  {t.l}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
-              Language
-            </label>
-            <select
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-              className="w-full px-4 py-3 appearance-none cursor-pointer"
-            >
-              {[
-                "English",
-                "Turkish",
-                "Spanish",
-                "French",
-                "German",
-                "Arabic",
-                "Italian",
-                "Portuguese",
-              ].map((l) => (
-                <option key={l} value={l}>
-                  {l}
-                </option>
-              ))}
-            </select>
-            <p className="text-[11px] text-[--muted] mt-1">
-              The story is written in this language.
-            </p>
-          </div>
-
-          <div>
-            <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
-              Size & quality
+              Screen shape
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3">
               {PLATFORMS.map((p) => (
@@ -740,7 +820,10 @@ export default function StoryGenerator() {
                 <button
                   type="button"
                   key={r}
-                  onClick={() => setAspectRatio(r)}
+                  onClick={() => {
+                    setAspectRatio(r);
+                    setPlatform("custom");
+                  }}
                   className={`px-3 py-2 rounded-lg border text-center text-sm transition-all ${
                     r === aspectRatio
                       ? "border-2 border-[--accent] bg-[--accent]/25 ring-2 ring-[--accent]/60 text-[--ink]"
@@ -752,15 +835,135 @@ export default function StoryGenerator() {
               ))}
             </div>
           </div>
-          <Quote settings={settings} disabled={loading||planning} change={s=>{setDuration(s.duration);setLlmModel(s.model);setVideoModel(s.videoModel);setResolution(s.resolution)}}/>
+          <details className="fold21">
+            <summary>Story arc, format, tone & language</summary>
+            <label className="block">
+              Story arc
+              <select
+                className="w-full p-3 mt-2"
+                value={arc}
+                onChange={(e) => setArc(e.target.value)}
+              >
+                <option value="">Match my category</option>
+                {PLOTS.map((p) => (
+                  <option key={p.key} value={p.key}>
+                    {p.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div>
+              <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
+                Format
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {FORMATS.map((f) => (
+                  <button
+                    type="button"
+                    key={f.key}
+                    onClick={() => setFormat(f.key)}
+                    className={`px-3 py-1.5 rounded-lg border text-sm transition-all ${
+                      f.key === format
+                        ? "border-2 border-[--accent] bg-[--accent]/25 ring-2 ring-[--accent]/60 shadow-[0_0_0_1px_var(--accent),0_0_22px_rgba(139,124,255,0.45)] text-[--ink]"
+                        : "border-[--border] hover:bg-white/5"
+                    }`}
+                  >
+                    {f.icon} {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
+                Tone
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { k: "professional", l: "Professional" },
+                  { k: "warm", l: "Warm" },
+                  { k: "bold", l: "Bold" },
+                  { k: "empathetic", l: "Empathetic" },
+                ].map((t) => (
+                  <button
+                    type="button"
+                    key={t.k}
+                    onClick={() => setTone(t.k)}
+                    className={`px-3 py-1.5 rounded-lg border text-sm transition-all ${
+                      t.k === tone
+                        ? "border-2 border-[--accent] bg-[--accent]/25 ring-2 ring-[--accent]/60 text-[--ink]"
+                        : "border-[--border] hover:bg-white/5"
+                    }`}
+                  >
+                    {t.l}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
+                Language
+              </label>
+              <select
+                value={language}
+                onChange={(e) => setLanguage(e.target.value)}
+                className="w-full px-4 py-3 appearance-none cursor-pointer"
+              >
+                {[
+                  "English",
+                  "Turkish",
+                  "Spanish",
+                  "French",
+                  "German",
+                  "Arabic",
+                  "Italian",
+                  "Portuguese",
+                ].map((l) => (
+                  <option key={l} value={l}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+              <p className="text-[11px] text-[--muted] mt-1">
+                The story is written in this language.
+              </p>
+            </div>
+          </details>
+          <h2 className="stage21">04 · Set length & budget</h2>
+          <Quote
+            settings={settings}
+            disabled={loading || planning}
+            change={(s) => {
+              setDuration(s.duration);
+              setLlmModel(s.model);
+              setVideoModel(s.videoModel);
+              setResolution(s.resolution);
+            }}
+          />
+          {output === "video" && (
+            <Astra
+              plan={plan}
+              save={savePlan}
+              settings={settings}
+              tracks={tracks}
+              setTracks={setTracks}
+              lock={lock}
+              brief={facts}
+              write={setFacts}
+              writer={setLlmModel}
+              disabled={loading}
+            />
+          )}
           <button
             type="submit"
-            disabled={loading || preparing||planning}
+            disabled={loading || preparing || planning}
             className="btn btn-primary w-full justify-center disabled:opacity-60"
           >
-            {loading ? phase || "Working…" : "Generate · "+usd(quote(settings).max)+" max"}
+            {loading
+              ? phase || "Working…"
+              : "Generate · " + usd(quote(settings).max) + " max"}
           </button>
-
           {error && (
             <p className="text-sm text-red-400 bg-red-400/5 border border-red-400/20 rounded-lg px-4 py-3">
               {error}
@@ -784,8 +987,8 @@ export default function StoryGenerator() {
               />
               <strong>Sample preview</strong>
               <p className="max-w-xs">
-                Save your brief as a draft or sign in to generate your own
-                story.
+                This is an example. Your movie will appear here after
+                generation.
               </p>
             </div>
           )}
@@ -801,7 +1004,7 @@ export default function StoryGenerator() {
 
           {story && (
             <article className="space-y-5">
-              <Downloads story={story}/>
+              <Downloads story={story} />
               {/* Edit / Copy / Regenerate / Redesign toolbar */}
               <div className="flex items-center flex-wrap justify-end gap-2">
                 <button
