@@ -7,7 +7,8 @@ import { render } from "@/lib/render";
 
 import { useState } from "react";
 import { Upload, X, ArrowUpRight } from "lucide-react";
-import { films, seconds } from "@/lib/films";
+import { CATEGORIES, categoryToPlot } from "@/lib/categories";
+import { films, seconds, storyCategory } from "@/lib/films";
 import { preparePhotos, draftPhotos } from "@/lib/photos";
 import { loadLibrary, newId, saveStory } from "@/lib/library";
 import { isAuthed, saveStory as saveCloud } from "@/lib/storiesClient";
@@ -19,6 +20,8 @@ export default function MovieMaker({
   ready: boolean;
 }) {
   const f = films[index];
+  const [category, setCategory] = useState(storyCategory(f?.[0]));
+  const cat = CATEGORIES.find((c) => c.key === category)!;
   const [tracks, setTracks] = useState<Track[]>([]),
     [plan, savePlan] = useState<Plan>(),
     [planning, lock] = useState(false);
@@ -58,9 +61,7 @@ export default function MovieMaker({
     say("");
     const id = saved || newId(),
       now = new Date().toISOString(),
-      title = f?.[1] || prompt.slice(0, 48),
-      category =
-        ["family", "wedding", "pets", "travel", "family"][index] || "family";
+      title = f?.[1] || prompt.slice(0, 48);
     const brief = {
       sample: f?.[0],
       id,
@@ -70,7 +71,7 @@ export default function MovieMaker({
       updatedAt: now,
       audience: "family" as const,
 
-      plotKey: "the-quest" as const,
+      plotKey: categoryToPlot(category) as import("@/lib/plots").PlotKey,
       status: "draft" as const,
       ...settings,
       assetMode: "video" as const,
@@ -80,15 +81,20 @@ export default function MovieMaker({
     try {
       if (!generate) {
         await draftPhotos(id, photos);
-        saveStory({
+        const account = await isAuthed();
+        await saveCloud(account, {
           ...brief,
           shots: current(plan, prompt, settings.duration),
           story: { title, hook: prompt, sections: [], cta: "" },
         });
-        if (!loadLibrary().some((d) => d.id === id))
+        if (!account && !loadLibrary().some((d) => d.id === id))
           throw Error("This device has no room for the draft.");
         mark(id);
-        say("Draft and photos saved on this device.");
+        say(
+          account
+            ? "Draft saved to your projects. Photos stay on this device."
+            : "Draft and photos saved on this device.",
+        );
         return;
       }
       if (!(await isAuthed())) {
@@ -132,6 +138,35 @@ export default function MovieMaker({
   return (
     <div className="maker">
       <h2>{f ? f[1] : "Make your movie"}</h2>
+      <div className="pick7">
+        <label>
+          Story category
+          <select
+            value={category}
+            disabled={!!busy || planning}
+            onChange={(e) => {
+              const c = CATEGORIES.find((c) => c.key === e.target.value)!;
+              setCategory(c.key);
+              if (
+                !prompt ||
+                cat.videoConcepts.includes(prompt) ||
+                prompt === f?.[3]
+              )
+                write(c.videoConcepts[0]);
+            }}
+          >
+            {CATEGORIES.map((c) => (
+              <option key={c.key} value={c.key}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p>{cat.tagline}</p>
+        <a href={"/dashboard?create=text&category=" + category}>
+          Write a story in this category ↗
+        </a>
+      </div>
       <label
         className="drop"
         onDragOver={(e) => e.preventDefault()}

@@ -1,4 +1,5 @@
 "use client";
+import Downloads from "./Downloads"
 import Astra,{current,type Plan} from "./Astra"
 import type {Track} from "@/lib/astra"
 import Quote from "./Quote"
@@ -20,7 +21,7 @@ import { LLM_MODELS } from "@/lib/models";
 import { useToast } from "@/components/Toast";
 import { loadLibrary } from "@/lib/library";
 import { preparePhotos, draftPhotos } from "@/lib/photos";
-import { films, seconds } from "@/lib/films";
+import { films, seconds, storyCategory } from "@/lib/films";
 import { PLOTS } from "@/lib/plots";
 import { newId } from "@/lib/library";
 import { isAuthed, saveStory, loadStories } from "@/lib/storiesClient";
@@ -147,21 +148,18 @@ export default function StoryGenerator() {
     if (mode === "image" || mode === "video" || mode === "text")
       {setOutput(mode);if(mode==="video")setLlmModel("direct")}
     const f = films.find((f) => f[0] === q.get("sample"));
-    setCategory("family");
+    const choice=CATEGORIES.find(c=>c.key===q.get("category"))
+    setCategory(choice?.key||"family");
+    if(choice){
+      setStyle(choice.visualStyle)
+      setFacts(mode==="video"?choice.videoConcepts[0]:choice.starterPrompt)
+    }
     if (f) {
       setSample(f[0]); if(f[0]==="orbit")setVideoModel("happywan-prime");
       setCompany(f[1]);
       setFacts(f[3]);
       setTone("warm");
-      setCategory(
-        f[0] === "vows"
-          ? "wedding"
-          : f[0] === "coast"
-            ? "pets"
-            : f[0] === "dawn"
-              ? "travel"
-              : "family",
-      );
+      setCategory(storyCategory(f[0]));
       setDuration(seconds(f[0]));
     }
     setArc(PLOTS.find((p) => p.key === q.get("plot"))?.key || "");
@@ -178,7 +176,7 @@ export default function StoryGenerator() {
             setCompany(s.title);
             setArc(s.plotKey);
             if (films.some((f) => f[0] === s.sample)) setSample(s.sample);
-            setDuration(s.duration || 5);setResolution(s.resolution||"480p");setLlmModel(s.model==="gpt-4.1"||s.model==="gpt-4o-mini"?s.model:"direct");setVideoModel(s.videoModel==="happywan-prime"?s.videoModel:"happywan");
+            setDuration(s.duration || 5);setResolution(s.resolution||"480p");setLlmModel(s.model==="gpt-4.1"||s.model==="gpt-4o-mini"?s.model:mode==="video"?"direct":"gpt-4o-mini");setVideoModel(s.videoModel==="happywan-prime"?s.videoModel:"happywan");
             setAspectRatio(s.aspectRatio || "16:9");
             setDraftId(s.id);
             const found = CATEGORIES.find((c) => c.key === s.category);
@@ -195,7 +193,7 @@ export default function StoryGenerator() {
       id = draftId || newId();
     try {
       const signed = await isAuthed();
-      if (!signed) await draftPhotos(id, refImages);
+      await draftPhotos(id, refImages);
       await saveStory(signed, {
         id,
         title,
@@ -215,7 +213,7 @@ export default function StoryGenerator() {
         story: story || { title, hook: facts, sections: [], cta: "" },
       });
       setDraftId(id);
-      toast(signed ? "Saved to projects" : "Saved on this device");
+      toast(signed ? "Project saved. Reference photos stay on this device." : "Saved on this device");
     } catch {
       toast("Unable to save project", "error");
     }
@@ -270,6 +268,7 @@ export default function StoryGenerator() {
       toast(m, "error");
       return false;
     } finally {
+      window.dispatchEvent(new Event("creditsChanged"));
       setLoading(false);
       setPhase("");
     }
@@ -387,7 +386,7 @@ export default function StoryGenerator() {
     <>
       <div className="studioTitle">
         <h1>
-          {output === "text" ? "Story" : output === "image" ? "Image" : "Video"}{" "}
+          {output === "text" ? "Story" : output === "image" ? "Image" : "Movie"}{" "}
           studio
         </h1>
         <button type="button" disabled={!facts.trim()} onClick={keep}>
@@ -397,6 +396,15 @@ export default function StoryGenerator() {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         {/* Form */}
         <form onSubmit={generate} className="card p-6 md:p-8 space-y-6">
+          <div className="pick7">
+            <label>Story category<select className="w-full px-4 py-3 mt-2" value={category} disabled={loading||planning} onChange={e=>{
+              const c=CATEGORIES.find(c=>c.key===e.target.value)!
+              setCategory(c.key);setStyle(c.visualStyle);
+              if(!facts.trim()||cat.videoConcepts.includes(facts)||facts===cat.starterPrompt)setFacts(output==="text"?c.starterPrompt:c.videoConcepts[0])
+            }}>{CATEGORIES.map(c=><option value={c.key} key={c.key}>{c.label}</option>)}</select></label>
+            <p>{cat.tagline}</p>
+            <div>{(output==="text"?[cat.starterPrompt]:cat.videoConcepts).map(idea=><button type="button" key={idea} disabled={planning||loading} onClick={()=>{if(!facts.includes(idea))setFacts([facts,idea].filter(Boolean).join("\n"))}}>+ {idea}</button>)}</div>
+          </div>
           <div>
             <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
               Project title
@@ -411,7 +419,7 @@ export default function StoryGenerator() {
 
           <div>
             <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
-              Describe your scene
+              {output==="text"?"Tell us your story":"Describe your scene"}
             </label>
             <textarea
               required
@@ -456,41 +464,6 @@ export default function StoryGenerator() {
               ))}
             </select>
           </label>
-          <div>
-            <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
-              What kind of story?
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {CATEGORIES.map((c) => (
-                <button
-                  type="button"
-                  key={c.key}
-                  onClick={() => {
-                    setCategory(c.key);
-                    setStyle(recommendedStyles(c.key)[0]);
-                  }}
-                  title={c.description}
-                  className={`relative px-3 py-2.5 rounded-lg border text-left transition-all ${
-                    c.key === category
-                      ? "border-2 border-[--accent] bg-[--accent]/25 ring-2 ring-[--accent]/60 shadow-[0_0_0_1px_var(--accent),0_0_22px_rgba(139,124,255,0.45)] text-[--ink]"
-                      : "border-[--border] hover:bg-white/5"
-                  }`}
-                >
-                  {c.key === category && (
-                    <span className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[--accent] text-white text-xs grid place-items-center font-bold">
-                      ✓
-                    </span>
-                  )}
-                  <div className="text-lg mb-1">{c.emoji}</div>
-                  <div className="font-semibold text-sm truncate">
-                    {c.label}
-                  </div>
-                </button>
-              ))}
-            </div>
-            <p className="text-xs text-[--muted] mt-2">{cat.tagline}</p>
-          </div>
-
           <div>
             <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
               Visual style
@@ -827,6 +800,7 @@ export default function StoryGenerator() {
 
           {story && (
             <article className="space-y-5">
+              <Downloads story={story}/>
               {/* Edit / Copy / Regenerate / Redesign toolbar */}
               <div className="flex items-center flex-wrap justify-end gap-2">
                 <button

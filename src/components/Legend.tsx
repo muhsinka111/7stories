@@ -1,5 +1,5 @@
 "use client";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 const seven = [
   "Wonders of the World.",
   "Heavens above us.",
@@ -10,6 +10,7 @@ const seven = [
   "Days of the week.",
 ];
 export default function Legend({ paused }: { paused: boolean }) {
+  const [open, unfold] = useState(false);
   const ref = useRef<HTMLElement>(null);
   function tilt(x: number, y: number) {
     const style = ref.current!.style;
@@ -19,6 +20,7 @@ export default function Legend({ paused }: { paused: boolean }) {
   return (
     <section
       id="legend"
+      data-open={open}
       className={paused ? "still" : ""}
       ref={ref}
       onPointerMove={(e) => {
@@ -33,26 +35,18 @@ export default function Legend({ paused }: { paused: boolean }) {
     >
       <div className="edition">
         <span>Vol. I</span>
-        <span>✦　The 7Stories Gazette　✦</span>
+        <span>✦　The 7Stories Archives　✦</span>
         <span>No. 07</span>
       </div>
-      <h2>Why 7Stories?</h2>
+      <h2>Our story</h2>
       <div className="columns7">
         <div>
           <p className="lead7">
             Legend has it that at the dawn of time, the universe divided its
             greatest secret into seven pieces.
           </p>
-          <p>
-            For thousands of years, humanity has been discovering its traces.
-          </p>
-          <ol>
-            {seven.map((line) => (
-              <li key={line}>
-                <b>7</b> {line}
-              </li>
-            ))}
-          </ol>
+          <p>Seven wonders. Seven seas. Seven notes of music.</p>
+          <blockquote>What if it was never a coincidence?</blockquote>
         </div>
         <div className="sky7" aria-hidden>
           <div className="dial7">
@@ -87,22 +81,35 @@ export default function Legend({ paused }: { paused: boolean }) {
             <strong>7</strong>
           </div>
         </div>
+      </div>
+      <div className="fold7" id="legend-rest" aria-hidden={!open}>
         <div>
-          <p>
-            From sacred scriptures to the legend of the Seven Sleepers, from
-            ancient Egypt to the timeless love stories of China…
-          </p>
-          <p>
-            Across civilizations, separated by centuries and oceans, the same
-            number kept appearing.
-          </p>
-          <blockquote>What if it was never a coincidence?</blockquote>
-          <p>
-            Perhaps the universe has been telling us its secret through stories
-            all along.
-          </p>
+          <article>
+            <p>
+              From ancient Egypt to the love stories of China, from sacred texts
+              to the Seven Sleepers, the same number kept appearing.
+            </p>
+            <p>
+              Seven heavens above us. Seven continents beneath our feet. Seven
+              colors in a rainbow. Seven days in a week.
+            </p>
+            <p>
+              Perhaps the universe has been telling us its secret through
+              stories all along.
+            </p>
+          </article>
         </div>
       </div>
+      <button
+        className="read7"
+        aria-controls="legend-rest"
+        aria-expanded={open}
+        onClick={() => unfold(!open)}
+      >
+        {open ? "Roll up the scroll" : "Read the full legend"}{" "}
+        <span aria-hidden>✦</span>
+      </button>
+      <div className="roller7" aria-hidden />
       <div className="seal7">
         <b>7STORIES</b>
         <span>Behind every story lies a secret.</span>

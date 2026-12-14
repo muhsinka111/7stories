@@ -100,3 +100,12 @@ create table if not exists seven.movies(
  media bytea not null, created_at timestamptz default now()
 );
 alter table seven.movies add column if not exists last_task text;
+
+alter table seven.purchases add column if not exists checkout_id text;
+create unique index if not exists purchases_checkout on seven.purchases(checkout_id);
+create index if not exists purchases_history on seven.purchases(user_id, created_at desc);
+create table if not exists seven.bookmarks(
+ user_id uuid not null references seven.profiles(id) on delete cascade,
+ film text not null,
+ primary key(user_id,film)
+);

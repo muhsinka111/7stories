@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { films, seconds } from "@/lib/films";
 import Astra, { current, type Plan } from "./Astra";
+import { ScriptLink } from "./Downloads";
+import { useBookmarks } from "./useBookmarks";
 import Quote from "./Quote";
 import { quote, usd } from "@/lib/rates";
 type Movie = {
@@ -99,9 +101,10 @@ function Progress({
         </details>
         {m.cost !== null && (
           <div className="flex gap-2 flex-wrap">
-            <a className="btn btn-ghost" href={url} download="7stories.mp4">
-              Download
+            <a className="btn btn-ghost" href={url} download={m.title + ".mp4"}>
+              Download MP4
             </a>
+            <ScriptLink title={m.title} sections={m.scenes} />
             {m.duration <= 598 && (
               <button className="btn btn-primary" onClick={() => set(!open)}>
                 {open ? "Cancel" : "Extend movie +"}
@@ -153,41 +156,120 @@ function Progress({
     </article>
   );
 }
-export default function RenderShelf() {
+export default function RenderShelf({
+  mode = "home",
+}: {
+  mode?: "home" | "downloads" | "saved";
+}) {
+  const {
+    ids: saved,
+    change: bookmark,
+    disabled,
+    guest,
+  } = useBookmarks(mode === "saved");
+  const [query, find] = useState(""),
+    [message, say] = useState("Loading movies…");
   const [movies, set] = useState<Movie[]>([]);
   async function refresh() {
     const r = await fetch("/api/generate", { cache: "no-store" });
-    if (r.ok) set((await r.json()).pending);
+    if (r.ok) {
+      set((await r.json()).pending);
+      say("Your movie downloads will appear here.");
+    } else
+      say(
+        r.status === 401
+          ? "Sign in to access your movies."
+          : "Could not load movies.",
+      );
   }
   useEffect(() => {
-    refresh().catch(() => {});
-  }, []);
+    if (mode !== "saved")
+      refresh().catch(() => say("Could not connect to the studio."));
+  }, [mode]);
   useEffect(() => {
     if (movies.some((m) => m.cost === null)) {
       const t = setTimeout(() => refresh().catch(() => {}), 10000);
       return () => clearTimeout(t);
     }
   }, [movies]);
+  if (mode === "saved")
+    return (
+      <>
+        <h1>Saved ideas</h1>
+        <p>
+          {guest ? "Bookmarks on this device" : "Your bookmarks"} ·{" "}
+          <a href="/#movies">Explore more ideas ↗</a>
+        </p>
+        <div className="saved7">
+          {films
+            .filter((f) => saved.includes(f[0]))
+            .map(([id, title, cat]) => (
+              <article key={id}>
+                <video
+                  src={"/films/" + id + ".mp4"}
+                  poster={"/films/" + id + ".webp"}
+                  controls
+                  playsInline
+                  preload="none"
+                />
+                <small>
+                  {cat} · {seconds(id)}s
+                </small>
+                <h2>{title}</h2>
+                <div className="toolbar7">
+                  <a href={"/dashboard?create=video&sample=" + id}>
+                    Use idea ↗
+                  </a>
+                  <button disabled={disabled} onClick={() => bookmark(id)}>
+                    Remove
+                  </button>
+                </div>
+              </article>
+            ))}
+        </div>
+        {!saved.length && (
+          <p>Tap a bookmark in Get ideas to save a movie here.</p>
+        )}
+      </>
+    );
   return (
     <>
+      {mode === "downloads" &&
+        (!movies.length ? (
+          <p className="my-5">{message}</p>
+        ) : (
+          <input
+            className="p-3 w-full my-4"
+            placeholder="Search movies"
+            aria-label="Search movies"
+            value={query}
+            onChange={(e) => find(e.target.value)}
+          />
+        ))}
       {movies.length > 0 && (
         <h2 className="text-xl font-semibold">Your movies</h2>
       )}
-      {movies.map((m) => (
-        <Progress key={m.id} movie={m} refresh={refresh} />
-      ))}
-      <h2 className="text-xl font-semibold">Start from a scene</h2>
-      <div className="shelf7">
-        {films.slice(5).map(([id, name, cat]) => (
-          <a key={id} href={"/dashboard?create=video&sample=" + id}>
-            <img alt="" src={"/films/" + id + ".webp"} />
-            <b>{name}</b>
-            <small>
-              {cat} · {seconds(id)}s ↗
-            </small>
-          </a>
+      {movies
+        .filter((m) => m.title.toLowerCase().includes(query.toLowerCase()))
+        .map((m) => (
+          <Progress key={m.id} movie={m} refresh={refresh} />
         ))}
-      </div>
+      {mode === "home" && (
+        <>
+          <h2 className="text-xl font-semibold">Start from a scene</h2>
+          <div className="shelf7">
+            {films.slice(5).map(([id, name, cat]) => (
+              <a key={id} href={"/dashboard?create=video&sample=" + id}>
+                <img alt="" src={"/films/" + id + ".webp"} />
+                <b>{name}</b>
+                <small>
+                  {cat} · {seconds(id)}s ↗
+                </small>
+              </a>
+            ))}
+          </div>
+        </>
+      )}
     </>
   );
 }

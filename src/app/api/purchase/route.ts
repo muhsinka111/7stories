@@ -1,46 +1,72 @@
-import { NextResponse } from "next/server";
-import { getSupabaseAdmin, getUserFromToken } from "@/lib/supabase";
-import { getSessionToken } from "@/lib/session";
+import Stripe from "stripe";
 import { getCreditPack } from "@/lib/credits";
+import { pool } from "@/lib/movies";
+import { getSessionToken } from "@/lib/session";
+import { allowRequest, getUserFromToken } from "@/lib/supabase";
+import { checkoutEnabled } from "@/lib/checkout";
 
-/**
- * POST /api/purchase — record a credit-pack purchase intent.
- * Stripe checkout is wired in later; for now it stores a pending order that
- * an admin approves to grant credits. Auth required.
- */
-export async function POST(request: Request) {
-  let body: any;
+export async function POST(req: Request) {
+  const user = await getUserFromToken(await getSessionToken());
+  if (!user) return Response.json({ error: "unauthorized" }, { status: 401 });
+  const pack = getCreditPack((await req.json().catch(() => null))?.packageKey);
+  if (!pack)
+    return Response.json({ error: "invalid_package" }, { status: 400 });
+  if (!(await allowRequest("purchase:" + user.id, 20)))
+    return Response.json(
+      { message: "Too many requests. Please try later." },
+      { status: 429 },
+    );
+  const live = checkoutEnabled();
+  const {
+    rows: [order],
+  } = await pool.query(
+    "insert into seven.purchases(user_id,package_key,credits,amount_usd,status) values($1,$2,$3,$4,$5) returning id",
+    [user.id, pack.key, pack.credits, pack.usd, live ? "checkout" : "pending"],
+  );
+  if (!live)
+    return Response.json({
+      message:
+        "Request recorded. No payment taken. Track it in Billing & credits.",
+    });
   try {
-    body = await request.json();
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+    const base =
+      process.env.SITE_URL || "https://7stories-production.up.railway.app";
+    const session = await stripe.checkout.sessions.create(
+      {
+        mode: "payment",
+        client_reference_id: order.id,
+        customer_email: user.email,
+        metadata: { account: user.id, order: order.id },
+        line_items: [
+          {
+            quantity: 1,
+            price_data: {
+              currency: "usd",
+              unit_amount: pack.usd * 100,
+              product_data: { name: pack.credits + " 7Stories credits" },
+            },
+          },
+        ],
+        success_url: base + "/dashboard?tab=billing&payment=returned",
+        cancel_url: base + "/dashboard?tab=billing&payment=cancelled",
+      },
+      { idempotencyKey: order.id },
+    );
+    if (!session.url) throw Error("Missing checkout URL");
+    await pool.query("update seven.purchases set checkout_id=$1 where id=$2", [
+      session.id,
+      order.id,
+    ]);
+    return Response.json({ url: session.url });
   } catch {
-    return NextResponse.json({ error: "invalid_json" }, { status: 400 });
+    await pool.query(
+      "update seven.purchases set status='failed' where id=$1 and status='checkout'",
+      [order.id],
+    );
+    return Response.json(
+      { message: "Checkout could not start. Please try again." },
+      { status: 502 },
+    );
   }
-  const token = await getSessionToken();
-  const user = await getUserFromToken(token);
-  if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-
-  const pack = getCreditPack(String(body?.packageKey ?? ""));
-  if (!pack) return NextResponse.json({ error: "invalid_package" }, { status: 400 });
-
-  const supabase = getSupabaseAdmin();
-  const { error } = await supabase.from("purchases").insert({
-    user_id: user.id,
-    package_key: pack.key,
-    credits: pack.credits,
-    amount_usd: pack.usd,
-    status: "pending",
-  });
-
-  if (error) {
-    return NextResponse.json({ error: "purchase_failed", message: error.message }, { status: 500 });
-  }
-
-  // No Stripe yet → tell the client payments are being set up, order recorded.
-  return NextResponse.json({
-    ok: true,
-    credits: pack.credits,
-    amountUsd: pack.usd,
-    checkout: "stripe_coming_soon",
-    message: `Order for ${pack.credits} credits recorded ($${pack.usd}). Payments are being set up — we'll credit your account shortly.`,
-  });
 }

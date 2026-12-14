@@ -8,11 +8,15 @@ export default function BuyButton({
   packageKey,
   credits,
   usd,
+  live = false,
+  onOrder,
   variant = "primary",
 }: {
   packageKey: string;
   credits: number;
   usd: number;
+  live?: boolean;
+  onOrder?: () => void;
   variant?: "primary" | "ghost";
 }) {
   const { toast } = useToast();
@@ -37,6 +41,11 @@ export default function BuyButton({
         toast(data.message || "Purchase failed.", "error");
         return;
       }
+      if (data.url) {
+        location.assign(data.url);
+        return;
+      }
+      onOrder?.();
       toast(data.message || "Order recorded.");
     } catch {
       toast("Purchase failed. Try again.", "error");
@@ -51,7 +60,9 @@ export default function BuyButton({
       disabled={busy}
       className={`w-full justify-center disabled:opacity-60 ${variant === "primary" ? "btn btn-primary" : "btn btn-ghost"}`}
     >
-      {busy ? "Processing…" : `Request ${credits} credits · $${usd}`}
+      {busy
+        ? "Processing…"
+        : `${live ? "Buy" : "Request"} ${credits} credits · $${usd}`}
     </button>
   );
 }

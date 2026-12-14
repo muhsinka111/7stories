@@ -14,16 +14,30 @@ import {
   PenLine,
   Plus,
   Snowflake,
+  Volume2,
+  VolumeX,
   LayoutGrid,
 } from "lucide-react";
-import { films, seconds } from "@/lib/films";
+import { films, seconds, concepts, genres } from "@/lib/films";
+import { useBookmarks } from "./useBookmarks";
 import Trailers from "./Trailers";
+import StoryPaths from "./StoryPaths";
 import Legend from "./Legend";
 import MovieMaker from "./MovieMaker";
 
-const features = [0, 12, 1, 2, 3, 4];
+const features = [0, 12, 7, 11, 9, 10, 8, 5];
 
-function Loop({ id, stop, onEnded }: { id: string; stop: boolean; onEnded?: () => void }) {
+function Loop({
+  id,
+  stop,
+  sound = false,
+  onEnded,
+}: {
+  id: string;
+  stop: boolean;
+  sound?: boolean;
+  onEnded?: () => void;
+}) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const el = ref.current!,
@@ -39,20 +53,22 @@ function Loop({ id, stop, onEnded }: { id: string; stop: boolean; onEnded?: () =
       ref={ref}
       loop={!onEnded}
       onEnded={onEnded}
-      muted
+      muted={!sound}
       playsInline
-      preload="none"
+      preload={onEnded?"auto":"none"}
+      style={onEnded?{backgroundImage:"url(/films/"+id+".webp)",backgroundSize:"cover",backgroundPosition:"center"}:undefined}
       poster={"/films/" + id + ".webp"}
       src={"/films/" + id + ".mp4"}
     />
   );
 }
 export default function Cinema({ ready }: { ready: boolean }) {
+  const { ids: favorites, change, disabled, guest } = useBookmarks();
+  const [sound, listen] = useState(false);
   const [trailerOpen, setTrailerOpen] = useState(false);
   const [hero, select] = useState(0),
     [paused, pause] = useState(false),
     [menu, toggle] = useState(false),
-    [favorites, save] = useState<string[]>([]),
     [saved, filter] = useState(false),
     [watch, play] = useState<number | null>(null),
     [make, create] = useState<number | null>(null),
@@ -72,24 +88,25 @@ export default function Cinema({ ready }: { ready: boolean }) {
   }
   useEffect(() => {
     pause(matchMedia("(prefers-reduced-motion: reduce)").matches);
-    save(JSON.parse(localStorage.getItem("seven.saved") || "[]"));
+
     if (["#make", "#studio"].includes(location.hash)) start(-1);
+    if (location.hash === "#saved") {
+      filter(true);
+      document.getElementById("movies")?.scrollIntoView();
+    }
     if (location.hash === "#examples")
       document.getElementById("movies")?.scrollIntoView();
   }, []);
   const [genre, choose] = useState("All");
-  const order = [0, 12, 11, 1, 7, 8, 6, 5, 9, 10, 4, 3, 2].filter(
+  const order = [
+    0, 12, 13, 14, 11, 15, 16, 7, 1, 17, 8, 18, 6, 5, 9, 10, 4, 3, 2, 19,
+  ].filter(
     (i) =>
       saved ||
       genre === "All" ||
-      (
-        {
-          "Real life": [1, 2, 3, 5],
-          Animation: [0, 12, 4, 7],
-          Creators: [8, 9, 10, 11],
-          Documentary: [6],
-        } as Record<string, number[]>
-      )[genre]?.includes(i),
+      (genre === "Concepts"
+        ? concepts.includes(films[i][0])
+        : genres[genre]?.includes(films[i][2])),
   );
   const list = order
     .map((_, i) => order[(first + i) % order.length])
@@ -98,11 +115,10 @@ export default function Cinema({ ready }: { ready: boolean }) {
     <main className="premiere">
       <header>
         <a className="brand7" href="/">
-          <img src="/logo-icon.svg" alt="7" />
-          stories
+          <img src="/logo.svg" width="160" alt="7Stories" />
         </a>
         <nav className={menu ? "navOpen" : ""} onClick={() => toggle(false)}>
-          <a href="#movies">Movies</a>
+          <a href="#movies">Get ideas</a>
           <a href="#trailers">Trailers</a>
           <a href="#how">How it works</a>
           <a href="#legend">Our story</a>
@@ -113,7 +129,11 @@ export default function Cinema({ ready }: { ready: boolean }) {
           </a>
         </nav>
         <div className="account">
-          <a href="/login">Sign in</a>
+          {guest === false ? (
+            <a href="/dashboard?tab=billing">Credits</a>
+          ) : (
+            <a href="/login">Sign in</a>
+          )}
           <button className="primary" onClick={() => start(-1)}>
             <Plus />
             Create movie
@@ -128,8 +148,10 @@ export default function Cinema({ ready }: { ready: boolean }) {
           key={current[0]}
           id={current[0]}
           stop={stop}
+          sound={sound}
           onEnded={() => {
-            if (!stop) select(features[(features.indexOf(hero) + 1) % features.length]);
+            if (!stop)
+              select(features[(features.indexOf(hero) + 1) % features.length]);
           }}
         />
         <div className="copy">
@@ -138,12 +160,13 @@ export default function Cinema({ ready }: { ready: boolean }) {
             {hero === 0 ? "Christmas special" : current[2] + " film"}
           </div>
           <h1>
-            Your photos.
+            Your story.
             <br />
             <em>Your movie.</em>
           </h1>
           <p>
-            Upload your photos, tell your story, and star in your own AI movie.
+            Start with a memory, a photo or a few words. Turn it into a movie or
+            a story of your own.
           </p>
           <div className="pair">
             <button className="primary" onClick={() => start(hero)}>
@@ -157,6 +180,16 @@ export default function Cinema({ ready }: { ready: boolean }) {
           </div>
         </div>
         <div className="featureControls">
+          <button
+            aria-label={sound ? "Mute movie" : "Play with sound"}
+            aria-pressed={sound}
+            onClick={() => {
+              if (!sound) pause(false);
+              listen(!sound);
+            }}
+          >
+            {sound ? <Volume2 /> : <VolumeX />}
+          </button>
           <button
             aria-label={paused ? "Play previews" : "Pause previews"}
             onClick={() => pause(!paused)}
@@ -178,10 +211,10 @@ export default function Cinema({ ready }: { ready: boolean }) {
           </div>
         </div>
       </section>
-      <Trailers onOpenChange={setTrailerOpen} />
+      <StoryPaths />
       <section id="movies">
         <div className="galleryTop">
-          <h2>Made with 7stories</h2>
+          <h2>Get ideas</h2>
           <div>
             <button
               className="favorites"
@@ -214,20 +247,18 @@ export default function Cinema({ ready }: { ready: boolean }) {
         </div>
         {!saved && (
           <div className="genres7">
-            {["All", "Real life", "Animation", "Creators", "Documentary"].map(
-              (g) => (
-                <button
-                  key={g}
-                  aria-pressed={genre === g}
-                  onClick={() => {
-                    choose(g);
-                    scroll(0);
-                  }}
-                >
-                  {g}
-                </button>
-              ),
-            )}
+            {["All", ...Object.keys(genres)].map((g) => (
+              <button
+                key={g}
+                aria-pressed={genre === g}
+                onClick={() => {
+                  choose(g);
+                  scroll(0);
+                }}
+              >
+                {g}
+              </button>
+            ))}
           </div>
         )}
         <div className="movieGrid">
@@ -252,13 +283,8 @@ export default function Cinema({ ready }: { ready: boolean }) {
                     aria-label={"Save " + name}
                     aria-pressed={fav}
                     className="mark"
-                    onClick={() => {
-                      const v = fav
-                        ? favorites.filter((x) => x !== id)
-                        : [...favorites, id];
-                      save(v);
-                      localStorage.setItem("seven.saved", JSON.stringify(v));
-                    }}
+                    disabled={disabled}
+                    onClick={() => change(id)}
                   >
                     <Bookmark fill={fav ? "white" : "none"} />
                   </button>
@@ -273,7 +299,12 @@ export default function Cinema({ ready }: { ready: boolean }) {
                   </button>
                 </div>
                 <small>
-                  {cat} · {i === 11 ? "HappyWan Prime" : "HappyWan"}
+                  {cat} ·{" "}
+                  {concepts.includes(id)
+                    ? "Concept"
+                    : i === 11
+                      ? "HappyWan Prime"
+                      : "HappyWan"}
                 </small>
               </article>
             );
@@ -283,6 +314,7 @@ export default function Cinema({ ready }: { ready: boolean }) {
           <p>Save a movie with the bookmark icon to find it here.</p>
         )}
       </section>
+      <Trailers onOpenChange={setTrailerOpen} />
       <section id="how">
         <h2>How it works</h2>
         <div>
@@ -387,7 +419,7 @@ export default function Cinema({ ready }: { ready: boolean }) {
             <video
               src={"/films/" + films[watch][0] + ".mp4"}
               autoPlay
-              muted
+              muted={!sound}
               playsInline
               controls
               loop
@@ -395,12 +427,22 @@ export default function Cinema({ ready }: { ready: boolean }) {
             <div className="previewFoot">
               <div>
                 <h2>{films[watch][1]}</h2>
+                <p className="ideaBrief">{films[watch][3]}</p>
                 <small>
-                  7stories studio sample ·{" "}
-                  {watch === 11 ? "HappyWan Prime" : "HappyWan"} ·{" "}
-                  {seconds(films[watch][0])} seconds
+                  {concepts.includes(films[watch][0])
+                    ? "Concept preview"
+                    : watch === 11
+                      ? "HappyWan Prime"
+                      : "HappyWan"}{" "}
+                  · {seconds(films[watch][0])} seconds
                 </small>
               </div>
+              <a
+                className="ghost"
+                href={"/dashboard?create=text&sample=" + films[watch][0]}
+              >
+                Write a story
+              </a>
               <button className="primary" onClick={() => start(watch)}>
                 Make my version
                 <ArrowUpRight />

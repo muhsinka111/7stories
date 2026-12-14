@@ -1,4 +1,7 @@
 "use client";
+import Billing from "./Billing"
+import Downloads from "./Downloads"
+import {Wallet,Download,Bookmark} from "lucide-react"
 import RenderShelf from "./RenderShelf";
 
 import { useEffect, useMemo, useState } from "react";
@@ -116,11 +119,7 @@ function MediaBlock({ assets, alt }: { assets: MediaAsset[]; alt: string }) {
 }
 
 type View =
-  | { name: "library" }
-  | { name: "new" }
-  | { name: "account" }
-  | { name: "settings" }
-  | { name: "stats" }
+  | { name: "library" | "billing" | "downloads" | "saved" | "new" | "account" | "settings" | "stats" }
   | { name: "view"; id: string };
 
 type DisplayMode = "grid" | "table";
@@ -150,6 +149,8 @@ export default function Dashboard() {
   const { toast } = useToast();
 
   useEffect(() => {
+    const tab=new URLSearchParams(location.search).get("tab")
+    if(tab==="billing"||tab==="downloads"||tab==="saved"||tab==="account"||tab==="stats"||tab==="settings")setView({name:tab})
     if (new URLSearchParams(location.search).has("create"))
       setView({ name: "new" });
     (async () => {
@@ -167,6 +168,13 @@ export default function Dashboard() {
     })();
   }, []);
 
+  useEffect(()=>{
+   if(!authed)return
+   const refresh=()=>{fetch("/api/me",{cache:"no-store"}).then(r=>r.json()).then(me=>setCredits(me.credits??null)).catch(()=>{})}
+   const timer=setInterval(refresh,30000)
+   window.addEventListener("creditsChanged",refresh)
+   return ()=>{clearInterval(timer);window.removeEventListener("creditsChanged",refresh)}
+  },[authed])
   const stats = useMemo(() => {
     const byAudience: Record<string, number> = {};
     AUDIENCES.forEach((a) => (byAudience[a.key] = 0));
@@ -221,8 +229,7 @@ export default function Dashboard() {
     <div className="work">
       <aside className={mobileNav ? "visibleMenu" : ""}>
         <a href="/" className="brand">
-          <img src="/logo-icon.svg" width="34" alt="7" />
-          stories
+          <img src="/logo.svg" width="160" alt="7Stories" />
         </a>
         <a href="/dashboard?create=video" className="start">
           <Clapperboard />
@@ -235,6 +242,9 @@ export default function Dashboard() {
         {(
           [
             { key: "library", icon: LayoutGrid, title: "My projects" },
+            { key: "downloads", icon: Download, title:"Downloads" },
+            { key: "saved", icon: Bookmark, title:"Saved ideas" },
+            { key: "billing", icon: Wallet, title:"Billing & credits" },
             { key: "stats", icon: ChartColumn, title: "Analytics" },
             { key: "account", icon: User, title: "Account & files" },
             { key: "settings", icon: Settings, title: "Settings" },
@@ -246,16 +256,17 @@ export default function Dashboard() {
             onClick={() => {
               setView({ name: key } as View);
               setMobileNav(false);
-              history.replaceState(null, "", "/dashboard");
+              if(key==="library"||key==="downloads")loadStories(authed).then(setLibrary)
+              history.replaceState(null, "", key==="library"?"/dashboard":"/dashboard?tab="+key);
             }}
           >
             <Icon />
             {title}
           </button>
         ))}
-        <a href="/#plots">
+        <a href="/#how">
           <BookOpen />
-          Film school
+          How it works
         </a>
       </aside>
       <main>
@@ -269,7 +280,7 @@ export default function Dashboard() {
             : view.name === "library"
               ? "Workspace"
               : view.name}
-          <a style={{ marginLeft: "auto" }} href="/credits">
+          <a style={{ marginLeft: "auto" }} href="/dashboard?tab=billing">
             {credits ?? "View"} credits
           </a>
           {!authed && <a href="/login">Sign in</a>}
@@ -303,6 +314,13 @@ export default function Dashboard() {
               </section><RenderShelf/>
             </>
           )}
+          {view.name==="billing"&&<Billing/>}
+          {view.name==="saved"&&<RenderShelf mode="saved"/>}
+          {view.name==="downloads"&&<><h1>Downloads</h1>
+            <RenderShelf mode="downloads"/>
+            <h2 className="text-xl font-semibold mt-8">Project files</h2>
+            {library.length===0?<p className="my-5">Save a project to keep its script and cover here.</p>:library.map(s=><article className="entry7" key={s.id}><strong>{s.title}</strong><Downloads story={s.story}/></article>)}
+          </>}
           {view.name === "account" && <AccountPanel />}
 
           {view.name === "settings" && <SettingsPanel />}
@@ -853,6 +871,7 @@ function StoryViewer({
       >
         Reuse brief
       </a>
+      <Downloads story={s}/>
       <article className="card p-8 md:p-12 space-y-5">
         {s.assets && s.assets.length > 0 && (
           <MediaBlock assets={s.assets} alt={s.title} />

@@ -1,6 +1,12 @@
 // Auth-aware story persistence: uses Supabase (cloud) when logged in,
 // falls back to browser-local storage otherwise.
-import { loadLibrary, saveStory as localSave, updateStory as localUpdate, deleteStory as localDelete, SavedStory } from "./library";
+import {
+  loadLibrary,
+  saveStory as localSave,
+  updateStory as localUpdate,
+  deleteStory as localDelete,
+  SavedStory,
+} from "./library";
 
 interface DbStory {
   id: string;
@@ -18,14 +24,14 @@ interface DbStory {
 
 function dbToSaved(d: DbStory): SavedStory {
   return {
-    shots:d.story?._project?.shots,
-    duration:d.story?._project?.duration,
-    model:d.story?._project?.model,
-    videoModel:d.story?._project?.videoModel,
-    aspectRatio:d.story?._project?.aspectRatio,
-    resolution:d.story?._project?.resolution,
-    sample:d.story?._project?.sample,
-    category:d.story?._project?.category,
+    shots: d.story?._project?.shots,
+    duration: d.story?._project?.duration,
+    model: d.story?._project?.model,
+    videoModel: d.story?._project?.videoModel,
+    aspectRatio: d.story?._project?.aspectRatio,
+    resolution: d.story?._project?.resolution,
+    sample: d.story?._project?.sample,
+    category: d.story?._project?.category,
     id: d.id,
     createdAt: d.created_at ?? new Date().toISOString(),
     updatedAt: d.updated_at ?? d.created_at ?? new Date().toISOString(),
@@ -42,6 +48,8 @@ function dbToSaved(d: DbStory): SavedStory {
 
 export function savedToDb(s: SavedStory) {
   return {
+    id: s.id,
+    category: s.category,
     audience: s.audience,
     plotKey: s.plotKey,
     title: s.title,
@@ -49,7 +57,19 @@ export function savedToDb(s: SavedStory) {
     tone: s.tone,
     assetMode: s.assetMode,
     status: s.status ?? "draft",
-    story: {...s.story,_project:{shots:s.shots,duration:s.duration,model:s.model,videoModel:s.videoModel,aspectRatio:s.aspectRatio,resolution:s.resolution,sample:s.sample,category:s.category}},
+    story: {
+      ...s.story,
+      _project: {
+        shots: s.shots,
+        duration: s.duration,
+        model: s.model,
+        videoModel: s.videoModel,
+        aspectRatio: s.aspectRatio,
+        resolution: s.resolution,
+        sample: s.sample,
+        category: s.category,
+      },
+    },
   };
 }
 
@@ -70,18 +90,25 @@ export async function loadStories(authed: boolean): Promise<SavedStory[]> {
   return (data.stories ?? []).map(dbToSaved);
 }
 
-export async function saveStory(authed: boolean, s: SavedStory): Promise<SavedStory[]> {
+export async function saveStory(
+  authed: boolean,
+  s: SavedStory,
+): Promise<SavedStory[]> {
   if (!authed) return localSave(s);
   const res = await fetch("/api/stories", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(savedToDb(s)),
   });
-  if (!res.ok) return localSave(s);
+  if (!res.ok) throw Error("Unable to save project");
   return loadStories(true);
 }
 
-export async function updateStory(authed: boolean, id: string, patch: Partial<SavedStory>): Promise<SavedStory[]> {
+export async function updateStory(
+  authed: boolean,
+  id: string,
+  patch: Partial<SavedStory>,
+): Promise<SavedStory[]> {
   if (!authed) return localUpdate(id, patch);
   const body: Record<string, any> = {};
   if (patch.status) body.status = patch.status;
@@ -95,7 +122,10 @@ export async function updateStory(authed: boolean, id: string, patch: Partial<Sa
   return loadStories(true);
 }
 
-export async function deleteStory(authed: boolean, id: string): Promise<SavedStory[]> {
+export async function deleteStory(
+  authed: boolean,
+  id: string,
+): Promise<SavedStory[]> {
   if (!authed) return localDelete(id);
   await fetch(`/api/stories/${id}`, { method: "DELETE" });
   return loadStories(true);

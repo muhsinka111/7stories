@@ -10,8 +10,7 @@ export default function LoginPage() {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-6 py-16">
       <Link href="/" className="flex items-center gap-2 mb-8">
-        <img src="/logo-icon.svg" alt="" width="36" />
-        <span className="text-lg font-bold tracking-tight">7stories</span>
+        <img src="/logo.svg" width="160" alt="7Stories" />
       </Link>
       {enabled ? (
         <AuthForm />
