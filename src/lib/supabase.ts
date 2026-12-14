@@ -48,6 +48,8 @@ export function getSupabaseAdmin() {
         headers.delete("apikey");
         if (u.pathname.startsWith("/rest/v1/")) {
           headers.set("Authorization", "Bearer " + restToken(secret));
+          headers.set("Accept-Profile","seven");
+          headers.set("Content-Profile","seven");
           return fetch(rest + u.pathname.slice(8) + u.search, {
             ...init,
             headers,
