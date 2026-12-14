@@ -38,6 +38,7 @@ export async function POST(request: Request) {
     .from("stories")
     .insert({
       user_id: user.id,
+      category: typeof body.category === "string" ? body.category : null,
       audience: audience ?? "brand",
       plot_key: plotKey,
       title,

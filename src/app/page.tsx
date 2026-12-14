@@ -1,3 +1,4 @@
+import { hasSupabase } from "@/lib/supabase";
 import Cinema from "@/components/Cinema";
 import "./cinema.css";
 export const metadata = {
@@ -10,12 +11,7 @@ export default function Home() {
   return (
     <Cinema
       ready={
-        !!(
-          process.env.FAL_KEY &&
-          process.env.OPENAI_API_KEY &&
-          process.env.SUPABASE_URL &&
-          process.env.SUPABASE_SERVICE_ROLE_KEY
-        )
+        !!(process.env.FAL_KEY && process.env.OPENAI_API_KEY && hasSupabase())
       }
     />
   );

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { generateStory } from "@/lib/story";
 import { MediaConfigError } from "@/lib/media";
-import { getSupabaseAdmin, getUserFromToken } from "@/lib/supabase";
+import { allowRequest, getSupabaseAdmin, getUserFromToken } from "@/lib/supabase";
 import { getSessionToken } from "@/lib/session";
 import { creditCost } from "@/lib/models";
 
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
   }
   const mode: string = ["text", "image", "video", "both"].includes(assetMode) ? assetMode : "text";
   const cost =
-    creditCost(model) +
+    Math.max(1,creditCost(model)) +
     (mode === "image" || mode === "both" ? 5 : 0) +
     (mode === "video" || mode === "both" ? (duration===10 && (!videoModel || videoModel==="alibaba/happy-wan/reference-to-video") ? 50 : 25) : 0);
   const supabase = getSupabaseAdmin();
@@ -76,6 +76,7 @@ export async function POST(request: Request) {
   }
 
   try {
+    if(!await allowRequest("generate:"+user.id,60))return NextResponse.json({error:"rate_limited",message:"Please try again later."},{status:429});
     const story = await generateStory({
       plotKey,
       facts: mergedFacts,
@@ -110,7 +111,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error: isConfig ? "config_missing" : isMediaConfig ? "media_config_missing" : "generation_failed",
-        message: msg,
+        message: "Generation failed. Check provider settings and available credits.",
       },
       { status: isConfig ? 503 : isMediaConfig ? 503 : 502 }
     );

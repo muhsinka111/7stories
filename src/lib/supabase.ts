@@ -1,23 +1,86 @@
-// Server-side Supabase helpers (route handlers only — never import from client).
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { createHmac } from "node:crypto";
+import { createClient } from "@supabase/supabase-js";
 
-let _admin: SupabaseClient | null = null;
-
-/** Admin client using the service-role key (bypasses RLS). Server only. */
-export function getSupabaseAdmin(): SupabaseClient {
-  if (_admin) return _admin;
-  const url = process.env.SUPABASE_URL!;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-  if (!url || !key) throw new Error("SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY missing");
-  _admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  return _admin;
+export function hasSupabase() {
+  return !!(
+    (process.env.SUPABASE_AUTH_URL &&
+      process.env.SUPABASE_REST_URL &&
+      process.env.SUPABASE_REST_SECRET) ||
+    (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY)
+  );
 }
 
-/** Resolve a user from a Bearer JWT (the session access token). */
+// Only the internal REST service trusts this short-lived token. Never send it to GoTrue.
+function restToken(secret: string) {
+  const encode = (v: object) =>
+    Buffer.from(JSON.stringify(v)).toString("base64url");
+  const body =
+    encode({ alg: "HS256", typ: "JWT" }) +
+    "." +
+    encode({ role: "seven_api", exp: Math.floor(Date.now() / 1000) + 90 });
+  return (
+    body + "." + createHmac("sha256", secret).update(body).digest("base64url")
+  );
+}
+
+export function getSupabaseAdmin() {
+  const auth = process.env.SUPABASE_AUTH_URL,
+    rest = process.env.SUPABASE_REST_URL,
+    secret = process.env.SUPABASE_REST_SECRET;
+  const options = {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
+  };
+  // Isolate sign-in state between requests.
+  if (!auth || !rest || !secret)
+    return createClient(
+      process.env.SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+      { auth: options },
+    );
+  return createClient(auth, "internal", {
+    auth: options,
+    global: {
+      fetch: async (input, init) => {
+        const u = new URL(input instanceof Request ? input.url : String(input));
+        const headers = new Headers(init?.headers);
+        headers.delete("apikey");
+        if (u.pathname.startsWith("/rest/v1/")) {
+          headers.set("Authorization", "Bearer " + restToken(secret));
+          return fetch(rest + u.pathname.slice(8) + u.search, {
+            ...init,
+            headers,
+            redirect: "error",
+            cache: "no-store",
+          });
+        }
+        if (!u.pathname.startsWith("/auth/v1/"))
+          throw Error("Unsupported Supabase endpoint");
+        if (headers.get("Authorization") === "Bearer internal")
+          headers.delete("Authorization");
+        return fetch(auth + u.pathname.slice(8) + u.search, {
+          ...init,
+          headers,
+          redirect: "error",
+          cache: "no-store",
+        });
+      },
+    },
+  });
+}
+
 export async function getUserFromToken(token?: string | null) {
   if (!token) return null;
-  const supabase = getSupabaseAdmin();
-  const { data, error } = await supabase.auth.getUser(token);
-  if (error || !data.user) return null;
-  return data.user;
+  const { data, error } = await getSupabaseAdmin().auth.getUser(token);
+  return error ? null : data.user;
+}
+
+export async function allowRequest(bucket: string, ceiling: number) {
+  if (!process.env.SUPABASE_REST_URL) return true;
+  const { data, error } = await getSupabaseAdmin().rpc("allow_request", {
+    bucket,
+    ceiling,
+  });
+  return !error && data === true;
 }

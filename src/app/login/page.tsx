@@ -1,3 +1,4 @@
+import { hasSupabase } from "@/lib/supabase";
 import Link from "next/link";
 import AuthForm from "@/components/AuthForm";
 
@@ -5,9 +6,7 @@ export const metadata = { title: "Sign in — 7stories" };
 
 export const dynamic = "force-dynamic";
 export default function LoginPage() {
-  const enabled = !!(
-    process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
-  );
+  const enabled = hasSupabase();
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-6 py-16">
       <Link href="/" className="flex items-center gap-2 mb-8">

@@ -1,3 +1,5 @@
+import { allowRequest, getUserFromToken } from "@/lib/supabase";
+import { getSessionToken } from "@/lib/session";
 import { NextResponse } from "next/server";
 
 /**
@@ -6,6 +8,12 @@ import { NextResponse } from "next/server";
  * Body: { idea, category?, style?, format?, model? }
  */
 export async function POST(request: Request) {
+  const userAccount = await getUserFromToken(await getSessionToken());
+  if (!userAccount)
+    return NextResponse.json(
+      { error: "Sign in to enhance prompts." },
+      { status: 401 },
+    );
   let body: any;
   try {
     body = await request.json();
@@ -17,6 +25,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "idea_required" }, { status: 400 });
   }
 
+  if (JSON.stringify(body).length > 16000)
+    return NextResponse.json({ error: "Prompt too long" }, { status: 413 });
+  if (!(await allowRequest("enhance:" + userAccount.id, 30)))
+    return NextResponse.json(
+      { error: "Prompt limit reached. Try again later." },
+      { status: 429 },
+    );
   const apiKey = process.env.OPENAI_API_KEY;
   const baseURL = process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1";
   const model = "gpt-4o-mini"; // enhance always uses OpenAI (lightweight helper)
@@ -46,7 +61,10 @@ export async function POST(request: Request) {
   try {
     const res = await fetch(`${baseURL.replace(/\/$/, "")}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
       body: JSON.stringify({
         model,
         temperature: 0.7,
@@ -57,14 +75,19 @@ export async function POST(request: Request) {
       }),
     });
     if (!res.ok) {
-      const t = await res.text().catch(() => "");
-      return NextResponse.json({ error: `Enhance failed (${res.status})`, detail: t.slice(0, 200) }, { status: 502 });
+      return NextResponse.json(
+        { error: `Enhance failed (${res.status})` },
+        { status: 502 },
+      );
     }
     const data = await res.json();
     const prompt = data?.choices?.[0]?.message?.content?.trim();
     if (!prompt) return NextResponse.json({ error: "empty" }, { status: 502 });
     return NextResponse.json({ ok: true, prompt });
   } catch (e: any) {
-    return NextResponse.json({ error: e?.message ?? "enhance_error" }, { status: 500 });
+    return NextResponse.json(
+      { error: e?.message ?? "enhance_error" },
+      { status: 500 },
+    );
   }
 }
