@@ -20,7 +20,9 @@ import { films, seconds } from "@/lib/films";
 import Legend from "./Legend";
 import MovieMaker from "./MovieMaker";
 
-function Loop({ id, stop }: { id: string; stop: boolean }) {
+const features = [0, 12, 1, 2, 3, 4];
+
+function Loop({ id, stop, onEnded }: { id: string; stop: boolean; onEnded?: () => void }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const el = ref.current!,
@@ -34,7 +36,8 @@ function Loop({ id, stop }: { id: string; stop: boolean }) {
   return (
     <video
       ref={ref}
-      loop
+      loop={!onEnded}
+      onEnded={onEnded}
       muted
       playsInline
       preload="none"
@@ -73,14 +76,14 @@ export default function Cinema({ ready }: { ready: boolean }) {
       document.getElementById("movies")?.scrollIntoView();
   }, []);
   const [genre, choose] = useState("All");
-  const order = [11, 1, 7, 8, 6, 5, 9, 10, 4, 3, 2, 0].filter(
+  const order = [0, 12, 11, 1, 7, 8, 6, 5, 9, 10, 4, 3, 2].filter(
     (i) =>
       saved ||
       genre === "All" ||
       (
         {
           "Real life": [1, 2, 3, 5],
-          Animation: [0, 4, 7],
+          Animation: [0, 12, 4, 7],
           Creators: [8, 9, 10, 11],
           Documentary: [6],
         } as Record<string, number[]>
@@ -118,7 +121,14 @@ export default function Cinema({ ready }: { ready: boolean }) {
         </div>
       </header>
       <section className="bill" data-film={current[0]}>
-        <Loop key={current[0]} id={current[0]} stop={stop} />
+        <Loop
+          key={current[0]}
+          id={current[0]}
+          stop={stop}
+          onEnded={() => {
+            if (!stop) select(features[(features.indexOf(hero) + 1) % features.length]);
+          }}
+        />
         <div className="copy">
           <div className="season">
             {hero === 0 ? <Snowflake /> : <Clapperboard />}
@@ -153,10 +163,10 @@ export default function Cinema({ ready }: { ready: boolean }) {
           <div>
             <strong>{current[1]}</strong>
             <div className="lines">
-              {films.slice(0, 5).map((f, i) => (
+              {features.map((i) => (
                 <button
                   key={i}
-                  aria-label={"Feature " + f[1]}
+                  aria-label={"Feature " + films[i][1]}
                   aria-pressed={hero === i}
                   onClick={() => select(i)}
                 />
@@ -231,7 +241,7 @@ export default function Cinema({ ready }: { ready: boolean }) {
                     <Loop id={id} stop={stop} />
                     <span>
                       <Play fill="white" />
-                      {"0:" + String(seconds(i)).padStart(2, "0")}
+                      {"0:" + String(seconds(id)).padStart(2, "0")}
                     </span>
                   </button>
                   <button
@@ -384,7 +394,7 @@ export default function Cinema({ ready }: { ready: boolean }) {
                 <small>
                   7stories studio sample ·{" "}
                   {watch === 11 ? "HappyWan Prime" : "HappyWan"} ·{" "}
-                  {seconds(watch)} seconds
+                  {seconds(films[watch][0])} seconds
                 </small>
               </div>
               <button className="primary" onClick={() => start(watch)}>

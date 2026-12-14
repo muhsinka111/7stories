@@ -37,5 +37,15 @@ export const films = [
 ["rap","Neon Verse","Music","Track an original performer in an emerald jacket rapping an original line under pink neon lights. Match the movement to a punchy beat."],
 ["premiere","Flashbulbs","Red carpet","A fictional star in a sequined ruby gown turns to the cameras and blows a kiss as flashbulbs light the red carpet."],
 ["orbit","Time in Motion","Product","Create a premium watch advert. Orbit the polished dial above volcanic rock. Use splashing water, warm sparks and rhythmic ticking."],
-]
-export function seconds(i:number){return i===0?10:i===6?15:5}
+  [
+    "golden-bird",
+    "The Golden Bird",
+    "Fantasy",
+    "A wind-up golden bird opens its wings in a tiny clock shop and leaps toward the morning sunlight. Follow it with a macro camera as golden feathers flutter behind. Warm light, clocks ticking, no dialogue.",
+  ],
+];
+
+const durations: Record<string, number> = { sleigh: 10, rome: 15, "golden-bird": 4 };
+export function seconds(id: string) {
+  return durations[id] ?? 5;
+}

@@ -7,7 +7,7 @@ import { render } from "@/lib/render";
 
 import { useState } from "react";
 import { Upload, X, ArrowUpRight } from "lucide-react";
-import { films } from "@/lib/films";
+import { films, seconds } from "@/lib/films";
 import { preparePhotos, draftPhotos } from "@/lib/photos";
 import { loadLibrary, newId, saveStory } from "@/lib/library";
 import { isAuthed, saveStory as saveCloud } from "@/lib/storiesClient";
@@ -26,7 +26,7 @@ export default function MovieMaker({
     videoModel: index === 11 ? "happywan-prime" : "happywan",
     model: "direct",
     resolution: "480p",
-    duration: index === 0 ? 10 : index === 6 ? 15 : 5,
+    duration: seconds(f?.[0]),
     assetMode: "video",
   });
   const [photos, set] = useState<string[]>([]),

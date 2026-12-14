@@ -20,7 +20,7 @@ import { LLM_MODELS } from "@/lib/models";
 import { useToast } from "@/components/Toast";
 import { loadLibrary } from "@/lib/library";
 import { preparePhotos, draftPhotos } from "@/lib/photos";
-import { films } from "@/lib/films";
+import { films, seconds } from "@/lib/films";
 import { PLOTS } from "@/lib/plots";
 import { newId } from "@/lib/library";
 import { isAuthed, saveStory, loadStories } from "@/lib/storiesClient";
@@ -162,7 +162,7 @@ export default function StoryGenerator() {
               ? "travel"
               : "family",
       );
-      setDuration(f[0] === "sleigh" ? 10 : f[0]==="rome"?15:5);
+      setDuration(seconds(f[0]));
     }
     setArc(PLOTS.find((p) => p.key === q.get("plot"))?.key || "");
     if (q.get("draft"))

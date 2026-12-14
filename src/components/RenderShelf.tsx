@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { films } from "@/lib/films";
+import { films, seconds } from "@/lib/films";
 import Astra, { current, type Plan } from "./Astra";
 import Quote from "./Quote";
 import { quote, usd } from "@/lib/rates";
@@ -183,7 +183,7 @@ export default function RenderShelf() {
             <img alt="" src={"/films/" + id + ".webp"} />
             <b>{name}</b>
             <small>
-              {cat} · {id === "rome" ? 15 : 5}s ↗
+              {cat} · {seconds(id)}s ↗
             </small>
           </a>
         ))}
