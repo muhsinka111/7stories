@@ -27,6 +27,7 @@ export interface GenerateInput {
   /** Image aspect ratio (16:9, 1:1, 9:16, 4:3). */
   aspectRatio?: string;
   /** Video resolution (720p, 1080p, 4K). */
+  duration?: number;
   resolution?: string;
   /** Random seed for variation (regenerate/redesign). */
   seed?: number;
@@ -257,7 +258,7 @@ export async function generateStory(
       imageModel: input.imageModel,
       referenceImages: input.referenceImages,
       aspectRatio: input.aspectRatio,
-      resolution: input.resolution,
+      duration: input.duration, brief: input.facts, resolution: input.resolution,
       seed: input.seed,
     });
     story.assets = assets;

@@ -280,7 +280,7 @@ export default function Dashboard() {
               <h1>What will you create?</h1>
               <section className="launch">
                 {[
-                  ["video", "Create video", Video, "winter"],
+                  ["video", "Create video", Video, "sleigh"],
                   ["image", "Create image", Picture, "0"],
                   ["text", "Write a story", BookOpen, "1"],
                 ].map(([type, title, Icon, id]) => (
@@ -317,6 +317,7 @@ export default function Dashboard() {
               onDelete={async (id) => {
                 if (!confirm("Delete this story? This can't be undone."))
                   return;
+              if(!authed)await import("@/lib/photos").then(m=>m.draftPhotos(id,null));
                 setLibrary(await deleteStory(authed, id));
                 setView({ name: "library" });
                 toast("Story deleted.", "info");

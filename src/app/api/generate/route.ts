@@ -29,6 +29,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "facts_required" }, { status: 400 });
   }
 
+  if (Array.isArray(referenceImages) && referenceImages.length>50) return NextResponse.json({error:"too_many_photos",message:"Select up to 50 photos."},{status:400})
+  const duration=body.duration===10?10:5
   // Attach uploaded document text as story context when the user supplies docIds.
   let mergedFacts: string = facts;
   if (Array.isArray(docIds) && docIds.length) {
@@ -58,7 +60,7 @@ export async function POST(request: Request) {
   const cost =
     creditCost(model) +
     (mode === "image" || mode === "both" ? 5 : 0) +
-    (mode === "video" || mode === "both" ? 25 : 0);
+    (mode === "video" || mode === "both" ? (duration===10 && (!videoModel || videoModel==="alibaba/happy-wan/reference-to-video") ? 50 : 25) : 0);
   const supabase = getSupabaseAdmin();
   const { data: prof } = await supabase
     .from("profiles")
@@ -89,7 +91,7 @@ export async function POST(request: Request) {
       model: typeof model === "string" ? model : undefined,
       language: typeof language === "string" ? language : undefined,
       aspectRatio: typeof aspectRatio === "string" ? aspectRatio : undefined,
-      resolution: typeof resolution === "string" ? resolution : undefined,
+      duration, resolution: typeof resolution === "string" ? resolution : undefined,
       seed: typeof seed === "number" ? seed : undefined,
       assetMode: ["text", "image", "video", "both"].includes(assetMode)
         ? assetMode

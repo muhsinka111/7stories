@@ -12,6 +12,8 @@ import {
 import { AssetMode, VIDEO_MODELS, IMAGE_MODELS } from "@/lib/media";
 import { LLM_MODELS } from "@/lib/models";
 import { useToast } from "@/components/Toast";
+import { loadLibrary } from "@/lib/library";
+import { preparePhotos, draftPhotos } from "@/lib/photos";
 import { films } from "@/lib/films";
 import { PLOTS } from "@/lib/plots";
 import { newId } from "@/lib/library";
@@ -53,7 +55,9 @@ export default function StoryGenerator() {
   const [tone, setTone] = useState("professional");
   const [language, setLanguage] = useState("English");
   const [aspectRatio, setAspectRatio] = useState("16:9");
-  const [resolution, setResolution] = useState("1080p");
+  const [resolution, setResolution] = useState("720p");
+  const [duration, setDuration] = useState(5);
+  const [preparing, setPreparing] = useState(false);
   const [platform, setPlatform] = useState("custom");
   const PLATFORMS = [
     { key: "custom", label: "Custom", ratio: null, res: null },
@@ -142,18 +146,38 @@ export default function StoryGenerator() {
       setCompany(f[1]);
       setFacts(f[3]);
       setTone("warm");
-      if (f[0] !== "winter") setCategory("brand");
+      setCategory(
+        f[0] === "vows"
+          ? "wedding"
+          : f[0] === "coast"
+            ? "pets"
+            : f[0] === "dawn"
+              ? "travel"
+              : "family",
+      );
+      setDuration(f[0] === "sleigh" ? 10 : 5);
     }
     setArc(PLOTS.find((p) => p.key === q.get("plot"))?.key || "");
     if (q.get("draft"))
       isAuthed()
         .then(loadStories)
         .then((list) => {
-          const s = list.find((item) => item.id === q.get("draft"));
+          const s = [...list, ...loadLibrary()].find(
+            (item) => item.id === q.get("draft"),
+          );
           if (s) {
             setFacts(s.facts);
             setCompany(s.title);
             setArc(s.plotKey);
+            if (films.some((f) => f[0] === s.sample)) setSample(s.sample);
+            setDuration(s.duration || 5);
+            setAspectRatio(s.aspectRatio || "16:9");
+            setDraftId(s.id);
+            const found = CATEGORIES.find((c) => c.key === s.category);
+            if (found) setCategory(found.key);
+            draftPhotos(s.id)
+              .then(setRefImages)
+              .catch(() => toast("Could not load draft photos", "error"));
           }
         });
   }, []);
@@ -163,6 +187,7 @@ export default function StoryGenerator() {
       id = draftId || newId();
     try {
       const signed = await isAuthed();
+      if (!signed) await draftPhotos(id, refImages);
       await saveStory(signed, {
         id,
         title,
@@ -170,10 +195,15 @@ export default function StoryGenerator() {
         createdAt: now,
         updatedAt: now,
         assetMode: output,
+        sample,
+        duration,
+        aspectRatio,
+        category,
         status: "draft",
         audience: category === "family" ? "family" : "creator",
         plotKey:
-          PLOTS.find((p) => p.key === (arc || categoryToPlot(category)))?.key || "the-quest",
+          PLOTS.find((p) => p.key === (arc || categoryToPlot(category)))?.key ||
+          "the-quest",
         story: story || { title, hook: facts, sections: [], cta: "" },
       });
       setDraftId(id);
@@ -256,6 +286,7 @@ export default function StoryGenerator() {
       tone,
       language,
       aspectRatio,
+      duration,
       resolution,
       assetMode: output,
     };
@@ -279,6 +310,7 @@ export default function StoryGenerator() {
       imageModel,
       videoModel,
       aspectRatio,
+      duration,
       resolution,
       seed: Math.floor(Math.random() * 1e6),
     });
@@ -321,18 +353,22 @@ export default function StoryGenerator() {
     }
   }
 
-  function addRefFiles(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files ?? []);
-    files.slice(0, 6).forEach((f) => {
-      const reader = new FileReader();
-      reader.onload = () =>
-        setRefImages((p) => [...p, reader.result as string]);
-      reader.readAsDataURL(f);
-    });
+  async function addRefFiles(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files || []);
     e.target.value = "";
+    setPreparing(true);
+    try {
+      const photos = await preparePhotos(files, 50 - refImages.length);
+      setRefImages((p) => [...p, ...photos].slice(0, 50));
+    } catch (err) {
+      toast((err as Error).message, "error");
+    } finally {
+      setPreparing(false);
+    }
   }
   function addRefUrl() {
     const u = refUrl.trim();
+    if (refImages.length >= 50) return toast("Maximum 50 photos", "error");
     if (u && /^https?:\/\//.test(u)) setRefImages((p) => [...p, u]);
     setRefUrl("");
   }
@@ -505,11 +541,13 @@ export default function StoryGenerator() {
             </label>
             <div className="flex items-center gap-2 mb-3">
               <label className="btn btn-ghost text-sm px-4 py-2 cursor-pointer shrink-0">
-                📷 Upload photos
+                {preparing ? "Preparing…" : "Upload photos"} ({refImages.length}
+                /50)
                 <input
                   type="file"
                   accept="image/*"
                   multiple
+                  disabled={preparing}
                   onChange={addRefFiles}
                   className="hidden"
                 />
@@ -561,7 +599,8 @@ export default function StoryGenerator() {
               </div>
             )}
             <p className="text-[11px] text-[--muted] mt-2">
-              Used as visual reference for image & video generation.
+              HappyWan uses up to 50 photos in order. Other video models may use
+              only the first photo.
             </p>
 
             {/* Character builder */}
@@ -667,7 +706,10 @@ export default function StoryGenerator() {
             </label>
             <select
               value={videoModel}
-              onChange={(e) => setVideoModel(e.target.value)}
+              onChange={(e) => {
+                setVideoModel(e.target.value);
+                setResolution("720p");
+              }}
               className="w-full px-4 py-3 appearance-none cursor-pointer"
             >
               {VIDEO_MODELS.map((v) => (
@@ -677,7 +719,7 @@ export default function StoryGenerator() {
               ))}
             </select>
             <p className="text-[11px] text-[--muted] mt-1">
-              Used when output includes video. Veo 3 is the most cinematic.
+              Choose HappyWan to use multiple photos.
             </p>
           </div>
 
@@ -798,7 +840,10 @@ export default function StoryGenerator() {
               onChange={(e) => setResolution(e.target.value)}
               className="w-full px-4 py-3 appearance-none cursor-pointer"
             >
-              {["720p", "1080p", "4K"].map((s) => (
+              {(videoModel === VIDEO_MODELS[0].key
+                ? ["720p", "1080p"]
+                : ["720p", "1080p", "4K"]
+              ).map((s) => (
                 <option key={s} value={s}>
                   {s === "4K"
                     ? "4K Ultra HD"
@@ -809,13 +854,27 @@ export default function StoryGenerator() {
               ))}
             </select>
             <p className="text-[11px] text-[--muted] mt-1">
-              Aspect ratio for images; resolution for video.
+              HappyWan supports landscape, square and portrait movies.
             </p>
           </div>
 
+          {videoModel === VIDEO_MODELS[0].key &&
+            (output === "video" || output === "both") && (
+              <label>
+                Movie length
+                <select
+                  value={duration}
+                  onChange={(e) => setDuration(Number(e.target.value))}
+                  className="w-full p-3"
+                >
+                  <option value={5}>5 seconds · 25 video credits</option>
+                  <option value={10}>10 seconds · 50 video credits</option>
+                </select>
+              </label>
+            )}
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || preparing}
             className="btn btn-primary w-full justify-center disabled:opacity-60"
           >
             {loading ? phase || "Working…" : "✨ Generate my story"}
@@ -839,8 +898,8 @@ export default function StoryGenerator() {
                 muted
                 loop
                 playsInline
-                poster={"/films/" + (sample || "winter") + ".webp"}
-                src={"/films/" + (sample || "winter") + ".mp4"}
+                poster={"/films/" + (sample || "sleigh") + ".webp"}
+                src={"/films/" + (sample || "sleigh") + ".mp4"}
               />
               <strong>Sample preview</strong>
               <p className="max-w-xs">

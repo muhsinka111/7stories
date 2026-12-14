@@ -11,6 +11,7 @@ import { AssetMode } from "./media";
 export type StoryStatus = "draft" | "published";
 
 export interface SavedStory {
+  sample?: string; duration?: number; aspectRatio?: string; category?: string;
   id: string;
   createdAt: string;
   updatedAt: string;
