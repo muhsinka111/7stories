@@ -18,7 +18,14 @@ export async function wan(path: string, body?: unknown) {
       body: body ? JSON.stringify(body) : undefined,
     },
   );
-  if (!r.ok) throw Error("Wan unavailable");
+  if (!r.ok) {
+    console.warn(
+      "Wan request failed",
+      r.status,
+      (await r.json().catch(() => ({}))).code,
+    );
+    throw Error("Wan unavailable");
+  }
   return (await r.json()).output;
 }
 

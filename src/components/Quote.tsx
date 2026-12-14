@@ -126,6 +126,7 @@ export default function Quote({
           value={settings.model}
           onChange={(e) => change({ ...settings, model: e.target.value })}
         >
+          {price.motion > 0 && <option value="direct">Astra · Direct</option>}
           <option value="gpt-4o-mini">GPT-4o mini · Everyday</option>
           <option value="gpt-4.1">GPT-4.1 · Detailed</option>
         </select>
@@ -141,17 +142,23 @@ export default function Quote({
         </div>
       )}
       <div>
-        Writing <span>up to {usd(Math.ceil(price.script * 800))}</span>
+        Writing{" "}
+        <span>
+          {price.script
+            ? "up to " + usd(Math.ceil(price.script * 800))
+            : "Included"}
+        </span>
       </div>
       <div className="total7">
-        Maximum total{" "}
+        {price.script || price.cover ? "Maximum total" : "Movie total"}{" "}
         <b>
           {usd(price.max)} · {price.max / 5} credits
         </b>
       </div>
       <small>
-        We reserve the maximum and return unused credits after generation. Final
-        cost depends on OpenAI token use.
+        We reserve the maximum and return unused credits after generation.{" "}
+        {!!(price.script || price.cover) &&
+          "Final cost depends on OpenAI token use."}
       </small>
     </fieldset>
   );

@@ -459,3 +459,16 @@ body {
 .render7 summary{cursor:pointer}
 .render7 p{margin:10px 0}
 @media(max-width:850px){.render7{grid-template-columns:minmax(0,1fr)}}
+
+.astra7{display:grid;min-width:0;gap:12px;padding:17px;border:1px solid #cadfaa42;background:linear-gradient(140deg,#c5ff4710,transparent 56%),#111214;border-radius:18px;color:white;font-size:14px;overflow-wrap:anywhere}
+.astra7 strong,.astra7 label,.ask7,.astra7 button{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.astra7 strong,.astra7 label{color:#d1fa74}
+.astra7 label{cursor:pointer;font-size:13px}
+.astra7 label input[type=file]{display:none}
+.astra7 small,.astra7 p{font-size:12px;line-height:1.5;color:#babcb9}
+.astra7 audio,.astra7 textarea{width:100%;max-width:100%;border-radius:9px}
+.astra7 textarea{padding:10px;color:white;background:#17181b;min-height:100px}
+.ask7{border:1px solid #ffffff26;padding:7px;border-radius:12px;background:#090a0b}
+.ask7 input{flex:1;min-width:110px;font-size:13px;background:none;padding:7px}
+.ask7 button{background:#d1fa74;color:#151613;border-radius:9px;padding:9px;font-size:12px;font-weight:600}
+.ask7 button:disabled{opacity:.55}

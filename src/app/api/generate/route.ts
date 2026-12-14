@@ -1,3 +1,4 @@
+import { storyboard, type Shot, type Track } from "@/lib/astra";
 import { wan, advance } from "@/lib/wan";
 import { frame, pool } from "@/lib/movies";
 import { splitTime } from "@/lib/rates";
@@ -125,6 +126,31 @@ export async function POST(request: Request) {
   } catch {
     return fail("Unsupported model or format.", 400);
   }
+  const tracks: Track[] = body.tracks ?? [];
+  if (
+    !Array.isArray(tracks) ||
+    tracks.length > 10 ||
+    tracks.some(
+      (t) =>
+        !t ||
+        typeof t.url !== "string" ||
+        !/^data:audio\/(mp3|wav);base64,/.test(t.url) ||
+        t.url.length > 20000030 ||
+        !Number.isFinite(t.seconds) ||
+        t.seconds < 2 ||
+        t.seconds > 45,
+    ) ||
+    tracks.reduce((n, t) => n + t.seconds, 0) > 45 ||
+    (previous && tracks.length)
+  )
+    return fail(
+      "Use up to 10 MP3 or WAV clips, 2–45 seconds each and 45 seconds combined, on the opening scene.",
+      400,
+    );
+  if (body.planOnly) {
+    if (!price.motion || !price.script) return fail("Choose a writer.", 400);
+    price.max = Math.ceil(price.script * 800);
+  }
   if (body.maxCents !== price.max)
     return fail("Price changed. Refresh the page to review it.", 409);
   if (!(await allowRequest("generate:" + user.id, 60)))
@@ -147,25 +173,58 @@ export async function POST(request: Request) {
     );
   let spent = 0;
   try {
-    const story = await generateStory(
-      {
-        scenes: price.motion ? splitTime(s.duration) : undefined,
-        plotKey,
-        facts: mergedFacts,
-        company: company || "",
-        tone,
-        audience,
-        category,
-        style,
-        format,
-        model: s.model,
-        language,
-        seed,
-        assetMode: "text",
-      },
-      (cost) => (spent += cost),
-    );
+    const direct: Shot[] =
+      body.shots ?? (s.model === "direct" ? storyboard(facts, s.duration) : []);
+    if (
+      s.model === "direct" &&
+      (!Array.isArray(direct) ||
+        direct.length !== splitTime(s.duration).length ||
+        direct.some(
+          (x) =>
+            !x ||
+            typeof x.heading !== "string" ||
+            typeof x.body !== "string" ||
+            !x.body.trim() ||
+            x.body.length > 16000,
+        ))
+    )
+      throw Error("Invalid script");
+    const story: import("@/lib/story").GeneratedStory =
+      s.model === "direct"
+        ? {
+            title: String(company || facts).slice(0, 65),
+            hook: facts.slice(0, 180),
+            sections: direct,
+            cta: "",
+          }
+        : await generateStory(
+            {
+              scenes: price.motion ? splitTime(s.duration) : undefined,
+              plotKey,
+              facts: mergedFacts,
+              company: company || "",
+              tone,
+              audience,
+              category,
+              style,
+              format,
+              model: s.model,
+              language,
+              seed,
+              assetMode: "text",
+            },
+            (cost) => (spent += cost),
+          );
     story.assets = [];
+    if (body.planOnly) {
+      if (
+        story.sections.length !== splitTime(s.duration).length ||
+        story.sections.some((s) => !s.body.trim())
+      )
+        throw Error("Scene count mismatch");
+      const amount = await finish(uid, rid, Math.min(price.max, cents(spent)));
+      return NextResponse.json({ story, price: usd(amount) });
+    }
     if (price.cover) {
       const response = await fetch(
         "https://api.openai.com/v1/images/generations",
@@ -229,6 +288,11 @@ export async function POST(request: Request) {
           : refs.length
             ? "Use Image 1 as the main character. Match the other reference images in order."
             : "",
+        tracks.length
+          ? "Use " +
+            tracks.map((_, i) => "Audio " + (i + 1)).join(", ") +
+            " as audio references."
+          : "",
         prompts[0],
       ]
         .filter(Boolean)
@@ -242,8 +306,16 @@ export async function POST(request: Request) {
             ? {
                 media: [{ url: await frame(body.extend), type: "first_frame" }],
               }
-            : refs.length
-              ? { media: refs.map((url) => ({ url, type: "reference_image" })) }
+            : refs.length || tracks.length
+              ? {
+                  media: [
+                    ...refs.map((url) => ({ url, type: "reference_image" })),
+                    ...tracks.map(({ url }) => ({
+                      url,
+                      type: "reference_audio",
+                    })),
+                  ],
+                }
               : {}),
         },
         parameters: {
@@ -281,9 +353,11 @@ export async function POST(request: Request) {
   } catch (e) {
     await finish(uid, rid, 0);
     return fail(
-      e instanceof Error && e.message === "prompt_limit"
-        ? "Shorten your brief or remove a document."
-        : "Generation failed. Your reservation was released.",
+      e instanceof Error && e.message.includes("(429)")
+        ? "OpenAI is currently rate or quota limited. For video, choose Astra · Direct. Your reservation was released."
+        : e instanceof Error && e.message === "prompt_limit"
+          ? "Shorten your brief or remove a document."
+          : "Generation failed. Your reservation was released.",
       502,
     );
   }

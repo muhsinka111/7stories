@@ -11,7 +11,7 @@ export default function Home() {
   return (
     <Cinema
       ready={
-        !!(process.env.DASHSCOPE_API_KEY && process.env.OPENAI_API_KEY && hasSupabase())
+        !!(process.env.DASHSCOPE_API_KEY && hasSupabase())
       }
     />
   );

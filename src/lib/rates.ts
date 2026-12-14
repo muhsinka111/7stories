@@ -37,7 +37,7 @@ export function quote(s: Selection) {
       qualities.indexOf(s.resolution)
     ];
   if (
-    !Object.hasOwn(writers, s.model) ||
+    !(Object.hasOwn(writers, s.model) || (video && s.model === "direct")) ||
     !["text", "image", "video", "both"].includes(s.assetMode) ||
     (video &&
       (!rate ||
@@ -47,19 +47,20 @@ export function quote(s: Selection) {
   )
     throw Error("Unsupported selection");
   const motion = video ? rate * s.duration : 0;
-  const script = writing(
-    s.model,
-    12000,
-    0,
-    video && s.duration > 180 ? 4200 : 1600,
-  );
+  const script =
+    s.model === "direct"
+      ? 0
+      : writing(s.model, 12000, 0, video && s.duration > 180 ? 4200 : 1600);
   // GPT Image 1, medium, <= 2k text and 2k image tokens
   const cover = image ? 0.01 + 0.08 : 0;
   return {
     motion,
     script,
     cover,
-    max: Math.ceil((motion + script + cover) * 800 - 1e-8),
+    max:
+      !script && !cover
+        ? cents(motion)
+        : Math.ceil((motion + script + cover) * 800 - 1e-8),
   };
 }
 export function splitTime(total: number) {

@@ -1,4 +1,6 @@
 "use client";
+import Astra,{current,type Plan} from "./Astra"
+import type {Track} from "@/lib/astra"
 import Quote from "./Quote"
 import {quote,usd} from "@/lib/rates"
 import {render} from "@/lib/render"
@@ -79,6 +81,7 @@ export default function StoryGenerator() {
   const [enhancing, setEnhancing] = useState(false);
   const [enhanceMsg, setEnhanceMsg] = useState<string | null>(null);
   const [company, setCompany] = useState("");
+  const [tracks,setTracks]=useState<Track[]>([]),[plan,savePlan]=useState<Plan>(),[planning,lock]=useState(false)
   const [facts, setFacts] = useState("");
   const [refImages, setRefImages] = useState<string[]>([]);
   const [refUrl, setRefUrl] = useState("");
@@ -142,7 +145,7 @@ export default function StoryGenerator() {
     const q = new URLSearchParams(location.search),
       mode = q.get("create");
     if (mode === "image" || mode === "video" || mode === "text")
-      setOutput(mode);
+      {setOutput(mode);if(mode==="video")setLlmModel("direct")}
     const f = films.find((f) => f[0] === q.get("sample"));
     setCategory("family");
     if (f) {
@@ -174,7 +177,7 @@ export default function StoryGenerator() {
             setCompany(s.title);
             setArc(s.plotKey);
             if (films.some((f) => f[0] === s.sample)) setSample(s.sample);
-            setDuration(s.duration || 5);setResolution(s.resolution||"480p");setLlmModel(s.model||"gpt-4o-mini");setVideoModel(s.videoModel||"happywan");
+            setDuration(s.duration || 5);setResolution(s.resolution||"480p");setLlmModel(s.model==="gpt-4.1"||s.model==="gpt-4o-mini"?s.model:"direct");setVideoModel(s.videoModel==="happywan-prime"?s.videoModel:"happywan");
             setAspectRatio(s.aspectRatio || "16:9");
             setDraftId(s.id);
             const found = CATEGORIES.find((c) => c.key === s.category);
@@ -283,7 +286,7 @@ export default function StoryGenerator() {
       model: llmModel,
       company,
       facts,
-      referenceImages: refImages,
+      referenceImages: refImages,tracks:output==="video"?tracks:[],shots:llmModel==="direct"?current(plan,facts,duration):undefined,
       tone,
       language,
       aspectRatio,
@@ -412,7 +415,7 @@ export default function StoryGenerator() {
             <textarea
               required
               rows={6}
-              value={facts}
+              value={facts} disabled={planning}
               onChange={(e) => setFacts(e.target.value)}
               placeholder={cat.starterPrompt}
               className="w-full px-4 py-3 resize-none"
@@ -436,6 +439,7 @@ export default function StoryGenerator() {
             )}
           </div>
 
+          {output==="video"&&<Astra plan={plan} save={savePlan} settings={settings} tracks={tracks} setTracks={setTracks} lock={lock} brief={facts} write={setFacts} direct={()=>setLlmModel("direct")} disabled={loading}/>}
           <label className="block">
             Story arc
             <select
@@ -665,7 +669,7 @@ export default function StoryGenerator() {
                 <button
                   type="button"
                   key={m.key}
-                  onClick={() => setOutput(m.key)}
+                  onClick={() => { setOutput(m.key);setLlmModel(m.key==="video"?"direct":"gpt-4o-mini") }}
                   className={`px-3 py-3 rounded-lg border text-center transition-all ${
                     m.key === output
                       ? "border-2 border-[--accent] bg-[--accent]/25 ring-2 ring-[--accent]/60 shadow-[0_0_0_1px_var(--accent),0_0_22px_rgba(139,124,255,0.45)] text-[--ink]"
@@ -773,10 +777,10 @@ export default function StoryGenerator() {
               ))}
             </div>
           </div>
-          <Quote settings={settings} disabled={loading} change={s=>{setDuration(s.duration);setLlmModel(s.model);setVideoModel(s.videoModel);setResolution(s.resolution)}}/>
+          <Quote settings={settings} disabled={loading||planning} change={s=>{setDuration(s.duration);setLlmModel(s.model);setVideoModel(s.videoModel);setResolution(s.resolution)}}/>
           <button
             type="submit"
-            disabled={loading || preparing}
+            disabled={loading || preparing||planning}
             className="btn btn-primary w-full justify-center disabled:opacity-60"
           >
             {loading ? phase || "Working…" : "Generate · "+usd(quote(settings).max)+" max"}

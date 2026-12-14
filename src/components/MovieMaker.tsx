@@ -1,7 +1,9 @@
 "use client";
-import Quote from "./Quote"
-import {quote,usd} from "@/lib/rates"
-import {render} from "@/lib/render"
+import Astra, { current, type Plan } from "./Astra";
+import type { Track } from "@/lib/astra";
+import Quote from "./Quote";
+import { quote, usd } from "@/lib/rates";
+import { render } from "@/lib/render";
 
 import { useState } from "react";
 import { Upload, X, ArrowUpRight } from "lucide-react";
@@ -17,17 +19,25 @@ export default function MovieMaker({
   ready: boolean;
 }) {
   const f = films[index];
-  const [settings,change]=useState({videoModel:index===11?"happywan-prime":"happywan",model:"gpt-4o-mini",resolution:"480p",duration:index===0?10:index===6?15:5,assetMode:"video"})
+  const [tracks, setTracks] = useState<Track[]>([]),
+    [plan, savePlan] = useState<Plan>(),
+    [planning, lock] = useState(false);
+  const [settings, change] = useState({
+    videoModel: index === 11 ? "happywan-prime" : "happywan",
+    model: "direct",
+    resolution: "480p",
+    duration: index === 0 ? 10 : index === 6 ? 15 : 5,
+    assetMode: "video",
+  });
   const [photos, set] = useState<string[]>([]),
     [busy, wait] = useState(""),
     [note, say] = useState(""),
     [prompt, write] = useState(f?.[3] || ""),
-
     [aspect, frame] = useState("16:9"),
     [url, show] = useState(""),
     [saved, mark] = useState("");
   async function add(files: File[]) {
-    if (busy) return;
+    if (busy || planning) return;
     wait("Preparing photos…");
     say("");
     try {
@@ -62,7 +72,8 @@ export default function MovieMaker({
 
       plotKey: "the-quest" as const,
       status: "draft" as const,
-      ...settings,assetMode:"video" as const,
+      ...settings,
+      assetMode: "video" as const,
       aspectRatio: aspect,
       category,
     };
@@ -83,14 +94,33 @@ export default function MovieMaker({
         say("Sign in before generating. Save your draft before leaving.");
         return;
       }
-      const res=await render({...brief,company:title,referenceImages:photos,tone:"warm",style:"cinematic"} as typeof brief, wait)
+      const res = await render(
+        {
+          ...brief,
+          company: title,
+          referenceImages: photos,
+          tracks,
+          shots:
+            settings.model === "direct"
+              ? current(plan, prompt, settings.duration)
+              : undefined,
+          tone: "warm",
+          style: "cinematic",
+        } as typeof brief,
+        wait,
+      );
       const data = await res.json();
       if (!res.ok) throw Error(data.message || "Movie generation failed.");
       const movie = data.story.assets?.find(
         (a: { kind: string }) => a.kind === "video",
       );
       if (!movie) throw Error("The provider returned no movie.");
-      show(movie.url);say("Movie ready · "+data.price+" charged. Open My studio to download or extend.");
+      show(movie.url);
+      say(
+        "Movie ready · " +
+          data.price +
+          " charged. Open My studio to download or extend.",
+      );
       await saveCloud(true, { ...brief, story: data.story });
     } catch (e) {
       say((e as Error).message);
@@ -115,7 +145,7 @@ export default function MovieMaker({
         <input
           type="file"
           multiple
-          disabled={!!busy}
+          disabled={!!busy || planning}
           accept="image/jpeg,image/png,image/webp"
           onChange={(e) => {
             add(Array.from(e.target.files || []));
@@ -126,7 +156,7 @@ export default function MovieMaker({
       <div className="thumbs">
         {photos.map((src, i) => (
           <button
-            disabled={!!busy}
+            disabled={!!busy || planning}
             key={i}
             aria-label={"Remove photo " + (i + 1)}
             onClick={() => set(photos.filter((_, j) => i !== j))}
@@ -140,16 +170,29 @@ export default function MovieMaker({
         What happens in your movie?
         <textarea
           value={prompt}
-          disabled={!!busy}
-          maxLength={4000}
+          disabled={!!busy || planning}
+          maxLength={8000}
           onChange={(e) => write(e.target.value)}
           placeholder="My sister and I find a secret door in our childhood home…"
         />
       </label>
+      <Astra
+        plan={plan}
+        save={savePlan}
+        settings={settings}
+        tracks={tracks}
+        setTracks={setTracks}
+        lock={lock}
+        brief={prompt}
+        write={write}
+        direct={() => change({ ...settings, model: "direct" })}
+        disabled={!!busy || planning}
+      />
       <div className="choices">
-        Frame         <select
+        Frame{" "}
+        <select
           aria-label="Frame"
-          disabled={!!busy}
+          disabled={!!busy || planning}
           value={aspect}
           onChange={(e) => frame(e.target.value)}
         >
@@ -157,7 +200,12 @@ export default function MovieMaker({
             <option key={s}>{s}</option>
           ))}
         </select>
-      </div><Quote settings={settings} change={change} disabled={!!busy}/>
+      </div>
+      <Quote
+        settings={settings}
+        change={change}
+        disabled={!!busy || planning}
+      />
       <p>
         Use photos you have permission to share. Put your main subject first.{" "}
         {ready
@@ -167,7 +215,7 @@ export default function MovieMaker({
       <div className="choices">
         <button
           className={ready ? "ghost" : "primary"}
-          disabled={!!busy}
+          disabled={!!busy || planning}
           onClick={() => submit(false)}
         >
           Save draft
@@ -175,7 +223,7 @@ export default function MovieMaker({
         {ready && (
           <button
             className="primary"
-            disabled={!!busy}
+            disabled={!!busy || planning}
             onClick={() => submit(true)}
           >
             Generate · {usd(quote(settings).max)} max
@@ -187,8 +235,15 @@ export default function MovieMaker({
           </a>
         )}
       </div>
-      <p role="status">{busy || note}</p>{note.includes("credits")&&<a href="/credits">View credit packs →</a>}{note.startsWith("Sign in")&&<a href="/login">Sign in →</a>}
-      {url && <><video src={url} controls playsInline /><a href="/dashboard">Extend in My studio ↗</a></>}
+      <p role="status">{busy || note}</p>
+      {note.includes("credits") && <a href="/credits">View credit packs →</a>}
+      {note.startsWith("Sign in") && <a href="/login">Sign in →</a>}
+      {url && (
+        <>
+          <video src={url} controls playsInline />
+          <a href="/dashboard">Extend in My studio ↗</a>
+        </>
+      )}
     </div>
   );
 }

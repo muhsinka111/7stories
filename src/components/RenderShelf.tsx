@@ -27,7 +27,7 @@ function Progress({
     [busy, wait] = useState(false);
   const [settings, change] = useState({
     videoModel: m.model,
-    model: "gpt-4o-mini",
+    model: "direct",
     resolution: m.resolution,
     duration: Math.min(5, 600 - m.duration),
     assetMode: "video",
