@@ -8,8 +8,27 @@ import type { PlotKey } from "@/lib/plots";
 import type { GeneratedStory } from "@/lib/story";
 import type { AssetMode, MediaAsset } from "@/lib/media";
 import { newId, SavedStory, StoryStatus } from "@/lib/library";
-import { isAuthed, loadStories, saveStory, updateStory, deleteStory } from "@/lib/storiesClient";
+import {
+  isAuthed,
+  loadStories,
+  saveStory,
+  updateStory,
+  deleteStory,
+} from "@/lib/storiesClient";
 import { useToast } from "@/components/Toast";
+import StoryGenerator from "./StoryGenerator";
+import {
+  LayoutGrid,
+  Clapperboard,
+  User,
+  Settings,
+  ChartColumn,
+  Compass,
+  ArrowUpRight,
+  Image as Picture,
+  Video,
+  BookOpen,
+} from "lucide-react";
 import AccountPanel from "./AccountPanel";
 import SettingsPanel from "./SettingsPanel";
 import StatsPanel from "./StatsPanel";
@@ -21,7 +40,12 @@ const TONES = [
   { key: "empathetic", label: "Empathetic" },
 ] as const;
 
-const ASSET_MODES: { key: AssetMode; label: string; icon: string; desc: string }[] = [
+const ASSET_MODES: {
+  key: AssetMode;
+  label: string;
+  icon: string;
+  desc: string;
+}[] = [
   { key: "text", label: "Text", icon: "✍️", desc: "Story only" },
   { key: "image", label: "Image", icon: "🖼️", desc: "+ cover image" },
   { key: "video", label: "Video", icon: "🎬", desc: "+ story video" },
@@ -47,7 +71,9 @@ function AssetModeSelector({
             key={m.key}
             onClick={() => onChange(m.key)}
             className={`px-3 py-3 rounded-lg border text-center transition-all ${
-              m.key === value ? "border-[--accent] bg-[--accent]/25 ring-1 ring-[--accent] text-[--ink]" : "border-[--border] hover:bg-white/5"
+              m.key === value
+                ? "border-[--accent] bg-[--accent]/25 ring-1 ring-[--accent] text-[--ink]"
+                : "border-[--border] hover:bg-white/5"
             }`}
           >
             <div className="text-xl mb-1">{m.icon}</div>
@@ -66,10 +92,20 @@ function MediaBlock({ assets, alt }: { assets: MediaAsset[]; alt: string }) {
       {assets.map((a, i) =>
         a.kind === "image" ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={i} src={a.url} alt={alt} className="w-full rounded-xl object-cover border border-[--border]" />
+          <img
+            key={i}
+            src={a.url}
+            alt={alt}
+            className="w-full rounded-xl object-cover border border-[--border]"
+          />
         ) : (
-          <video key={i} src={a.url} controls className="w-full rounded-xl border border-[--border]" />
-        )
+          <video
+            key={i}
+            src={a.url}
+            controls
+            className="w-full rounded-xl border border-[--border]"
+          />
+        ),
       )}
       <p className="text-[11px] text-[--muted]">
         Generated with {assets.map((a) => a.provider).join(" · ")}
@@ -113,6 +149,8 @@ export default function Dashboard() {
   const { toast } = useToast();
 
   useEffect(() => {
+    if (new URLSearchParams(location.search).has("create"))
+      setView({ name: "new" });
     (async () => {
       const a = await isAuthed();
       setAuthed(a);
@@ -150,13 +188,17 @@ export default function Dashboard() {
         (s) =>
           s.story.title.toLowerCase().includes(q) ||
           s.story.hook.toLowerCase().includes(q) ||
-          s.facts.toLowerCase().includes(q)
+          s.facts.toLowerCase().includes(q),
       );
     }
-    if (filters.audience) list = list.filter((s) => s.audience === filters.audience);
-    if (filters.plotKey) list = list.filter((s) => s.plotKey === filters.plotKey);
-    if (filters.tone) list = list.filter((s) => (s.tone ?? "professional") === filters.tone);
-    if (filters.status) list = list.filter((s) => (s.status ?? "draft") === filters.status);
+    if (filters.audience)
+      list = list.filter((s) => s.audience === filters.audience);
+    if (filters.plotKey)
+      list = list.filter((s) => s.plotKey === filters.plotKey);
+    if (filters.tone)
+      list = list.filter((s) => (s.tone ?? "professional") === filters.tone);
+    if (filters.status)
+      list = list.filter((s) => (s.status ?? "draft") === filters.status);
 
     switch (filters.sort) {
       case "oldest":
@@ -175,169 +217,125 @@ export default function Dashboard() {
     view.name === "view" ? library.find((s) => s.id === view.id) : undefined;
 
   return (
-    <div className="flex min-h-screen bg-[--bg]">
-      {/* Sidebar */}
-      <aside className={`${mobileNav ? "flex" : "hidden"} md:flex flex-col fixed md:static inset-y-0 left-0 z-40 w-64 shrink-0 border-r border-[--border] bg-[--bg] md:bg-[--panel]/40 md:backdrop-blur-xl px-5 pt-5 pb-6 overflow-y-auto`}>
-        <button
-          onClick={() => setView({ name: "library" })}
-          className="flex items-center gap-2.5 mb-6 text-left"
-        >
-          <img src="/logo-icon.svg" alt="7stories" className="w-9 h-9" />
-          <span className="text-lg font-bold tracking-tight">7stories</span>
-        </button>
-
-        <button
-          onClick={() => setView({ name: "new" })}
-          className="btn btn-primary w-full justify-center mb-7"
-        >
-          ✨ New story
-        </button>
-
-        <nav className="flex-1 space-y-6 overflow-y-auto" onClick={() => setMobileNav(false)}>
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.18em] text-[--muted] px-3 mb-2">Library</p>
-            <button
-              onClick={() => { setFilters((f) => ({ ...f, status: undefined })); setView({ name: "library" }); }}
-              className={`w-full text-left px-3 py-2 rounded-lg text-sm flex items-center gap-2 ${
-                view.name === "library" && !filters.status
-                  ? "bg-white/10 text-[--ink]" : "text-[--muted] hover:bg-white/5"
-              }`}
-            >
-              <span className="opacity-80">▦</span> All stories
-            </button>
-            <button
-              onClick={() => { setFilters((f) => ({ ...f, status: "published" })); setView({ name: "library" }); }}
-              className={`w-full text-left px-3 py-2 rounded-lg text-sm flex items-center gap-2 ${
-                filters.status === "published" ? "bg-white/10 text-[--ink]" : "text-[--muted] hover:bg-white/5"
-              }`}
-            >
-              <span className="opacity-80">✓</span> Published
-            </button>
-            <button
-              onClick={() => { setFilters((f) => ({ ...f, status: "draft" })); setView({ name: "library" }); }}
-              className={`w-full text-left px-3 py-2 rounded-lg text-sm flex items-center gap-2 ${
-                filters.status === "draft" ? "bg-white/10 text-[--ink]" : "text-[--muted] hover:bg-white/5"
-              }`}
-            >
-              <span className="opacity-80">✎</span> Drafts
-            </button>
-          </div>
-
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.18em] text-[--muted] px-3 mb-2">Audiences</p>
-            {AUDIENCES.map((a) => (
-              <button
-                key={a.key}
-                onClick={() => { setFilters((f) => ({ ...f, audience: a.key })); setView({ name: "library" }); }}
-                className={`w-full text-left px-3 py-2 rounded-lg text-sm flex items-center gap-2 ${
-                  filters.audience === a.key ? "bg-white/10 text-[--ink]" : "text-[--muted] hover:bg-white/5"
-                }`}
-              >
-                <span>{a.emoji}</span> {a.label}
-                <span className="ml-auto text-xs text-[--muted]/60">{stats.byAudience[a.key] ?? 0}</span>
-              </button>
-            ))}
-          </div>
-
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.18em] text-[--muted] px-3 mb-2">Account</p>
-            <button
-              onClick={() => setView({ name: "account" })}
-              className={`w-full text-left px-3 py-2 rounded-lg text-sm flex items-center gap-2 ${
-                view.name === "account" ? "bg-white/10 text-[--ink]" : "text-[--muted] hover:bg-white/5"
-              }`}
-            >
-              🔐 Account & Files
-            </button>
-            <button
-              onClick={() => setView({ name: "settings" })}
-              className={`w-full text-left px-3 py-2 rounded-lg text-sm flex items-center gap-2 ${
-                view.name === "settings" ? "bg-white/10 text-[--ink]" : "text-[--muted] hover:bg-white/5"
-              }`}
-            >
-              ⚙️ Settings
-            </button>
-            <button
-              onClick={() => setView({ name: "stats" })}
-              className={`w-full text-left px-3 py-2 rounded-lg text-sm flex items-center gap-2 ${
-                view.name === "stats" ? "bg-white/10 text-[--ink]" : "text-[--muted] hover:bg-white/5"
-              }`}
-            >
-              📊 Stats
-            </button>
-          </div>
-        </nav>
+    <div className="work">
+      <aside className={mobileNav ? "visibleMenu" : ""}>
+        <a href="/" className="brand">
+          <img src="/logo-icon.svg" width="34" alt="7" />
+          stories
+        </a>
+        <a href="/dashboard?create=video" className="start">
+          <Clapperboard />
+          New project
+        </a>
+        <a href="/">
+          <Compass />
+          Explore
+        </a>
+        {(
+          [
+            { key: "library", icon: LayoutGrid, title: "My projects" },
+            { key: "stats", icon: ChartColumn, title: "Analytics" },
+            { key: "account", icon: User, title: "Account & files" },
+            { key: "settings", icon: Settings, title: "Settings" },
+          ] as const
+        ).map(({ key, icon: Icon, title }) => (
+          <button
+            key={key}
+            aria-pressed={view.name === key}
+            onClick={() => {
+              setView({ name: key } as View);
+              setMobileNav(false);
+              history.replaceState(null, "", "/dashboard");
+            }}
+          >
+            <Icon />
+            {title}
+          </button>
+        ))}
+        <a href="/#plots">
+          <BookOpen />
+          Film school
+        </a>
       </aside>
-
-      {/* Mobile drawer backdrop */}
-      {mobileNav && (
-        <div className="fixed inset-0 z-30 bg-black/50 md:hidden" onClick={() => setMobileNav(false)} aria-hidden />
-      )}
-
-      {/* Content */}
-      <main className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex items-center gap-3 px-4 md:px-10 py-4 border-b border-[--border] bg-[--bg]/80 backdrop-blur-xl">
-          <button onClick={() => setMobileNav((v) => !v)} className="md:hidden w-9 h-9 grid place-items-center rounded-lg border border-[--border] text-lg" aria-label="Menu">☰</button>
-          <div className="text-sm font-semibold text-[--ink]">
-            {view.name === "library" ? "Your library" : view.name === "new" ? "Create" : view.name === "account" ? "Account & Files" : view.name === "settings" ? "Settings" : view.name === "stats" ? "Analytics" : "Story"}
-          </div>
-          <div className="ml-auto flex items-center gap-3">
-            <a href="/credits" className="chip hover:border-[--accent]/50 hover:text-[--ink]" title="Your credit balance — click to buy more">
-              ⚡ {credits ?? "—"} credits
-            </a>
-            <a href="/credits" className="btn btn-primary text-xs px-3 py-1.5">Buy credits</a>
-            <button
-              onClick={() => setView({ name: "account" })}
-              className="w-9 h-9 rounded-full bg-gradient-to-br from-[--accent] to-[--accent-2] grid place-items-center text-xs font-bold text-white"
-              title="Account"
-            >
-              👤
-            </button>
-          </div>
+      <main>
+        <header>
+          <button onClick={() => setMobileNav(!mobileNav)} className="drawer">
+            ☰ Menu
+          </button>
+          <a href="/">7stories</a> /{" "}
+          {view.name === "new"
+            ? "Studio"
+            : view.name === "library"
+              ? "Workspace"
+              : view.name}
+          <a style={{ marginLeft: "auto" }} href="/credits">
+            {credits ?? "View"} credits
+          </a>
+          {!authed && <a href="/login">Sign in</a>}
         </header>
+        <div className="desk">
+          {view.name === "new" && <StoryGenerator />}
+          {view.name === "library" && (
+            <>
+              <h1>What will you create?</h1>
+              <section className="launch">
+                {[
+                  ["video", "Create video", Video, "winter"],
+                  ["image", "Create image", Picture, "0"],
+                  ["text", "Write a story", BookOpen, "1"],
+                ].map(([type, title, Icon, id]) => (
+                  <a
+                    key={String(type)}
+                    href={"/dashboard?create=" + type}
+                    style={{
+                      backgroundImage:
+                        "linear-gradient(0deg,#000c,transparent),url(/films/" +
+                        id +
+                        ".webp)",
+                    }}
+                  >
+                    <Icon />
+                    {String(title)}
+                    <ArrowUpRight />
+                  </a>
+                ))}
+              </section>
+            </>
+          )}
+          {view.name === "account" && <AccountPanel />}
 
-        <div className="flex-1 p-6 md:p-10">
-        {view.name === "new" && (
-          <CreateStory
-            onSaved={async (s) => {
-              setLibrary(await saveStory(authed, s));
-              setView({ name: "view", id: s.id });
-              toast("Saved to your library!");
-            }}
-          />
-        )}
+          {view.name === "settings" && <SettingsPanel />}
+          {view.name === "stats" && <StatsPanel />}
 
-        {view.name === "account" && <AccountPanel />}
+          {view.name === "view" && activeStory && (
+            <StoryViewer
+              story={activeStory}
+              onBack={() => setView({ name: "library" })}
+              onStatus={async (id, status) =>
+                setLibrary(await updateStory(authed, id, { status }))
+              }
+              onDelete={async (id) => {
+                if (!confirm("Delete this story? This can't be undone."))
+                  return;
+                setLibrary(await deleteStory(authed, id));
+                setView({ name: "library" });
+                toast("Story deleted.", "info");
+              }}
+            />
+          )}
 
-        {view.name === "settings" && <SettingsPanel />}
-        {view.name === "stats" && <StatsPanel />}
-
-        {view.name === "view" && activeStory && (
-          <StoryViewer
-            story={activeStory}
-            onBack={() => setView({ name: "library" })}
-            onStatus={async (id, status) => setLibrary(await updateStory(authed, id, { status }))}
-            onDelete={async (id) => {
-              if (!confirm("Delete this story? This can't be undone.")) return;
-              setLibrary(await deleteStory(authed, id));
-              setView({ name: "library" });
-              toast("Story deleted.", "info");
-            }}
-          />
-        )}
-
-        {view.name === "library" && (
-          <Library
-            stories={shown}
-            filters={filters}
-            stats={stats}
-            mode={mode}
-            onFilters={setFilters}
-            onMode={setMode}
-            onOpen={(id) => setView({ name: "view", id })}
-            onNew={() => setView({ name: "new" })}
-          />
-        )}
+          {view.name === "library" && (
+            <Library
+              stories={shown}
+              filters={filters}
+              stats={stats}
+              mode={mode}
+              onFilters={setFilters}
+              onMode={setMode}
+              onOpen={(id) => setView({ name: "view", id })}
+              onNew={() => location.assign("/dashboard?create=video")}
+            />
+          )}
         </div>
       </main>
     </div>
@@ -358,7 +356,12 @@ function Library({
 }: {
   stories: SavedStory[];
   filters: Filters;
-  stats: { total: number; published: number; drafts: number; byAudience: Record<string, number> };
+  stats: {
+    total: number;
+    published: number;
+    drafts: number;
+    byAudience: Record<string, number>;
+  };
   mode: DisplayMode;
   onFilters: (f: Filters) => void;
   onMode: (m: DisplayMode) => void;
@@ -366,24 +369,18 @@ function Library({
   onNew: () => void;
 }) {
   const activeFilters =
-    filters.audience || filters.plotKey || filters.tone || filters.status || filters.search;
+    filters.audience ||
+    filters.plotKey ||
+    filters.tone ||
+    filters.status ||
+    filters.search;
 
   return (
     <div className="max-w-6xl">
-      {/* KPI row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <Kpi label="Total stories" value={stats.total} />
-        <Kpi label="Published" value={stats.published} />
-        <Kpi label="Drafts" value={stats.drafts} />
-        <Kpi label="Active arcs" value={new Set(stories.map((s) => s.plotKey)).size} />
-      </div>
-
       {/* Header */}
       <div className="flex items-end justify-between mb-5">
         <div>
-          <h1 className="text-3xl font-black tracking-tight">
-            Story library
-          </h1>
+          <h1 className="text-3xl font-black tracking-tight">My projects</h1>
           <p className="text-[--muted] mt-1">
             {stories.length} {stories.length === 1 ? "story" : "stories"}
             {activeFilters ? " · filtered" : ""}
@@ -393,7 +390,9 @@ function Library({
           <button
             onClick={() => onMode("grid")}
             className={`px-3 py-1.5 rounded-lg text-sm border ${
-              mode === "grid" ? "border-[--accent] bg-[--accent]/10" : "border-[--border]"
+              mode === "grid"
+                ? "border-[--accent] bg-[--accent]/10"
+                : "border-[--border]"
             }`}
           >
             Grid
@@ -401,7 +400,9 @@ function Library({
           <button
             onClick={() => onMode("table")}
             className={`px-3 py-1.5 rounded-lg text-sm border ${
-              mode === "table" ? "border-[--accent] bg-[--accent]/10" : "border-[--border]"
+              mode === "table"
+                ? "border-[--accent] bg-[--accent]/10"
+                : "border-[--border]"
             }`}
           >
             Table
@@ -413,7 +414,11 @@ function Library({
       <FilterBar filters={filters} onChange={onFilters} />
 
       {stories.length === 0 ? (
-        <EmptyState hasFilter={!!activeFilters} onNew={onNew} onClear={() => onFilters(DEFAULT_FILTERS)} />
+        <EmptyState
+          hasFilter={!!activeFilters}
+          onNew={onNew}
+          onClear={() => onFilters(DEFAULT_FILTERS)}
+        />
       ) : mode === "grid" ? (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {stories.map((s) => (
@@ -430,17 +435,29 @@ function Library({
 function Kpi({ label, value }: { label: string; value: number }) {
   return (
     <div className="card p-5">
-      <p className="text-xs uppercase tracking-widest text-[--muted]">{label}</p>
+      <p className="text-xs uppercase tracking-widest text-[--muted]">
+        {label}
+      </p>
       <p className="text-3xl font-black mt-2 text-[--ink]">{value}</p>
     </div>
   );
 }
 
-function FilterBar({ filters, onChange }: { filters: Filters; onChange: (f: Filters) => void }) {
+function FilterBar({
+  filters,
+  onChange,
+}: {
+  filters: Filters;
+  onChange: (f: Filters) => void;
+}) {
   const set = (patch: Partial<Filters>) => onChange({ ...filters, ...patch });
   const clear = () => onChange(DEFAULT_FILTERS);
   const active =
-    filters.audience || filters.plotKey || filters.tone || filters.status || filters.search;
+    filters.audience ||
+    filters.plotKey ||
+    filters.tone ||
+    filters.status ||
+    filters.search;
 
   return (
     <div className="card p-4 mb-6 space-y-3">
@@ -456,9 +473,14 @@ function FilterBar({ filters, onChange }: { filters: Filters; onChange: (f: Filt
         {/* Audience */}
         <Select
           value={filters.audience ?? ""}
-          onChange={(v) => set({ audience: v ? (v as AudienceKey) : undefined })}
+          onChange={(v) =>
+            set({ audience: v ? (v as AudienceKey) : undefined })
+          }
           placeholder="All audiences"
-          options={AUDIENCES.map((a) => ({ value: a.key, label: `${a.emoji} ${a.label}` }))}
+          options={AUDIENCES.map((a) => ({
+            value: a.key,
+            label: `${a.emoji} ${a.label}`,
+          }))}
         />
 
         {/* Arc */}
@@ -500,7 +522,10 @@ function FilterBar({ filters, onChange }: { filters: Filters; onChange: (f: Filt
         />
 
         {active && (
-          <button onClick={clear} className="text-sm text-[--accent] hover:underline">
+          <button
+            onClick={clear}
+            className="text-sm text-[--accent] hover:underline"
+          >
             Clear all
           </button>
         )}
@@ -567,7 +592,9 @@ function StoryCard({ s, onOpen }: { s: SavedStory; onOpen: () => void }) {
         <span className="uppercase tracking-wider">{a?.label}</span>
         <span
           className={`ml-auto px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-            published ? "bg-emerald-500/15 text-emerald-400" : "bg-[--panel-2] text-[--muted]"
+            published
+              ? "bg-emerald-500/15 text-emerald-400"
+              : "bg-[--panel-2] text-[--muted]"
           }`}
         >
           {published ? "Published" : "Draft"}
@@ -578,7 +605,9 @@ function StoryCard({ s, onOpen }: { s: SavedStory; onOpen: () => void }) {
       </h3>
       <p className="text-sm text-[--muted] line-clamp-2 mb-4">{s.story.hook}</p>
       <div className="mt-auto flex items-center gap-2">
-        <span className="chip">{p?.emoji} {p?.title}</span>
+        <span className="chip">
+          {p?.emoji} {p?.title}
+        </span>
         {s.tone && s.tone !== "professional" && (
           <span className="chip">{s.tone}</span>
         )}
@@ -627,8 +656,12 @@ function StoryTable({
                 <td className="px-4 py-3 text-[--muted] hidden sm:table-cell">
                   {s.story.assets?.length ? (
                     <span className="text-xs">
-                      {s.story.assets.some((a) => a.kind === "image") ? "🖼️ " : ""}
-                      {s.story.assets.some((a) => a.kind === "video") ? "🎬" : ""}
+                      {s.story.assets.some((a) => a.kind === "image")
+                        ? "🖼️ "
+                        : ""}
+                      {s.story.assets.some((a) => a.kind === "video")
+                        ? "🎬"
+                        : ""}
                     </span>
                   ) : (
                     <span className="text-[--muted]/50">—</span>
@@ -692,12 +725,29 @@ function EmptyState({
       {!hasFilter && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 max-w-2xl mx-auto">
           {[
-            { n: "1", t: "Pick a category", b: "Wedding, brand, product, family — 13 to choose from." },
-            { n: "2", t: "Add your story & photos", b: "Paste what happened, upload reference images, choose your models." },
-            { n: "3", t: "Generate & share", b: "Get a cinematic story with image or film, saved to your library." },
+            {
+              n: "1",
+              t: "Pick a category",
+              b: "Wedding, brand, product, family — 13 to choose from.",
+            },
+            {
+              n: "2",
+              t: "Add your story & photos",
+              b: "Paste what happened, upload reference images, choose your models.",
+            },
+            {
+              n: "3",
+              t: "Generate & share",
+              b: "Get a cinematic story with image or film, saved to your library.",
+            },
           ].map((s) => (
-            <div key={s.n} className="p-5 rounded-xl border border-[--border] bg-white/[0.02]">
-              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[--accent] to-[--accent-2] grid place-items-center text-xs font-bold text-white mx-auto mb-3">{s.n}</div>
+            <div
+              key={s.n}
+              className="p-5 rounded-xl border border-[--border] bg-white/[0.02]"
+            >
+              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[--accent] to-[--accent-2] grid place-items-center text-xs font-bold text-white mx-auto mb-3">
+                {s.n}
+              </div>
               <h3 className="font-semibold text-sm mb-1">{s.t}</h3>
               <p className="text-xs text-[--muted]">{s.b}</p>
             </div>
@@ -738,7 +788,12 @@ function StoryViewer({
   const published = story.status === "published";
   const { toast } = useToast();
   async function share() {
-    const text = [s.title, s.hook, ...s.sections.map((x) => `${x.heading}\n${x.body}`), s.cta].join("\n\n");
+    const text = [
+      s.title,
+      s.hook,
+      ...s.sections.map((x) => `${x.heading}\n${x.body}`),
+      s.cta,
+    ].join("\n\n");
     try {
       await navigator.clipboard.writeText(`“${s.title}” — ${text}`);
       toast("Story copied — paste it anywhere to share!");
@@ -748,14 +803,21 @@ function StoryViewer({
   }
   return (
     <div className="max-w-3xl mx-auto">
-      <button onClick={onBack} className="text-sm text-[--muted] hover:text-[--ink] mb-6">
+      <button
+        onClick={onBack}
+        className="text-sm text-[--muted] hover:text-[--ink] mb-6"
+      >
         ← Back to library
       </button>
 
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2 text-xs text-[--muted]">
-          <span className="chip">{a?.emoji} {a?.label}</span>
-          <span className="chip">{p?.emoji} {p?.title}</span>
+          <span className="chip">
+            {a?.emoji} {a?.label}
+          </span>
+          <span className="chip">
+            {p?.emoji} {p?.title}
+          </span>
           {story.tone && story.tone !== "professional" && (
             <span className="chip capitalize">{story.tone}</span>
           )}
@@ -778,10 +840,25 @@ function StoryViewer({
         </button>
       </div>
 
+      <a
+        className="btn btn-ghost mb-4"
+        href={
+          "/dashboard?create=" +
+          (story.assetMode || "text") +
+          "&draft=" +
+          encodeURIComponent(story.id)
+        }
+      >
+        Reuse brief
+      </a>
       <article className="card p-8 md:p-12 space-y-5">
-        {s.assets && s.assets.length > 0 && <MediaBlock assets={s.assets} alt={s.title} />}
+        {s.assets && s.assets.length > 0 && (
+          <MediaBlock assets={s.assets} alt={s.title} />
+        )}
         <p className="text-[--muted] text-sm italic">{s.hook}</p>
-        <h1 className="text-3xl md:text-4xl font-black amber-grad">{s.title}</h1>
+        <h1 className="text-3xl md:text-4xl font-black amber-grad">
+          {s.title}
+        </h1>
         {s.sections.map((sec, i) => (
           <section key={i}>
             <h2 className="text-sm font-bold uppercase tracking-wider text-[--accent] mb-1">
@@ -797,7 +874,8 @@ function StoryViewer({
         )}
         <div className="pt-5 border-t border-[--border]">
           <p className="text-sm text-[--muted]">
-            <span className="font-semibold text-[--ink]">Next step:</span> {s.cta}
+            <span className="font-semibold text-[--ink]">Next step:</span>{" "}
+            {s.cta}
           </p>
         </div>
       </article>
@@ -805,7 +883,8 @@ function StoryViewer({
       <div className="mt-4 flex justify-end">
         <button
           onClick={() => {
-            if (confirm("Delete this story? This can't be undone.")) onDelete(story.id);
+            if (confirm("Delete this story? This can't be undone."))
+              onDelete(story.id);
           }}
           className="text-sm text-red-400/80 hover:text-red-400"
         >
@@ -821,7 +900,8 @@ function StoryViewer({
 function CreateStory({ onSaved }: { onSaved: (s: SavedStory) => void }) {
   const [audience, setAudience] = useState<AudienceKey>("brand");
   const [plotKey, setPlotKey] = useState<PlotKey>(PLOTS[0].key);
-  const [tone, setTone] = useState<(typeof TONES)[number]["key"]>("professional");
+  const [tone, setTone] =
+    useState<(typeof TONES)[number]["key"]>("professional");
   const [assetMode, setAssetMode] = useState<AssetMode>("text");
   const [company, setCompany] = useState("");
   const [facts, setFacts] = useState("");
@@ -838,7 +918,14 @@ function CreateStory({ onSaved }: { onSaved: (s: SavedStory) => void }) {
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plotKey, company, facts, audience, tone, assetMode }),
+        body: JSON.stringify({
+          plotKey,
+          company,
+          facts,
+          audience,
+          tone,
+          assetMode,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -847,7 +934,7 @@ function CreateStory({ onSaved }: { onSaved: (s: SavedStory) => void }) {
             ? "Story engine isn't configured yet (OPENAI_API_KEY missing)."
             : data.error === "media_config_missing"
               ? data.message || "Image/video needs FAL_KEY in .env.local."
-              : data.message || "Generation failed."
+              : data.message || "Generation failed.",
         );
       }
       const story: GeneratedStory = data.story;
@@ -874,7 +961,9 @@ function CreateStory({ onSaved }: { onSaved: (s: SavedStory) => void }) {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <h1 className="text-3xl font-black tracking-tight mb-2">Create a new story</h1>
+      <h1 className="text-3xl font-black tracking-tight mb-2">
+        Create a new story
+      </h1>
       <p className="text-[--muted] mb-8">
         Choose who you're telling it for, pick an arc, and paste your material.
       </p>
@@ -886,7 +975,9 @@ function CreateStory({ onSaved }: { onSaved: (s: SavedStory) => void }) {
             key={a.key}
             onClick={() => setAudience(a.key)}
             className={`card p-5 text-left transition-all ${
-              a.key === audience ? "border-[--accent]/60 ring-1 ring-[--accent]/40" : "hover:border-[--border]"
+              a.key === audience
+                ? "border-[--accent]/60 ring-1 ring-[--accent]/40"
+                : "hover:border-[--border]"
             }`}
           >
             <div className="text-2xl mb-2">{a.emoji}</div>
@@ -899,7 +990,8 @@ function CreateStory({ onSaved }: { onSaved: (s: SavedStory) => void }) {
       {/* Audience guidance */}
       <div className="card p-5 mb-8 bg-[--panel-2]">
         <p className="text-sm text-[--muted]">
-          <span className="text-[--accent] font-semibold">What to tell:</span> {aud.whatToTell}
+          <span className="text-[--accent] font-semibold">What to tell:</span>{" "}
+          {aud.whatToTell}
         </p>
       </div>
 
@@ -915,7 +1007,9 @@ function CreateStory({ onSaved }: { onSaved: (s: SavedStory) => void }) {
                 key={p.key}
                 onClick={() => setPlotKey(p.key)}
                 className={`px-2 py-2 rounded-lg border text-left text-xs transition-all ${
-                  p.key === plotKey ? "border-[--accent] bg-[--accent]/25 ring-1 ring-[--accent] text-[--ink]" : "border-[--border] hover:bg-white/5"
+                  p.key === plotKey
+                    ? "border-[--accent] bg-[--accent]/25 ring-1 ring-[--accent] text-[--ink]"
+                    : "border-[--border] hover:bg-white/5"
                 }`}
               >
                 <div className="font-semibold leading-tight">{p.title}</div>
@@ -935,7 +1029,9 @@ function CreateStory({ onSaved }: { onSaved: (s: SavedStory) => void }) {
                 key={t.key}
                 onClick={() => setTone(t.key)}
                 className={`px-3 py-1.5 rounded-lg border text-sm capitalize ${
-                  t.key === tone ? "border-[--accent] bg-[--accent]/25 ring-1 ring-[--accent] text-[--ink]" : "border-[--border] hover:bg-white/5"
+                  t.key === tone
+                    ? "border-[--accent] bg-[--accent]/25 ring-1 ring-[--accent] text-[--ink]"
+                    : "border-[--border] hover:bg-white/5"
                 }`}
               >
                 {t.label}
@@ -952,7 +1048,9 @@ function CreateStory({ onSaved }: { onSaved: (s: SavedStory) => void }) {
             value={company}
             onChange={(e) => setCompany(e.target.value)}
             placeholder={
-              audience === "family" ? "e.g. Grandmother Rosa's journey" : "e.g. Northwind Analytics"
+              audience === "family"
+                ? "e.g. Grandmother Rosa's journey"
+                : "e.g. Northwind Analytics"
             }
             className="w-full px-4 py-3"
           />
@@ -974,12 +1072,18 @@ function CreateStory({ onSaved }: { onSaved: (s: SavedStory) => void }) {
 
         <AssetModeSelector value={assetMode} onChange={setAssetMode} />
 
-        <button type="submit" disabled={loading} className="btn btn-primary w-full justify-center disabled:opacity-60">
+        <button
+          type="submit"
+          disabled={loading}
+          className="btn btn-primary w-full justify-center disabled:opacity-60"
+        >
           {loading ? "Writing your story…" : "✨ Generate story"}
         </button>
 
         {error && (
-          <p className="text-sm text-red-400 bg-red-400/5 border border-red-400/20 rounded-lg px-4 py-3">{error}</p>
+          <p className="text-sm text-red-400 bg-red-400/5 border border-red-400/20 rounded-lg px-4 py-3">
+            {error}
+          </p>
         )}
       </form>
     </div>

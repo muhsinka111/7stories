@@ -1,0 +1,603 @@
+.cinema {
+  --lime: #ceff56;
+  background: #090a0b;
+  font:
+    500 14px/1.45 var(--font-geist-sans),
+    Arial,
+    sans-serif;
+  color: white;
+  padding: 0 2.65vw;
+  min-height: 100vh;
+}
+.cinema :is(a, button, small),
+.cinema
+  :where(
+    header,
+    nav,
+    .actions,
+    .buttons,
+    .bar,
+    .tabs,
+    .tools,
+    .transport,
+    footer
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.cinema button,
+.cinema summary {
+  cursor: pointer;
+}
+.cinema header {
+  height: 80px;
+  gap: 4.5vw;
+}
+.cinema .word {
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: -1.65px;
+  gap: 0;
+}
+.word img {
+  width: 35px;
+  margin-right: -3px;
+}
+.cinema nav {
+  gap: 2.1vw;
+  color: #ababaf;
+}
+.cinema nav a:first-child,
+.cinema nav a:hover {
+  color: white;
+}
+.cinema svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
+.cinema .actions {
+  margin-left: auto;
+  gap: 24px;
+}
+.cinema .actions button {
+  display: none;
+}
+.cinema .light,
+.cinema .lime,
+.buttons button {
+  padding: 0 21px;
+  height: 47px;
+  border-radius: 100px;
+  font-weight: 650;
+  width: fit-content;
+  transition: 0.2s;
+}
+.cinema .light {
+  background: #fafafa;
+  color: #101113;
+  height: 39px;
+  padding: 0 17px;
+}
+.cinema .lime {
+  background: var(--lime);
+  color: #101207;
+}
+.cinema .lime:hover,
+.cinema .light:hover {
+  transform: translateY(-2px);
+  background: #e4ff9c;
+}
+.feature {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 23px;
+  display: flex;
+  align-items: center;
+  min-height: clamp(430px, 35vw, 720px);
+  perspective: 900px;
+  background: #031521;
+}
+.feature:after,
+.scene,
+.screen:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.scene {
+  inset: -14px;
+  transform: translate3d(var(--dx, 0), var(--dy, 0), 0);
+  transition: transform 0.8s ease-out;
+  animation: arrival 1.5s ease-out;
+}
+@keyframes arrival {
+  from {
+    scale: 1.13;
+    opacity: 0.3;
+  }
+}
+.feature:after {
+  background:
+    linear-gradient(90deg, #030c18e8, #04102099 32%, transparent 63%),
+    linear-gradient(0deg, #01050b66, transparent 26%);
+}
+.cinema video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.script {
+  padding: 44px 4.3vw;
+  animation: enter 0.8s ease-out;
+  max-width: 60%;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateZ(-90px) translateY(25px);
+  }
+}
+.cinema small {
+  color: var(--lime);
+  font:
+    bold 11px var(--font-geist-mono),
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+.cinema h1 {
+  font-size: clamp(44px, 4.45vw, 108px);
+  letter-spacing: -0.058em;
+  line-height: 1.02;
+  font-weight: 650;
+  margin: 20px 0 15px;
+}
+.cinema em {
+  font:
+    italic 1.14em/1 Georgia,
+    serif;
+  letter-spacing: -0.055em;
+}
+.cinema p {
+  font-size: 16px;
+  color: #c9cdd3;
+  max-width: 530px;
+}
+.cinema .buttons {
+  margin-top: 30px;
+  gap: 12px;
+}
+.buttons button,
+.transport button,
+.save,
+.close {
+  background: #15191f77;
+  border: 1px solid #ffffff45;
+  backdrop-filter: blur(14px);
+}
+.buttons svg {
+  width: 16px;
+}
+.cinema .transport {
+  position: absolute;
+  right: 24px;
+  bottom: 22px;
+  gap: 6px;
+}
+.transport button,
+.tools button,
+.save,
+.close {
+  border-radius: 100%;
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+}
+.transport button:first-child {
+  margin-right: 10px;
+}
+.transport .dot {
+  width: 7px;
+  height: 7px;
+  border: 0;
+  background: #ffffff70;
+  margin: 0 1px;
+}
+.transport .on {
+  background: white;
+  width: 21px;
+  border-radius: 10px;
+}
+.cinema .bar {
+  margin: 36px 0 20px;
+  gap: 28px;
+}
+.cinema h2 {
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -1.3px;
+}
+.tabs button,
+.tools button {
+  background: #191a1c;
+  color: #bfbfc4;
+  border: 1px solid #ffffff0b;
+}
+.tabs button {
+  padding: 8px 17px;
+  border-radius: 30px;
+  font-size: 13px;
+}
+.cinema button:hover {
+  border-color: #ffffff80;
+}
+.cinema button[aria-pressed="true"] {
+  background: white;
+  color: black;
+}
+.cinema .tools {
+  margin-left: auto;
+}
+.cinema input {
+  width: 100%;
+  padding: 14px;
+  background: #191a1d;
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+.posters {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 15px;
+}
+.posters article {
+  position: relative;
+  overflow: hidden;
+  border-radius: 17px;
+  background: #191a1c;
+  aspect-ratio: 4/5;
+}
+.screen {
+  width: 100%;
+  height: 100%;
+}
+.screen video {
+  transition: scale 0.6s;
+}
+.screen:hover video {
+  scale: 1.06;
+}
+.screen:after {
+  z-index: 0;
+  background: linear-gradient(transparent 62%, #000b);
+}
+.screen span,
+.screen strong,
+.save,
+.close {
+  position: absolute;
+  z-index: 1;
+}
+.screen span {
+  left: 13px;
+  top: 14px;
+  display: flex;
+  align-items: center;
+  background: #08080880;
+  backdrop-filter: blur(10px);
+  border-radius: 22px;
+  padding: 5px 9px;
+  gap: 5px;
+  font-size: 12px;
+}
+.screen span svg {
+  width: 11px;
+  height: 11px;
+}
+.screen strong {
+  bottom: 17px;
+  left: 17px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+}
+.save,
+.close {
+  right: 12px;
+  top: 12px;
+  width: 32px;
+  height: 32px;
+}
+#plots {
+  margin: 90px auto;
+  max-width: 850px;
+}
+#plots h2 {
+  font-size: clamp(32px, 4vw, 70px);
+  letter-spacing: -0.05em;
+  margin: 16px 0;
+}
+#plots p {
+  max-width: 100%;
+  line-height: 1.8;
+  margin-bottom: 24px;
+}
+#plots details {
+  border-top: 1px solid #ffffff22;
+  padding: 20px 0;
+  font-size: 20px;
+}
+#plots summary {
+  list-style: none;
+}
+#plots summary:after {
+  content: "+";
+  float: right;
+}
+#plots details[open] summary:after {
+  content: "−";
+}
+#plots a {
+  font-size: 14px;
+  color: var(--lime);
+}
+.cinema footer {
+  border-top: 1px solid #ffffff22;
+  padding: 35px 0;
+  gap: 24px;
+  color: #ccc;
+  flex-wrap: wrap;
+}
+.cinema dialog {
+  margin: auto;
+  border-radius: 20px;
+  background: #141517;
+  color: white;
+  width: min(90vw, 800px);
+  max-height: 90dvh;
+}
+.cinema dialog::backdrop {
+  background: #000c;
+  backdrop-filter: blur(12px);
+}
+.cinema dialog video {
+  max-height: 55dvh;
+  object-fit: contain;
+  background: black;
+}
+.cinema dialog div {
+  padding: 24px;
+}
+.cinema dialog p {
+  margin: 6px 0 20px;
+}
+@media (max-width: 1050px) {
+  .cinema nav {
+    gap: 15px;
+  }
+  .cinema nav svg {
+    display: none;
+  }
+  .posters {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .script {
+    padding: 32px;
+  }
+  .cinema .bar {
+    gap: 14px;
+  }
+}
+@media (max-width: 850px) {
+  .cinema header {
+    height: 68px;
+  }
+  .cinema nav {
+    display: none;
+  }
+  .cinema .actions button {
+    display: flex;
+  }
+  .cinema .opened {
+    display: flex;
+    position: absolute;
+    top: 65px;
+    right: 12px;
+    z-index: 10;
+    background: #171819;
+    padding: 25px;
+    align-items: start;
+    flex-direction: column;
+    border-radius: 16px;
+  }
+  .cinema .bar {
+    flex-wrap: wrap;
+    margin: 24px 0 16px;
+  }
+  .tabs {
+    order: 3;
+    overflow: auto;
+    width: 100%;
+    scrollbar-width: none;
+  }
+  .posters {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .script {
+    max-width: 73%;
+  }
+  .cinema .actions {
+    gap: 13px;
+  }
+  .cinema .light {
+    font-size: 12px;
+    padding: 0 12px;
+  }
+  .cinema .word {
+    font-size: 24px;
+  }
+  .word img {
+    width: 29px;
+  }
+}
+@media (max-width: 680px) {
+  .cinema {
+    padding: 0 14px;
+  }
+  .feature {
+    align-items: end;
+    min-height: 520px;
+    border-radius: 18px;
+  }
+  .scene {
+    bottom: 32%;
+  }
+  .scene video {
+    object-position: 79% center;
+  }
+  .feature:after {
+    background: linear-gradient(transparent 24%, #04101f44 38%, #04101f 67%);
+  }
+  .script {
+    padding: 20px 19px 67px;
+    max-width: 100%;
+  }
+  .cinema h1 {
+    font-size: clamp(27px, 8.3vw, 48px);
+    margin: 12px 0;
+  }
+  .cinema em {
+    font-size: 1.3em;
+  }
+  .cinema p {
+    font-size: 14px;
+  }
+  .cinema .buttons {
+    margin-top: 18px;
+    gap: 7px;
+  }
+  .buttons button,
+  .buttons .lime {
+    font-size: 12px;
+    padding: 0 12px;
+    height: 42px;
+    gap: 5px;
+  }
+  .cinema .transport {
+    bottom: 13px;
+    right: 18px;
+  }
+  .transport button {
+    height: 30px;
+    width: 30px;
+  }
+  .posters {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .screen strong {
+    font-size: 15px;
+    left: 12px;
+    bottom: 11px;
+  }
+  .cinema h2 {
+    font-size: 25px;
+  }
+  .tabs button {
+    padding: 7px 14px;
+  }
+  .cinema .light svg {
+    display: none;
+  }
+  .cinema small {
+    font-size: 10px;
+  }
+  .cinema .actions {
+    font-size: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .buttons svg {
+    display: none;
+  }
+  .cinema .actions {
+    gap: 7px;
+  }
+  .cinema .word {
+    font-size: 21px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinema * {
+    transition: none !important;
+    animation: none !important;
+  }
+  .scene {
+    transform: none;
+  }
+}
+.cinema header {
+  gap: 4vw;
+}
+.cinema header nav {
+  gap: 2vw;
+}
+.cinema header .actions {
+  gap: 20px;
+}
+.feature canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+@media (max-width: 850px) {
+  .cinema header nav {
+    display: none;
+  }
+  .cinema header nav.opened {
+    display: flex;
+    gap: 21px;
+  }
+  .cinema header .actions {
+    gap: 12px;
+  }
+  .cinema header {
+    gap: 5px;
+  }
+}
+@media (max-width: 680px) {
+  .cinema .buttons :is(button, a) {
+    padding: 0 11px;
+    font-size: 12px;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .cinema .buttons {
+    gap: 7px;
+  }
+  .cinema .buttons svg {
+    width: 13px;
+  }
+  .cinema header .actions {
+    gap: 9px;
+  }
+  .cinema .light {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 360px) {
+  .cinema header .actions > a:first-child {
+    display: none;
+  }
+  .cinema .buttons :is(button, a) {
+    font-size: 11px;
+    padding: 0 9px;
+  }
+}

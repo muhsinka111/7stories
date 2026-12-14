@@ -1,214 +1,375 @@
-import { StoryGenerator, Gallery, Hero3D } from "@/components/Lazy";
-import { CATEGORIES } from "@/lib/categories";
-const FACELESS_CATS = CATEGORIES.filter((c) =>
-  ["motivation", "finance", "history", "true-crime", "cooking", "fitness", "nature", "wellness"].includes(c.key)
-);
-import gallery from "../../public/data/gallery.json";
-import type { Metadata } from "next";
-
-export const metadata: Metadata = {
-  title: "AI cinematic storytelling studio — turn any moment into a story",
-  description:
-    "Turn a wedding, brand, product, or life moment into a cinematic story with an AI-generated cover image or film. 13 story categories, 25+ AI video models, prompt enhancement, and photo references — all in one studio.",
-  openGraph: {
-    title: "7stories — AI cinematic storytelling studio",
-    description:
-      "Pick a category, add photos, choose your AI models, and get a cinematic story with image or film.",
-    url: "https://www.7stories.com/",
-  },
-};
-
-const RING_CARDS = (gallery as any[]).slice(0, 12).map((g) => ({
-  label: g.label,
-  emoji: ({ wedding: "🥂", newborn: "👶", baby: "🧸", family: "👨‍👩‍👧", travel: "✈️", brand: "🚀", elders: "👴", anniversary: "💍", product: "📦", memorial: "🕯️", pet: "🐾" } as any)[g.cat] || "✨",
-  img: g.image,
-}));
-
-export default function Home() {
+"use client";
+import Snow from "@/components/Snow";
+import { useEffect, useRef, useState } from "react";
+import {
+  Compass,
+  Image as Picture,
+  Video,
+  BookOpen,
+  LayoutGrid,
+  ArrowUpRight,
+  Snowflake,
+  Play,
+  Pause,
+  ChevronLeft,
+  ChevronRight,
+  Bookmark,
+  Search,
+  X,
+  Sparkles,
+  Clapperboard,
+  Menu,
+  ArrowRight,
+  Film,
+} from "lucide-react";
+import { PLOTS } from "@/lib/plots";
+import "./cinema.css";
+import { films } from "@/lib/films";
+const slides = [6, 1, 2];
+const categories = ["All", "Animation", "Fashion", "Fantasy", "Automotive"];
+const studio = (id: string) => "/dashboard?create=video&sample=" + id;
+function Motion({ id, paused = false }: { id: string; paused?: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current!;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !paused) v.play().catch(() => {});
+      else v.pause();
+    });
+    observer.observe(v);
+    return () => observer.disconnect();
+  }, [paused]);
   return (
-    <main className="flex-1">
-      {/* Nav */}
-      <header className="sticky top-0 z-50 border-b border-[--border] bg-[--bg]/70 backdrop-blur-xl">
-        <div className="max-w-6xl mx-auto flex items-center justify-between px-6 py-3.5">
-          <a href="/" className="flex items-center gap-2">
-            <img src="/logo-icon.svg" alt="7stories" className="w-8 h-8" />
-            <span className="font-bold tracking-tight">7stories</span>
+    <video
+      ref={ref}
+      muted
+      loop
+      playsInline
+      preload="none"
+      poster={"/films/" + id + ".webp"}
+      src={"/films/" + id + ".mp4"}
+    />
+  );
+}
+export default function Home() {
+  const [slide, S] = useState(0),
+    [paused, P] = useState(false),
+    [filter, F] = useState("All"),
+    [query, Q] = useState(""),
+    [saved, B] = useState<string[]>([]),
+    [selected, M] = useState(6),
+    [mobile, N] = useState(false),
+    [search, H] = useState(false);
+  const modal = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    P(matchMedia("(prefers-reduced-motion: reduce)").matches);
+    B(JSON.parse(localStorage.getItem("seven.saved") || "[]"));
+    if (["#make", "#studio"].includes(location.hash))
+      location.replace("/dashboard?create=video");
+    if (location.hash === "#examples")
+      document.querySelector("#explore")?.scrollIntoView();
+  }, []);
+  const hero = slides[slide],
+    film = films[hero],
+    current = films[selected];
+  function preview(i: number) {
+    M(i);
+    modal.current?.showModal();
+    requestAnimationFrame(() =>
+      modal.current
+        ?.querySelector("video")
+        ?.play()
+        .catch(() => {}),
+    );
+  }
+  function bookmark(id: string) {
+    const list = saved.includes(id)
+      ? saved.filter((k) => k !== id)
+      : [...saved, id];
+    B(list);
+    localStorage.setItem("seven.saved", JSON.stringify(list));
+  }
+  const results = films.filter(
+    ([id, title, cat]) =>
+      (filter === "All" ||
+        filter === cat ||
+        (filter === "Saved" && saved.includes(id))) &&
+      (title + " " + cat).toLowerCase().includes(query.toLowerCase()),
+  );
+  return (
+    <main className="cinema">
+      <header>
+        <a className="word" href="/">
+          <img src="/logo-icon.svg" alt="7" />
+          stories
+        </a>
+        <nav className={mobile ? "opened" : ""} onClick={() => N(false)}>
+          <a href="#explore">
+            <Compass />
+            Explore
           </a>
-          <nav className="flex items-center gap-3">
-            <a href="#examples" className="text-sm text-[--muted] hover:text-[--ink] hidden sm:block">Examples</a>
-            <a href="/templates" className="text-sm text-[--muted] hover:text-[--ink] hidden sm:block">Templates</a>
-            <a href="#make" className="text-sm text-[--muted] hover:text-[--ink] hidden sm:block">Studio</a>
-            <a href="/tutorials" className="text-sm text-[--muted] hover:text-[--ink] hidden sm:block">Tutorials</a>
-            <a href="/docs" className="text-sm text-[--muted] hover:text-[--ink] hidden sm:block">Docs</a>
-            <a href="/dashboard" className="btn btn-ghost text-sm">Dashboard</a>
-            <a href="/login" className="btn btn-primary text-sm">Sign in</a>
-          </nav>
+          <a href="/dashboard?create=image">
+            <Picture />
+            Image
+          </a>
+          <a href="/dashboard?create=video">
+            <Video />
+            Video
+          </a>
+          <a href="/dashboard?create=text">
+            <Clapperboard />
+            Story Studio
+          </a>
+          <a href="#plots">
+            <BookOpen />
+            Learn
+          </a>
+        </nav>
+        <div className="actions">
+          <a href="/login">Sign in</a>
+          <a href="/dashboard" className="light">
+            <LayoutGrid />
+            Dashboard
+          </a>
+          <button aria-label="Menu" onClick={() => N(!mobile)}>
+            <Menu />
+          </button>
         </div>
       </header>
-
-      {/* Hero — clean, high-contrast */}
-      <section className="relative py-28 md:py-36 px-6 overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(900px_500px_at_70%_-10%,#1c2030_0%,var(--bg)_55%)]" />
-        <div className="relative max-w-3xl mx-auto text-center">
-          <p className="mono text-xs uppercase tracking-[0.3em] text-[--accent] mb-5">
-            the cinematic storytelling studio
-          </p>
-          <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-[1.05] mb-6 text-[--ink]">
-            Tell the stories
+      <section
+        className="feature"
+        onPointerMove={(e) => {
+          const el = e.currentTarget;
+          el.style.setProperty(
+            "--dx",
+            (e.clientX / innerWidth - 0.5) * 22 + "px",
+          );
+          el.style.setProperty(
+            "--dy",
+            ((e.clientY - el.getBoundingClientRect().top) / el.clientHeight -
+              0.5) *
+              14 +
+              "px",
+          );
+        }}
+      >
+        <div className="scene" key={film[0]}>
+          <Motion id={film[0]} paused={paused} />
+        </div>
+        {!paused && slide === 0 && <Snow />}
+        <div className="script" key={slide}>
+          <small>
+            {slide ? <Film /> : <Snowflake />}
+            {slide ? "Featured short" : "Holiday special"}
+          </small>
+          <h1>
+            {slide ? film[1] : "Your Christmas movie."}
             <br />
-            that <span className="amber-grad">move people.</span>
+            <em>
+              {["Starring you.", "Beyond the clouds.", "Born to fly."][slide]}
+            </em>
           </h1>
-          <p className="text-lg text-[--muted] max-w-2xl mx-auto mb-10">
-            Turn a wedding, a newborn, a life, or a brand into a beautiful
-            written story — with a cinematic image or film to match. Pick a
-            category, share what happened, and 7stories crafts it.
+          <p>
+            {slide
+              ? film[3]
+              : "Turn your family photos into a magical animated film."}
           </p>
-          <div className="flex flex-wrap justify-center gap-3 mb-10">
-            <a href="#make" className="btn btn-primary text-base">
-              ✨ Create your story
+          <div className="buttons">
+            <a className="lime" href={studio(film[0])}>
+              {slide ? "Use template" : "Create my movie"}
+              <ArrowUpRight />
             </a>
-            <a href="#examples" className="btn btn-ghost text-base">
-              See what you can make
-            </a>
+            <button onClick={() => preview(hero)}>
+              <Play fill="white" />
+              Watch preview
+            </button>
           </div>
-          {/* Category pills */}
-          <div className="flex flex-wrap justify-center gap-2 max-w-2xl mx-auto">
-            {CATEGORIES.slice(0, 10).map((c) => (
-              <span key={c.key} className="chip text-sm">
-                {c.emoji} {c.label}
-              </span>
+        </div>
+        <div className="transport">
+          <button
+            aria-label={paused ? "Play motion" : "Pause motion"}
+            onClick={() => P(!paused)}
+          >
+            {paused ? <Play /> : <Pause />}
+          </button>
+          <button
+            aria-label="Previous feature"
+            onClick={() => S((slide + 2) % 3)}
+          >
+            <ChevronLeft />
+          </button>
+          {slides.map((v, i) => (
+            <button
+              key={v}
+              aria-label={"Feature " + (i + 1)}
+              className={"dot " + (i === slide ? "on" : "")}
+              onClick={() => S(i)}
+            />
+          ))}
+          <button aria-label="Next feature" onClick={() => S((slide + 1) % 3)}>
+            <ChevronRight />
+          </button>
+        </div>
+      </section>
+      <section id="explore">
+        <div className="bar">
+          <h2>Explore</h2>
+          <div className="tabs">
+            {categories.map((c) => (
+              <button key={c} aria-pressed={filter === c} onClick={() => F(c)}>
+                {c}
+              </button>
             ))}
           </div>
-        </div>
-
-        {/* 3D rotating ring of cinematic creations */}
-        <Hero3D cards={RING_CARDS} />
-      </section>
-
-      {/* Categories */}
-      <section className="py-24 px-6 bg-[--panel] border-y border-[--border]">
-        <div className="max-w-6xl mx-auto">
-          <p className="mono text-xs uppercase tracking-[0.3em] text-[--accent] mb-3 text-center">
-            for every chapter of life
-          </p>
-          <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center mb-12">
-            One studio, every kind of story
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {CATEGORIES.map((c) => (
-              <a key={c.key} href="#make" className="card p-6 hover:border-[--accent]/50 transition-colors">
-                <div className="text-3xl mb-3">{c.emoji}</div>
-                <h3 className="font-bold mb-1">{c.label}</h3>
-                <p className="text-xs text-[--muted]">{c.tagline}</p>
-              </a>
-            ))}
+          <div className="tools">
+            <button
+              aria-label="Search gallery"
+              onClick={() => {
+                H(!search);
+                Q("");
+              }}
+            >
+              <Search />
+            </button>
+            <button
+              aria-label="Saved films"
+              aria-pressed={filter === "Saved"}
+              onClick={() => F(filter === "Saved" ? "All" : "Saved")}
+            >
+              <Bookmark />
+            </button>
           </div>
         </div>
-      </section>
-
-      {/* Faceless content */}
-      <section className="py-24 px-6 border-t border-[--border]">
-        <div className="max-w-6xl mx-auto">
-          <p className="mono text-xs uppercase tracking-[0.3em] text-[--accent] mb-3 text-center">
-            faceless content that earns
-          </p>
-          <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center mb-4">
-            Turn faceless channels into income
-          </h2>
-          <p className="text-[--muted] text-center max-w-xl mx-auto mb-12">
-            The money-making niches — motivation, finance, true crime, cooking, and more.
-            Pick one, drop in your idea, and get a ready-to-post faceless video.
-          </p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {FACELESS_CATS.map((c) => (
-              <a key={c.key} href="#make" className="card p-6 hover:border-[--accent]/50 transition-colors">
-                <div className="text-3xl mb-3">{c.emoji}</div>
-                <h3 className="font-bold mb-1">{c.label}</h3>
-                <p className="text-xs text-[--muted]">{c.tagline}</p>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Examples */}
-      <Gallery />
-
-      {/* Make a story */}
-      <section id="make" className="py-24 px-6 bg-[--bg] border-t border-[--border]">
-        <div className="max-w-5xl mx-auto">
-          <p className="mono text-xs uppercase tracking-[0.3em] text-[--accent] mb-3 text-center">
-            the studio
-          </p>
-          <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center mb-3">
-            Make your story now
-          </h2>
-          <p className="text-center text-[--muted] max-w-xl mx-auto mb-12">
-            Pick a category and style, paste what happened, choose an output —
-            get a story with a cinematic image or film.
-          </p>
-          <StoryGenerator />
-        </div>
-      </section>
-
-      {/* Why it works */}
-      <section className="py-24 px-6 bg-[--panel] border-t border-[--border]">
-        <div className="max-w-5xl mx-auto grid md:grid-cols-3 gap-6">
-          {[
-            { emoji: "🎬", title: "Cinematic by default", body: "A real story with beats and payoff, paired with a film-quality image or video." },
-            { emoji: "🎨", title: "Your style, your tone", body: "Cinematic, photoreal, anime, vintage — the mood you want, every time." },
-            { emoji: "💾", title: "Kept in your library", body: "Every generation saved to your dashboard, ready to share or download." },
-          ].map((f) => (
-            <div key={f.title} className="card p-8">
-              <div className="text-3xl mb-4">{f.emoji}</div>
-              <h3 className="text-lg font-bold mb-2">{f.title}</h3>
-              <p className="text-sm text-[--muted]">{f.body}</p>
-            </div>
+        {search && (
+          <input
+            autoFocus
+            value={query}
+            placeholder="Search films or styles"
+            onChange={(e) => Q(e.target.value)}
+          />
+        )}
+        <div className="posters">
+          {results.map((f) => (
+            <article key={f[0]}>
+              <button
+                className="screen"
+                onClick={() => preview(films.indexOf(f))}
+              >
+                <Motion id={f[0]} paused={paused} />
+                <span>
+                  <Play size={12} fill="white" />
+                  0:06
+                </span>
+                <strong>{f[1]}</strong>
+              </button>
+              <button
+                aria-label={"Save " + f[1]}
+                aria-pressed={saved.includes(f[0])}
+                className="save"
+                onClick={() => bookmark(f[0])}
+              >
+                <Bookmark
+                  fill={saved.includes(f[0]) ? "currentColor" : "none"}
+                />
+              </button>
+            </article>
           ))}
         </div>
-      </section>
-
-      {/* CTA */}
-      <section id="get-started" className="py-28 px-6 bg-[--bg] border-t border-[--border] text-center">
-        <div className="max-w-2xl mx-auto">
-          <div className="text-6xl mb-6">📖</div>
-          <h2 className="text-3xl md:text-5xl font-black tracking-tight mb-4 text-[--ink]">
-            Every life has a story.
-            <br />
-            <span className="amber-grad">Tell it beautifully.</span>
-          </h2>
-          <p className="text-[--muted] mb-10">
-            Start free — sign in and create your first cinematic story in minutes.
+        {!results.length && (
+          <p>
+            {filter === "Saved"
+              ? "Bookmark a film to find it here."
+              : "No matching films."}{" "}
+            <button
+              onClick={() => {
+                Q("");
+                F("All");
+              }}
+            >
+              Show all
+            </button>
           </p>
-          <div className="flex gap-3 justify-center flex-wrap">
-            <a href="/login" className="btn btn-primary">✨ Start creating free</a>
-            <a href="/dashboard" className="btn btn-ghost">Go to dashboard</a>
-          </div>
-        </div>
+        )}
       </section>
-
-      {/* Footer */}
-      <footer className="border-t border-[--border] px-6 py-10">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-          <a href="/" className="flex items-center gap-2">
-            <img src="/logo-icon.svg" alt="7stories" className="w-8 h-8" />
-            <span className="font-bold tracking-tight">7stories</span>
-          </a>
-          <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-[--muted]">
-            <a href="/templates" className="hover:text-[--ink]">Templates</a>
-            <a href="/tutorials" className="hover:text-[--ink]">Tutorials</a>
-            <a href="/docs" className="hover:text-[--ink]">Docs</a>
-            <a href="/credits" className="hover:text-[--ink]">Credits</a>
-            <a href="/faq" className="hover:text-[--ink]">FAQ</a>
-            <a href="/terms" className="hover:text-[--ink]">Terms</a>
-            <a href="/privacy" className="hover:text-[--ink]">Privacy</a>
-            <a href="/login" className="hover:text-[--ink]">Sign in</a>
-          </nav>
-        </div>
-        <p className="max-w-6xl mx-auto mt-6 text-xs text-[--muted]/60">
-          © {new Date().getFullYear()} 7stories. Cinematic AI storytelling.
+      <section id="plots">
+        <small>
+          <BookOpen />
+          The 7stories film school
+        </small>
+        <h2>Seven ways to tell a story</h2>
+        <p>
+          Long before the camera, storytellers gathered around the fire. A child
+          left home, crossed a forest and came back changed. Christopher Booker
+          called that pattern Voyage and Return. His seven plots give us seven
+          ways to tell the same Christmas tale.
         </p>
+        {PLOTS.map((p, i) => (
+          <details key={p.key}>
+            <summary>
+              0{i + 1}　{p.title}
+            </summary>
+            <p>
+              {p.oneLiner}{" "}
+              {
+                [
+                  "A child faces the frost giant who stole the village fire.",
+                  "A forgotten stray becomes the town’s celebrated sleigh dog.",
+                  "Two friends cross the mountains to return a lost present.",
+                  "A girl steps inside a snow globe and returns home ready to forgive.",
+                  "A dozen mixed-up gift tags bring two feuding families to the same table.",
+                  "A king hoards every candle and spends the longest night alone.",
+                  "A lonely toymaker opens his shutters and welcomes the village in.",
+                ][i]
+              }
+            </p>
+            <a href={"/dashboard?create=text&plot=" + p.key}>
+              Write this plot <ArrowRight />
+            </a>
+          </details>
+        ))}
+      </section>
+      <footer>
+        <a href="/docs">Docs</a>
+        <a href="/templates">Templates</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/credits">Credits</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
       </footer>
+      <dialog
+        ref={modal}
+        onClick={(e) => {
+          if (e.target === modal.current) modal.current.close();
+        }}
+        onClose={() => modal.current?.querySelector("video")?.pause()}
+      >
+        <button
+          aria-label="Close"
+          className="close"
+          onClick={() => modal.current?.close()}
+        >
+          <X />
+        </button>
+        <video
+          key={current[0]}
+          src={"/films/" + current[0] + ".mp4"}
+          controls
+          muted
+          playsInline
+          loop
+          ref={(el) => {
+            if (el && modal.current?.open) el.play().catch(() => {});
+          }}
+        />
+        <div>
+          <h2>{current[1]}</h2>
+          <p>{current[3]}</p>
+          <a className="lime" href={studio(current[0])}>
+            <Sparkles />
+            Use template
+          </a>
+        </div>
+      </dialog>
     </main>
   );
 }
