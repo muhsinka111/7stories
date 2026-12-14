@@ -17,6 +17,7 @@ import {
   LayoutGrid,
 } from "lucide-react";
 import { films, seconds } from "@/lib/films";
+import Trailers from "./Trailers";
 import Legend from "./Legend";
 import MovieMaker from "./MovieMaker";
 
@@ -47,6 +48,7 @@ function Loop({ id, stop, onEnded }: { id: string; stop: boolean; onEnded?: () =
   );
 }
 export default function Cinema({ ready }: { ready: boolean }) {
+  const [trailerOpen, setTrailerOpen] = useState(false);
   const [hero, select] = useState(0),
     [paused, pause] = useState(false),
     [menu, toggle] = useState(false),
@@ -58,7 +60,7 @@ export default function Cinema({ ready }: { ready: boolean }) {
   const preview = useRef<HTMLDialogElement>(null),
     maker = useRef<HTMLDialogElement>(null);
   const current = films[hero],
-    stop = paused || watch !== null || make !== null;
+    stop = paused || trailerOpen || watch !== null || make !== null;
   function start(i: number) {
     preview.current?.close();
     create(i);
@@ -101,6 +103,7 @@ export default function Cinema({ ready }: { ready: boolean }) {
         </a>
         <nav className={menu ? "navOpen" : ""} onClick={() => toggle(false)}>
           <a href="#movies">Movies</a>
+          <a href="#trailers">Trailers</a>
           <a href="#how">How it works</a>
           <a href="#legend">Our story</a>
           <a href="/credits">Pricing</a>
@@ -175,6 +178,7 @@ export default function Cinema({ ready }: { ready: boolean }) {
           </div>
         </div>
       </section>
+      <Trailers onOpenChange={setTrailerOpen} />
       <section id="movies">
         <div className="galleryTop">
           <h2>Made with 7stories</h2>

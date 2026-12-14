@@ -957,3 +957,61 @@ body:has(.premiere dialog[open]) {
     row-gap: 20px;
   }
 }
+
+#trailers {padding: 0 var(--pad) 16px;}
+.trailerRail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3.6vw) / 4);
+  gap: 1.2vw;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.trailerRail button {
+  flex-direction: column;
+  align-items: start;
+  text-align: left;
+  gap: 3px;
+  scroll-snap-align: start;
+  min-width: 0;
+}
+.trailerRail button:focus-visible {outline-offset:-2px;outline:2px solid var(--lime)}
+.trailerRail span {
+  position: relative;
+  aspect-ratio: 16/9;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  margin-bottom: 8px;
+  background: #17191c;
+}
+.trailerRail img {object-fit:cover;}
+.trailerRail svg {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  background: #080808ab;
+  border-radius: 50%;
+  padding: 10px;
+  width: 36px;
+  height: 36px;
+}
+.trailerRail strong {font-size: 16px; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.trailerRail small {color:#aaa;}
+.trailerRail button:hover strong, #trailers a:hover {color:var(--lime)}
+#trailers iframe {display:block; width:100%; aspect-ratio:16/9; min-height:200px; max-height:65dvh; border:0; background:black}
+#trailers .previewFoot button {padding:10px; border-radius:50%; background:#ffffff17}
+@media (prefers-reduced-motion:no-preference) {
+  .trailerRail {scroll-behavior:smooth}
+  .trailerRail img {transition:transform .35s}
+  .trailerRail button:hover img {transform:scale(1.04)}
+}
+@media(max-width:1050px){.trailerRail{grid-auto-columns:36vw}}
+@media(max-width:680px){
+  .trailerRail{grid-auto-columns:78vw;gap:12px}
+  #trailers .galleryTop{flex-direction:row;align-items:center}
+  #trailers .galleryTop > div{width:auto}
+  #trailers .previewFoot{font-size:12px;padding:15px}
+  #trailers .previewFoot h2{font-size:21px}
+}
