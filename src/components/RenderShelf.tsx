@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { films } from "@/lib/films";
+import Astra, { current, type Plan } from "./Astra";
 import Quote from "./Quote";
 import { quote, usd } from "@/lib/rates";
 type Movie = {
@@ -21,6 +22,8 @@ function Progress({
   movie: Movie;
   refresh: () => void;
 }) {
+  const [plan, savePlan] = useState<Plan>(),
+    [planning, lock] = useState(false);
   const [open, set] = useState(false),
     [idea, write] = useState(""),
     [note, say] = useState(""),
@@ -44,6 +47,10 @@ function Progress({
         plotKey: "the-quest",
         company: m.title,
         facts: idea,
+        shots:
+          settings.model === "direct"
+            ? current(plan, idea, settings.duration)
+            : undefined,
         style: "cinematic",
       };
       const res = await fetch("/api/generate", {
@@ -106,19 +113,33 @@ function Progress({
           <>
             <textarea
               className="w-full p-3 my-3"
-              maxLength={3000}
+              maxLength={8000}
+              disabled={busy || planning}
               value={idea}
               placeholder="What happens after the final shot? Describe the next scene…"
               onChange={(e) => write(e.target.value)}
             />
+            <Astra
+              source={m}
+              plan={plan}
+              save={savePlan}
+              settings={settings}
+              brief={idea}
+              write={write}
+              writer={(model) => change({ ...settings, model })}
+              tracks={[]}
+              setTracks={() => {}}
+              disabled={busy || planning}
+              lock={lock}
+            />
             <Quote
               settings={settings}
               previous={m.duration}
-              disabled={busy}
+              disabled={busy || planning}
               change={change}
             />
             <button
-              disabled={busy || !idea.trim()}
+              disabled={busy || planning || !idea.trim()}
               className="btn btn-primary mt-3"
               onClick={extend}
             >

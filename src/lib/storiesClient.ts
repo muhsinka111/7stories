@@ -18,6 +18,14 @@ interface DbStory {
 
 function dbToSaved(d: DbStory): SavedStory {
   return {
+    shots:d.story?._project?.shots,
+    duration:d.story?._project?.duration,
+    model:d.story?._project?.model,
+    videoModel:d.story?._project?.videoModel,
+    aspectRatio:d.story?._project?.aspectRatio,
+    resolution:d.story?._project?.resolution,
+    sample:d.story?._project?.sample,
+    category:d.story?._project?.category,
     id: d.id,
     createdAt: d.created_at ?? new Date().toISOString(),
     updatedAt: d.updated_at ?? d.created_at ?? new Date().toISOString(),
@@ -41,7 +49,7 @@ export function savedToDb(s: SavedStory) {
     tone: s.tone,
     assetMode: s.assetMode,
     status: s.status ?? "draft",
-    story: s.story,
+    story: {...s.story,_project:{shots:s.shots,duration:s.duration,model:s.model,videoModel:s.videoModel,aspectRatio:s.aspectRatio,resolution:s.resolution,sample:s.sample,category:s.category}},
   };
 }
 

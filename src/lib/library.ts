@@ -11,6 +11,7 @@ import { AssetMode } from "./media";
 export type StoryStatus = "draft" | "published";
 
 export interface SavedStory {
+  shots?: import("./astra").Shot[];
   model?:string;videoModel?:string;resolution?:string;sample?: string; duration?: number; aspectRatio?: string; category?: string;
   id: string;
   createdAt: string;

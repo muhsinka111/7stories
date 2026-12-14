@@ -174,6 +174,7 @@ export default function StoryGenerator() {
           );
           if (s) {
             setFacts(s.facts);
+            if(Array.isArray(s.shots)&&s.duration)savePlan({brief:s.facts,duration:s.duration,shots:s.shots})
             setCompany(s.title);
             setArc(s.plotKey);
             if (films.some((f) => f[0] === s.sample)) setSample(s.sample);
@@ -201,7 +202,7 @@ export default function StoryGenerator() {
         facts,
         createdAt: now,
         updatedAt: now,
-        assetMode: output,model:llmModel,videoModel,resolution,
+        shots:current(plan,facts,duration),assetMode: output,model:llmModel,videoModel,resolution,
         sample,
         duration,
         aspectRatio,
@@ -248,8 +249,8 @@ export default function StoryGenerator() {
           );
           toast("Story engine isn't configured yet.", "error");
         } else if (data.error === "media_config_missing") {
-          setError(data.message || "Image/video needs FAL_KEY.");
-          toast(data.message || "Image/video needs FAL_KEY.", "error");
+          setError(data.message || "Movie service unavailable.");
+          toast(data.message || "Movie service unavailable.", "error");
         } else {
           setError(data.message || "Generation failed.");
           toast(data.message || "Generation failed.", "error");
@@ -439,7 +440,7 @@ export default function StoryGenerator() {
             )}
           </div>
 
-          {output==="video"&&<Astra plan={plan} save={savePlan} settings={settings} tracks={tracks} setTracks={setTracks} lock={lock} brief={facts} write={setFacts} direct={()=>setLlmModel("direct")} disabled={loading}/>}
+          {output==="video"&&<Astra plan={plan} save={savePlan} settings={settings} tracks={tracks} setTracks={setTracks} lock={lock} brief={facts} write={setFacts} writer={setLlmModel} disabled={loading}/>}
           <label className="block">
             Story arc
             <select

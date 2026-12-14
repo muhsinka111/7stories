@@ -472,3 +472,4 @@ body {
 .ask7 input{flex:1;min-width:110px;font-size:13px;background:none;padding:7px}
 .ask7 button{background:#d1fa74;color:#151613;border-radius:9px;padding:9px;font-size:12px;font-weight:600}
 .ask7 button:disabled{opacity:.55}
+.astra7 select{background:#181a1d;border:1px solid #ffffff29;padding:7px 10px;border-radius:9px;color:white;font-size:13px;max-width:100%}

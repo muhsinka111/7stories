@@ -82,6 +82,7 @@ export default function MovieMaker({
         await draftPhotos(id, photos);
         saveStory({
           ...brief,
+          shots: current(plan, prompt, settings.duration),
           story: { title, hook: prompt, sections: [], cta: "" },
         });
         if (!loadLibrary().some((d) => d.id === id))
@@ -185,7 +186,7 @@ export default function MovieMaker({
         lock={lock}
         brief={prompt}
         write={write}
-        direct={() => change({ ...settings, model: "direct" })}
+        writer={(model) => change({ ...settings, model })}
         disabled={!!busy || planning}
       />
       <div className="choices">
