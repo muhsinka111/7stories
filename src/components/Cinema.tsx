@@ -18,14 +18,24 @@ import {
   VolumeX,
   LayoutGrid,
 } from "lucide-react";
-import { films, seconds, concepts, genres } from "@/lib/films";
+import {
+  films,
+  seconds,
+  concepts,
+  genres,
+  highlights,
+  sampleLabel,
+} from "@/lib/films";
 import { useBookmarks } from "./useBookmarks";
 import Trailers from "./Trailers";
 import StoryPaths from "./StoryPaths";
 import Legend from "./Legend";
 import MovieMaker from "./MovieMaker";
 
-const features = [0, 12, 7, 11, 9, 10, 8, 5];
+const newCuts = Object.keys(highlights).map((id) =>
+  films.findIndex((f) => f[0] === id),
+);
+const features = [0, 12, ...newCuts.slice(0, 4), 7, 11, 9, 10, 8, 5];
 
 function Loop({
   id,
@@ -55,8 +65,16 @@ function Loop({
       onEnded={onEnded}
       muted={!sound}
       playsInline
-      preload={onEnded?"auto":"none"}
-      style={onEnded?{backgroundImage:"url(/films/"+id+".webp)",backgroundSize:"cover",backgroundPosition:"center"}:undefined}
+      preload={onEnded ? "auto" : "none"}
+      style={
+        onEnded
+          ? {
+              backgroundImage: "url(/films/" + id + ".webp)",
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }
+          : undefined
+      }
       poster={"/films/" + id + ".webp"}
       src={"/films/" + id + ".mp4"}
     />
@@ -98,15 +116,50 @@ export default function Cinema({ ready }: { ready: boolean }) {
       document.getElementById("movies")?.scrollIntoView();
   }, []);
   const [genre, choose] = useState("All");
+  useEffect(() => {
+    function showCuts() {
+      if (location.hash !== "#new-cuts") return;
+      filter(false);
+      choose("New cuts");
+      scroll(0);
+      document.getElementById("movies")?.scrollIntoView();
+    }
+    showCuts();
+    window.addEventListener("hashchange", showCuts);
+    return () => window.removeEventListener("hashchange", showCuts);
+  }, []);
   const order = [
-    0, 12, 13, 14, 11, 15, 16, 7, 1, 17, 8, 18, 6, 5, 9, 10, 4, 3, 2, 19,
+    0,
+    12,
+    ...newCuts.slice(0, 4),
+    13,
+    ...newCuts.slice(4),
+    14,
+    11,
+    15,
+    16,
+    7,
+    1,
+    17,
+    8,
+    18,
+    6,
+    5,
+    9,
+    10,
+    4,
+    3,
+    2,
+    19,
   ].filter(
     (i) =>
       saved ||
       genre === "All" ||
-      (genre === "Concepts"
-        ? concepts.includes(films[i][0])
-        : genres[genre]?.includes(films[i][2])),
+      (genre === "New cuts"
+        ? newCuts.includes(i)
+        : genre === "Concepts"
+          ? concepts.includes(films[i][0])
+          : genres[genre]?.includes(films[i][2])),
   );
   const list = order
     .map((_, i) => order[(first + i) % order.length])
@@ -119,6 +172,7 @@ export default function Cinema({ ready }: { ready: boolean }) {
         </a>
         <nav className={menu ? "navOpen" : ""} onClick={() => toggle(false)}>
           <a href="#movies">Get ideas</a>
+          <a href="#new-cuts">New cuts</a>
           <a href="#trailers">Trailers</a>
           <a href="#how">How it works</a>
           <a href="#legend">Our story</a>
@@ -143,7 +197,25 @@ export default function Cinema({ ready }: { ready: boolean }) {
           </button>
         </div>
       </header>
-      <section className="bill" data-film={current[0]}>
+      <section
+        className="bill"
+        data-film={current[0]}
+        data-cut={
+          highlights[current[0]]?.portrait
+            ? "portrait"
+            : highlights[current[0]]
+              ? "wide"
+              : undefined
+        }
+      >
+        {highlights[current[0]] && (
+          <img
+            aria-hidden="true"
+            alt=""
+            className="cutBackdrop"
+            src={"/films/" + current[0] + ".webp"}
+          />
+        )}
         <Loop
           key={current[0]}
           id={current[0]}
@@ -157,16 +229,40 @@ export default function Cinema({ ready }: { ready: boolean }) {
         <div className="copy">
           <div className="season">
             {hero === 0 ? <Snowflake /> : <Clapperboard />}
-            {hero === 0 ? "Christmas special" : current[2] + " film"}
+            {hero === 0
+              ? "Christmas special"
+              : highlights[current[0]]
+                ? current[2] + " · " + seconds(current[0]) + "s"
+                : current[2] + " film"}
           </div>
           <h1>
-            Your story.
-            <br />
-            <em>Your movie.</em>
+            {highlights[current[0]] ? (
+              <>
+                {current[1].split(" ").slice(0, -1).join(" ")}
+                <br />
+                <em>{current[1].split(" ").at(-1)}</em>
+              </>
+            ) : (
+              <>
+                Your story.
+                <br />
+                <em>Your movie.</em>
+              </>
+            )}
           </h1>
           <p>
-            Start with a memory, a photo or a few words. Turn it into a movie or
-            a story of your own.
+            {(
+              {
+                espresso:
+                  "A coffee cup and a shark race through traffic on a mission to catch a thief.",
+                reboot:
+                  "A maker flips the switch. Two eyes open in the green glow of a screen.",
+                helmet:
+                  "After saving every coin, a cyclist finally tries on the helmet of his dreams.",
+                tiny: "A visitor small enough to fit on a fingertip finds a friend in a quiet kitchen.",
+              } as Record<string, string>
+            )[current[0]] ??
+              "Start with a memory, a photo or a few words. Turn it into a movie or a story of your own."}
           </p>
           <div className="pair">
             <button className="primary" onClick={() => start(hero)}>
@@ -197,7 +293,32 @@ export default function Cinema({ ready }: { ready: boolean }) {
             {paused ? <Play /> : <Pause />}
           </button>
           <div>
-            <strong>{current[1]}</strong>
+            <div className="featureNav">
+              <button
+                aria-label="Previous feature"
+                onClick={() =>
+                  select(
+                    features[
+                      (features.indexOf(hero) + features.length - 1) %
+                        features.length
+                    ],
+                  )
+                }
+              >
+                <ArrowLeft />
+              </button>
+              <strong>{current[1]}</strong>
+              <button
+                aria-label="Next feature"
+                onClick={() =>
+                  select(
+                    features[(features.indexOf(hero) + 1) % features.length],
+                  )
+                }
+              >
+                <ArrowRight />
+              </button>
+            </div>
             <div className="lines">
               {features.map((i) => (
                 <button
@@ -267,7 +388,14 @@ export default function Cinema({ ready }: { ready: boolean }) {
               fav = favorites.includes(id);
             return (
               <article key={id}>
-                <div className="shot">
+                <div className="shot" data-portrait={highlights[id]?.portrait}>
+                  {highlights[id]?.portrait && (
+                    <img
+                      className="cutBackdrop"
+                      src={"/films/" + id + ".webp"}
+                      alt=""
+                    />
+                  )}
                   <button
                     className="frame"
                     aria-label={"Play " + name}
@@ -299,12 +427,7 @@ export default function Cinema({ ready }: { ready: boolean }) {
                   </button>
                 </div>
                 <small>
-                  {cat} ·{" "}
-                  {concepts.includes(id)
-                    ? "Concept"
-                    : i === 11
-                      ? "HappyWan Prime"
-                      : "HappyWan"}
+                  {cat} · {sampleLabel(id)}
                 </small>
               </article>
             );
@@ -429,12 +552,8 @@ export default function Cinema({ ready }: { ready: boolean }) {
                 <h2>{films[watch][1]}</h2>
                 <p className="ideaBrief">{films[watch][3]}</p>
                 <small>
-                  {concepts.includes(films[watch][0])
-                    ? "Concept preview"
-                    : watch === 11
-                      ? "HappyWan Prime"
-                      : "HappyWan"}{" "}
-                  · {seconds(films[watch][0])} seconds
+                  {sampleLabel(films[watch][0])} · {seconds(films[watch][0])}{" "}
+                  seconds
                 </small>
               </div>
               <a

@@ -8,7 +8,7 @@ import { render } from "@/lib/render";
 import { useState } from "react";
 import { Upload, X, ArrowUpRight } from "lucide-react";
 import { CATEGORIES, categoryToPlot } from "@/lib/categories";
-import { films, seconds, storyCategory } from "@/lib/films";
+import { films, seconds, storyCategory, highlights } from "@/lib/films";
 import { preparePhotos, draftPhotos } from "@/lib/photos";
 import { loadLibrary, newId, saveStory } from "@/lib/library";
 import { isAuthed, saveStory as saveCloud } from "@/lib/storiesClient";
@@ -36,7 +36,7 @@ export default function MovieMaker({
     [busy, wait] = useState(""),
     [note, say] = useState(""),
     [prompt, write] = useState(f?.[3] || ""),
-    [aspect, frame] = useState("16:9"),
+    [aspect, frame] = useState(highlights[f?.[0]]?.portrait ? "9:16" : "16:9"),
     [url, show] = useState(""),
     [saved, mark] = useState("");
   async function add(files: File[]) {

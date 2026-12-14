@@ -1074,3 +1074,66 @@ body:has(.premiere dialog[open]) {
  .previewFoot{padding:16px;gap:9px}
  .previewFoot .ghost,.previewFoot .primary{font-size:12px;padding-inline:10px}
 }
+
+/* Keep the whole composition of submitted shorts, including portrait masters. */
+.cutBackdrop {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transform:scale(1.12);
+  filter:blur(28px) brightness(.5);
+  pointer-events:none;
+}
+.bill>.cutBackdrop {z-index:-3}
+.bill[data-cut]>video {
+  width:63%;
+  left:auto;
+  right:0;
+  mask-image:none;
+  object-fit:contain;
+  object-position:center;
+  background-image:none!important;
+}
+.bill[data-cut=portrait]>video {right:1.5%}
+.bill[data-cut] .copy {width:44%}
+.bill[data-cut] h1{font-size:clamp(58px,6vw,112px)}
+.bill[data-cut] .featureControls {bottom:18px}
+.shot[data-portrait=true] video {object-fit:contain}
+.featureNav {display:flex;align-items:center;justify-content:space-between;gap:9px}
+.featureNav button {
+  width:32px;height:32px;justify-content:center;
+  border-radius:50%;background:#10101480;border:1px solid #ffffff48;
+}
+.featureNav button:hover {color:var(--lime)}
+.featureControls .lines button{width:18px}
+@media(min-width:681px) and (max-width:1000px){
+ .bill[data-cut] .copy{width:55%}
+ .bill[data-cut]>video{width:54%}
+ .bill[data-cut] h1{font-size:54px}
+ .bill[data-cut] .pair{gap:6px}
+ .bill[data-cut] .pair button{font-size:12px;padding:0 10px}
+}
+@media(max-width:680px) {
+ .featureControls .featureNav strong{display:block;font-size:11px;white-space:nowrap;text-shadow:0 1px 4px black}
+ .featureControls .featureNav{background:#08090bb0;border-radius:24px;gap:5px;padding:0 4px}
+ .featureControls .lines{justify-content:center}
+ .featureControls .lines button{width:10px}
+ .bill[data-cut] .featureControls {bottom:auto}
+ .bill[data-cut]>video{width:100%;height:50%;top:40px;right:0}
+ .bill[data-cut=portrait]>video{height:54%;top:24px;right:0}
+ .bill[data-cut] .copy{width:100%}
+ .bill[data-cut] h1{font-size:clamp(44px,12vw,61px)}
+ .bill[data-cut]:after{background:linear-gradient(transparent 44%,#090a0bc9 58%,#090a0b 68%)}
+}
+@media(min-width:901px) and (max-width:1160px){
+  .premiere nav{gap:1.3vw;font-size:12px}
+  .account{gap:8px}
+  .account .primary{padding-inline:10px}
+}
+@media(max-width:375px){
+  .featureControls .lines button{width:7px}
+  .featureControls .featureNav strong{font-size:10px}
+  .featureControls .featureNav button{width:26px;height:26px}
+}

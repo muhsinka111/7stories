@@ -21,7 +21,7 @@ import { LLM_MODELS } from "@/lib/models";
 import { useToast } from "@/components/Toast";
 import { loadLibrary } from "@/lib/library";
 import { preparePhotos, draftPhotos } from "@/lib/photos";
-import { films, seconds, storyCategory } from "@/lib/films";
+import { films, seconds, storyCategory,highlights } from "@/lib/films";
 import { PLOTS } from "@/lib/plots";
 import { newId } from "@/lib/library";
 import { isAuthed, saveStory, loadStories } from "@/lib/storiesClient";
@@ -161,6 +161,7 @@ export default function StoryGenerator() {
       setTone("warm");
       setCategory(storyCategory(f[0]));
       setDuration(seconds(f[0]));
+      if(highlights[f[0]]?.portrait)setAspectRatio("9:16");
     }
     setArc(PLOTS.find((p) => p.key === q.get("plot"))?.key || "");
     if (q.get("draft"))

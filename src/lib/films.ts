@@ -120,13 +120,105 @@ export const films = [
     "Christmas",
     "In a snowy village, a child and a fox open an enchanted box. Warm golden light paints their faces. Slowly reveal a miniature world inside.",
   ],
+  [
+    "espresso",
+    "Espresso Pursuit",
+    "Comedy",
+    "A tiny porcelain caf\u00e9 owner and a nervous sea captain chase a runaway pastry van through a sunny city. Cut between the dashboard and the speeding wheels.",
+  ],
+  [
+    "reboot",
+    "Wake Protocol",
+    "Sci-fi",
+    "In a neon repair shop, a maker powers up a handmade android. A green scanner crosses its eyes and the first message appears on a vintage monitor.",
+  ],
+  [
+    "helmet",
+    "The Lucky Helmet",
+    "Dark comedy",
+    "An eccentric cyclist finally buys a bright yellow helmet. Follow the exchange at the counter, then cut to a delighted close-up under the helmet.",
+  ],
+  [
+    "dash",
+    "Late for Latte",
+    "Comedy",
+    "An animated coffee cup in a red dress hears a surprising announcement. Close in on her eyes, then follow her sprint down a bright hallway.",
+  ],
+  [
+    "linked",
+    "The Connection",
+    "Sci-fi",
+    "A tinkerer tries to connect a vintage computer to a silent robot. Cut between the flickering cursor, a green indicator light and an unexpected reaction.",
+  ],
+  [
+    "wish",
+    "Window Shopping",
+    "Dark comedy",
+    "An eccentric collector spots his dream purchase in a shop window. Cut from his reflection to the price tag, then his tiny jar of coins.",
+  ],
+  [
+    "caught",
+    "Caught in the Act",
+    "Comedy",
+    "A nervous wooden waiter tries to hide a sparkling dessert just as the caf\u00e9 inspector arrives. Freeze on their surprised expressions.",
+  ],
+  [
+    "glow",
+    "Screen Glow",
+    "Sci-fi",
+    "A coder types a final command under red neon. Green light reflects across a face as a phone lights up with a mysterious invitation.",
+  ],
+  [
+    "tiny",
+    "Tiny Companion",
+    "Dark comedy",
+    "In a little sunlit kitchen, a palm-sized creature inches across the table and curls up on a fingertip. Use a low macro shot and warm afternoon light.",
+  ],
+  [
+    "seaside",
+    "One Scoop",
+    "Dark comedy",
+    "A miniature stowaway peeks out from behind an ice cream cone at the beach. Cut to its secret hiding place in an oversized front pocket.",
+  ],
 ];
-
+export const highlights: Record<
+  string,
+  { duration: number; portrait: boolean }
+> = {
+  espresso: { duration: 6, portrait: true },
+  reboot: { duration: 8, portrait: false },
+  helmet: { duration: 7, portrait: false },
+  tiny: { duration: 5, portrait: false },
+  dash: { duration: 6, portrait: true },
+  linked: { duration: 9, portrait: false },
+  wish: { duration: 6, portrait: false },
+  caught: { duration: 7, portrait: true },
+  seaside: { duration: 5, portrait: false },
+  glow: { duration: 6, portrait: false },
+};
+export function sampleLabel(id: string) {
+  if (["helmet", "wish", "tiny", "seaside"].includes(id))
+    return "Grotlings · Excerpt";
+  if (["reboot", "linked", "glow"].includes(id)) return "Upgrade · Excerpt";
+  if (highlights[id]) return "Film excerpt";
+  if (concepts.includes(id)) return "Concept";
+  return id === "orbit" ? "HappyWan Prime" : "HappyWan";
+}
 export const concepts = ["0", "1", "2", "3", "4", "5", "winter"];
 export const genres: Record<string, string[]> = {
+  "New cuts": [],
+  Comedy: ["Comedy", "Dark comedy"],
   Family: ["Christmas", "Wedding", "Pets"],
   "Fashion & ads": ["Fashion", "Automotive", "Beauty", "Product"],
-  Animation: ["Animation", "Christmas", "Adventure", "Fantasy"],
+  Animation: [
+    "Animation",
+    "Comedy",
+    "Dark comedy",
+    "Sci-fi",
+    "Christmas",
+    "Adventure",
+    "Fantasy",
+  ],
   Creators: ["Podcast", "Music", "Red carpet", "Product"],
   "Sci-fi & action": ["Sci-fi", "Adventure", "Disaster fiction", "Automotive"],
   "Travel & history": ["Travel", "History"],
@@ -139,6 +231,7 @@ const durations: Record<string, number> = {
   "golden-bird": 4,
 };
 export function seconds(id: string) {
+  if (highlights[id]) return highlights[id].duration;
   return concepts.includes(id) ? 6 : (durations[id] ?? 5);
 }
 
@@ -162,5 +255,6 @@ export function storyCategory(id?: string): import("./categories").CategoryKey {
     "4": "brand",
     "5": "books",
   };
+  if (id && highlights[id]) return "books";
   return categories[id || ""] || "family";
 }
