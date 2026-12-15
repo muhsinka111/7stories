@@ -6,6 +6,8 @@
 // https://fal.ai/models/<endpoint>
 export type VideoModel = {
   label: string;
+  // The engine's own name, shown under the label.
+  maker?: string;
   note: string;
   rates: (number | null)[];
   min: number;
@@ -17,6 +19,7 @@ export type VideoModel = {
 export const videoModels: Record<string, VideoModel> = {
   happywan: {
     label: "Movie",
+    maker: "HappyWan",
     note: "Standard",
     rates: [0.05, 0.1, 0.2],
     min: 2,
@@ -24,6 +27,7 @@ export const videoModels: Record<string, VideoModel> = {
   },
   "happywan-prime": {
     label: "Pro",
+    maker: "HappyWan",
     note: "Faster rendering",
     rates: [0.068, 0.14, 0.28],
     min: 2,
