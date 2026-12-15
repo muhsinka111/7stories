@@ -6,6 +6,7 @@ import {
   usd,
   cents,
   qualities,
+  videoRates,
   money,
   balanceCents,
 } from "@/lib/rates";
@@ -44,6 +45,23 @@ export default function Quote({
       <legend>Production settings</legend>
       {price.motion > 0 && (
         <>
+          <small>Choose model</small>
+          <div className="engines7">
+            {Object.keys(videoRates).map((key) => (
+              <button
+                type="button"
+                key={key}
+                aria-pressed={key === settings.videoModel}
+                onClick={() => change({ ...settings, videoModel: key })}
+              >
+                <b>{key === "happywan" ? "Movie" : "Pro"}</b>
+                <span>
+                  {key === "happywan" ? "Standard" : "Faster rendering"} ·{" "}
+                  {usd(cents(quote({ ...settings, videoModel: key }).motion))}
+                </span>
+              </button>
+            ))}
+          </div>
           <small>
             {previous ? "Quality matches the original" : "Choose video quality"}
           </small>
@@ -177,7 +195,9 @@ export default function Quote({
               {fit && (
                 <button type="button" onClick={() => change(fit)}>
                   Fit {starter ? "my starter allowance" : "my balance"} ·{" "}
-                  {fit.duration}s {fit.resolution} · {usd(quote(fit).max)}
+                  {fit.duration}s {fit.resolution}{" "}
+                  {fit.videoModel === "happywan" ? "Movie" : "Pro"} ·{" "}
+                  {usd(quote(fit).max)}
                 </button>
               )}
             </>

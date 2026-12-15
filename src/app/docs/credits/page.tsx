@@ -41,6 +41,10 @@ export default function Credits() {
           ["1080p", "$8.00", "$16.00"],
         ]}
       />
+      <P>
+        These prices are for the Movie model. Pro renders faster and costs
+        $2.72, $5.60 or $11.20 for five seconds at 480p, 720p or 1080p.
+      </P>
       <H2>Paying for a movie</H2>
       <P>
         Pay for each movie at checkout, like any online order. If you have a

@@ -28,15 +28,16 @@ export default function Models() {
       />
       <H2>Video engines</H2>
       <P>
-        Compare the movie portion of a five-second render. Writing and optional
-        cover art appear separately before you generate.
+        Choose Movie for standard rendering or Pro for faster rendering. The
+        table compares the movie portion of a five-second render. Writing and
+        optional cover art appear separately before you generate.
       </P>
       <Table
-        head={["Resolution", "Five-second movie"]}
+        head={["Resolution", "Movie", "Pro"]}
         rows={[
-          ["480p", "$2.00"],
-          ["720p", "$4.00"],
-          ["1080p", "$8.00"],
+          ["480p", "$2.00", "$2.72"],
+          ["720p", "$4.00", "$5.60"],
+          ["1080p", "$8.00", "$11.20"],
         ]}
       />
       <H2>From a shot to a film</H2>

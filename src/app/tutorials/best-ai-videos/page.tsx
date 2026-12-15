@@ -31,7 +31,7 @@ export default function BestAiVideos() {
         matter more than adjectives.
       </P>
       <H2>3. Pick the video engine</H2>
-      <Ul><Li>A five-second 480p scene costs $2.00.</Li><Li>720p and 1080p cost more for the same length. Check the <A href="/credits">price calculator</A> before you render.</Li></Ul>
+      <Ul><Li>Movie is the standard model and Pro renders faster.</Li><Li>A five-second 480p scene costs $2.00 with Movie and $2.72 with Pro.</Li><Li>720p and 1080p cost more for the same length. Check the <A href="/credits">price calculator</A> before you render.</Li></Ul>
       <P>
         Want the <em>same person</em> across multiple scenes? That's the{" "}
         <A href="/tutorials/consistent-characters">consistent-characters workflow</A>.

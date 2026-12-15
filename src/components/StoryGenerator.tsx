@@ -212,6 +212,8 @@ export default function StoryGenerator({
       setDuration(duration);
     if (["480p", "720p", "1080p"].includes(q.get("resolution") || ""))
       setResolution(q.get("resolution")!);
+    if (q.get("videoModel") === "happywan-prime")
+      setVideoModel("happywan-prime");
     if (["gpt-4.1", "gpt-4o-mini"].includes(q.get("model") || ""))
       setLlmModel(q.get("model")!);
     const f = films.find((f) => f[0] === q.get("sample"));
@@ -269,7 +271,9 @@ export default function StoryGenerator({
                   ? "direct"
                   : "gpt-4o-mini",
             );
-            setVideoModel("happywan");
+            setVideoModel(
+              s.videoModel === "happywan-prime" ? s.videoModel : "happywan",
+            );
             setAspectRatio(s.aspectRatio || "16:9");
             setDraftId(s.id);
             const found = CATEGORIES.find((c) => c.key === s.category);
