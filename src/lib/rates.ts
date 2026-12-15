@@ -49,7 +49,7 @@ export const videoModels: Record<string, VideoModel> = {
   },
   pixverse: {
     label: "PixVerse V6",
-    note: "Cartoon and anime · 15s shots",
+    note: "Anime and stylized · 15s shots",
     rates: [0.045, 0.06, 0.115],
     min: 2,
     max: 120,
@@ -58,7 +58,7 @@ export const videoModels: Record<string, VideoModel> = {
   },
   hailuo: {
     label: "Hailuo H3",
-    note: "MiniMax · 10s shots",
+    note: "MiniMax · cartoons · 10s shots",
     rates: [0.05, 0.08, 0.16],
     min: 2,
     max: 120,
@@ -93,10 +93,11 @@ export function namedModel(text: string) {
 }
 // HappyWan is the default. Without a named model, Astra moves off it only for
 // looks HappyWan doesn't make as well: realistic 3D anatomy and cartoons.
+  // In tests Hailuo drew a clean 2D cartoon from words alone.
 export function suggestModel(text: string) {
   // Realistic 3D medical and science explainers, such as a look inside the body.
   if (explainer(text)) return "kling";
-  if (animated(text)) return "pixverse";
+  if (animated(text)) return "hailuo";
   return undefined;
 }
 // The model Astra uses: one named in the brief, else one suited to the scene

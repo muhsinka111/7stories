@@ -58,7 +58,9 @@ export function falInput(
             ? "3d_animation"
             : /comic/i.test(look)
               ? "comic"
-              : undefined;
+              : /cartoon|animat|toon|\b2d\b/i.test(look)
+                ? "anime"
+                : undefined;
       return {
         prompt,
         duration: o.duration,
