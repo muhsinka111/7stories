@@ -291,6 +291,8 @@ export function Order({
   close,
   open,
   reason,
+  onPay,
+  paying = false,
 }: {
   settings: Selection;
   change: (s: Selection) => void;
@@ -303,10 +305,18 @@ export function Order({
   close: () => void;
   open: () => void;
   reason?: string;
+  onPay?: () => void;
+  paying?: boolean;
 }) {
   const money = quote(settings),
     film = money.motion > 0,
-    short = balance != null && balanceCents(balance) < money.max;
+    short = balance != null && balanceCents(balance) < money.max,
+    // Stripe's smallest charge is $0.50; balances move in 5-cent steps.
+    due = Math.max(
+      50,
+      Math.ceil((money.max - balanceCents(balance ?? 0)) / 5) * 5,
+    ),
+    pay = short && Boolean(onPay) && settings.assetMode === "video";
   const label = film
     ? "Generate movie"
     : settings.assetMode === "text"
@@ -338,7 +348,11 @@ export function Order({
             <b>{price}</b>
             <small>
               {film ? "This video" : "This story"} ·{" "}
-              {short ? "Low balance" : "Review options"}
+              {pay
+                ? "Pay at checkout"
+                : short
+                  ? "Low balance"
+                  : "Review options"}
             </small>
           </button>
           <button
@@ -361,7 +375,14 @@ export function Order({
             {short &&
               settings.assetMode === "video" &&
               balance != null &&
-              balanceCents(balance) >= quote({ ...settings, model: "direct", duration: 5, resolution: "480p", videoModel: "happywan" }).max && (
+              balanceCents(balance) >=
+                quote({
+                  ...settings,
+                  model: "direct",
+                  duration: 5,
+                  resolution: "480p",
+                  videoModel: "happywan",
+                }).max && (
                 <button
                   className="quick28"
                   type="button"
@@ -388,12 +409,28 @@ export function Order({
                   )}
                 </button>
               )}
-            {short ? (
+            {pay ? (
               <div className="row28">
                 <span>
-                  Add {usd(money.max - balanceCents(balance ?? 0))} to make this
-                  video
+                  {balanceCents(balance ?? 0) > 0
+                    ? "Your balance covers " +
+                      usd(balanceCents(balance ?? 0)) +
+                      ". Pay the other " +
+                      usd(due) +
+                      " at checkout."
+                    : "Pay " + usd(due) + " at checkout. No top-up needed."}
                 </span>
+                <a
+                  href="/dashboard?tab=billing"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Or add funds ↗
+                </a>
+              </div>
+            ) : short ? (
+              <div className="row28">
+                <span>Add {usd(due)} to make this video</span>
                 <a
                   href="/dashboard?tab=billing"
                   target="_blank"
@@ -406,10 +443,19 @@ export function Order({
             <button
               type="button"
               className="gold28"
-              disabled={disabled || (!reason && (short || balance == null))}
-              onClick={reason ? close : onConfirm}
+              disabled={
+                disabled ||
+                paying ||
+                (!reason && ((short && !pay) || balance == null))
+              }
+              onClick={reason ? close : pay ? onPay : onConfirm}
             >
-              {reason || label + " · " + price}
+              {reason ||
+                (paying
+                  ? "Opening checkout…"
+                  : pay
+                    ? "Pay " + usd(due) + " & make my movie"
+                    : label + " · " + price)}
               <ArrowRight />
             </button>
           </>

@@ -8,13 +8,36 @@ import { checkoutEnabled, paymentLinks } from "@/lib/checkout";
 export async function POST(req: Request) {
   const user = await getVerifiedUser(await getSessionToken());
   if (!user) return Response.json({ error: "unauthorized" }, { status: 401 });
-  const pack = getCreditPack((await req.json().catch(() => null))?.packageKey);
+  const body = (await req.json().catch(() => null)) ?? {};
+  // Pay for one movie at checkout: charge what the balance doesn't cover.
+  const cents = Number(body.amountCents);
+  const pack = body.movie
+    ? Number.isInteger(cents) && cents > 0 && cents <= 100000
+      ? {
+          key: "movie",
+          credits: Math.ceil(Math.max(50, cents) / 5),
+          usd: (Math.ceil(Math.max(50, cents) / 5) * 5) / 100,
+        }
+      : undefined
+    : getCreditPack(body.packageKey);
+  const draft =
+    typeof body.draft === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(body.draft)
+      ? body.draft
+      : "";
   if (!pack)
     return Response.json({ error: "invalid_package" }, { status: 400 });
   if (!(await allowRequest("purchase:" + user.id, 20)))
     return Response.json(
       { message: "Too many requests. Please try later." },
       { status: 429 },
+    );
+  if (
+    pack.key === "movie" &&
+    !(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET)
+  )
+    return Response.json(
+      { message: "Paying per movie isn't switched on yet. Add funds instead." },
+      { status: 503 },
     );
   const live = checkoutEnabled();
   const link = paymentLinks()?.[pack.key];
@@ -34,13 +57,11 @@ export async function POST(req: Request) {
   );
   if (!live)
     return Response.json({
-      message:
-        "Request recorded. No payment taken. Track it in Billing.",
+      message: "Request recorded. No payment taken. Track it in Billing.",
     });
   try {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
-    const base =
-      process.env.SITE_URL || "https://www.7stories.com";
+    const base = process.env.SITE_URL || "https://www.7stories.com";
     const session = await stripe.checkout.sessions.create(
       {
         mode: "payment",
@@ -52,13 +73,24 @@ export async function POST(req: Request) {
             quantity: 1,
             price_data: {
               currency: "usd",
-              unit_amount: pack.usd * 100,
-              product_data: { name: "7Stories balance top-up" },
+              unit_amount: Math.round(pack.usd * 100),
+              product_data: {
+                name:
+                  pack.key === "movie"
+                    ? "7Stories movie"
+                    : "7Stories balance top-up",
+              },
             },
           },
         ],
-        success_url: base + "/dashboard?tab=billing&payment=returned",
-        cancel_url: base + "/dashboard?tab=billing&payment=cancelled",
+        success_url:
+          pack.key === "movie" && draft
+            ? base + "/dashboard?create=video&payment=paid&draft=" + draft
+            : base + "/dashboard?tab=billing&payment=returned",
+        cancel_url:
+          pack.key === "movie" && draft
+            ? base + "/dashboard?create=video&payment=cancelled&draft=" + draft
+            : base + "/dashboard?tab=billing&payment=cancelled",
       },
       { idempotencyKey: order.id },
     );

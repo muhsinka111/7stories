@@ -133,7 +133,11 @@ export default function Quote({
       )}
       {price.motion > 0 && (
         <div>
-          Movie with sound <span>{usd(cents(price.motion))}</span>
+          Movie with sound{" "}
+          <span>
+            {usd(cents(price.motion))} ·{" "}
+            {usd(cents((price.motion / settings.duration) * 60))} per minute
+          </span>
         </div>
       )}
       {price.cover > 0 && (

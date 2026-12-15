@@ -176,9 +176,18 @@ export default function StoryGenerator({
   const [sample, setSample] = useState<string>();
   const [arc, setArc] = useState("");
   const [draftId, setDraftId] = useState("");
+  const [paying, setPaying] = useState(false);
+  const [payable, setPayable] = useState(false);
+  const [resume, setResume] = useState<number | null>(null);
   useEffect(() => {
     const q = new URLSearchParams(location.search),
       mode = q.get("create");
+    fetch("/api/me")
+      .then((r) => r.json())
+      .then((d) => setPayable(Boolean(d.movieCheckout)))
+      .catch(() => {});
+    if (q.get("payment") === "cancelled")
+      toast("Checkout cancelled. Nothing was charged.", "info");
     if (mode === "image" || mode === "video" || mode === "text") {
       setOutput(mode);
       setLlmModel(mode === "video" ? "direct" : "gpt-4o-mini");
@@ -267,11 +276,16 @@ export default function StoryGenerator({
             if (found) setCategory(found.key);
             draftPhotos(s.id)
               .then(setRefImages)
-              .catch(() => toast("Could not load draft photos", "error"));
+              .catch(() => toast("Could not load draft photos", "error"))
+              .finally(() => {
+                if (q.get("payment") !== "paid") return;
+                toast("Thanks! Confirming your payment…", "info");
+                setResume(0);
+              });
           }
         });
   }, []);
-  async function keep() {
+  async function keep(quiet = false) {
     const title = company.trim() || facts.slice(0, 44),
       now = new Date().toISOString(),
       id = draftId || newId();
@@ -305,6 +319,7 @@ export default function StoryGenerator({
         story: story || { title, hook: facts, sections: [], cta: "" },
       });
       setDraftId(id);
+      if (quiet) return id;
       toast(
         signed
           ? "Project saved. Reference photos stay on this device."
@@ -312,6 +327,34 @@ export default function StoryGenerator({
       );
     } catch {
       toast("Unable to save project", "error");
+    }
+    return null;
+  }
+  // Pay for this one movie at checkout when the balance doesn't cover it.
+  async function checkout() {
+    if (!(await isAuthed())) {
+      toast("Please sign in to make your movie.", "info");
+      router.push("/login");
+      return;
+    }
+    setPaying(true);
+    try {
+      const id = await keep(true);
+      if (!id) return;
+      const res = await fetch("/api/purchase", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          movie: true,
+          amountCents: quote(settings).max - Math.round((credits ?? 0) * 5),
+          draft: id,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.url) location.assign(data.url);
+      else toast(data.message || "Checkout could not start.", "error");
+    } finally {
+      setPaying(false);
     }
   }
   const settings = {
@@ -360,7 +403,10 @@ export default function StoryGenerator({
           router.push("/login");
         } else if (data.error === "insufficient_credits") {
           setError(data.message || "Your balance is too low for this video.");
-          toast(data.message || "Your balance is too low for this video.", "error");
+          toast(
+            data.message || "Your balance is too low for this video.",
+            "error",
+          );
         } else if (data.error === "config_missing") {
           setError(
             "Story engine isn't configured yet (OPENAI_API_KEY missing).",
@@ -396,6 +442,35 @@ export default function StoryGenerator({
       setPhase("");
     }
   }
+
+  // After checkout, start the paid movie once Stripe's payment reaches the balance.
+  useEffect(() => {
+    if (resume === null || !draftId || loading) return;
+    const ready =
+      credits != null &&
+      Math.round(credits * 5) >= quote(settings).max &&
+      Boolean(facts.trim());
+    const t = setTimeout(
+      () => {
+        if (ready) {
+          setResume(null);
+          history.replaceState(null, "", location.pathname + "?create=video");
+          toast("Payment received. Your movie is starting.");
+          void generate();
+        } else if (resume > 40) {
+          setResume(null);
+          setError(
+            "Your payment is still being confirmed. It will show in your balance shortly, then press Generate movie.",
+          );
+        } else {
+          window.dispatchEvent(new Event("creditsChanged"));
+          setResume(resume + 1);
+        }
+      },
+      ready ? 0 : 3000,
+    );
+    return () => clearTimeout(t);
+  }, [resume, draftId, credits, facts, loading]);
 
   async function generate() {
     if (
@@ -521,8 +596,8 @@ export default function StoryGenerator({
   const styleOptions = Array.from(
     new Map(
       [
-        ...recommendedStyles(category).map((k) =>
-          VISUAL_STYLES.find((v) => v.key === k)!,
+        ...recommendedStyles(category).map(
+          (k) => VISUAL_STYLES.find((v) => v.key === k)!,
         ),
         ...VISUAL_STYLES,
         ...extra.filter((e) => !VISUAL_STYLES.some((v) => v.key === e.key)),
@@ -583,7 +658,7 @@ export default function StoryGenerator({
         <button
           className="save28"
           type="button"
-          onClick={keep}
+          onClick={() => void keep()}
           disabled={!facts.trim()}
         >
           <Bookmark />
@@ -760,6 +835,15 @@ export default function StoryGenerator({
                 close();
                 void generate();
               }}
+              onPay={
+                payable && output === "video"
+                  ? () => {
+                      close();
+                      void checkout();
+                    }
+                  : undefined
+              }
+              paying={paying || resume !== null}
             >
               <p className="brief28">
                 {facts || "Add an idea or pick a template before generating."}
@@ -910,8 +994,8 @@ export default function StoryGenerator({
                 </div>
               )}
               <p className="text-[11px] text-[--muted] mt-2">
-                Your movie uses up to 50 photos in order. Covers use the
-                written brief.
+                Your movie uses up to 50 photos in order. Covers use the written
+                brief.
               </p>
 
               {/* Character builder */}
@@ -1443,7 +1527,11 @@ export default function StoryGenerator({
                   )}
                 <p className="text-[11px] text-[--muted]">
                   Generated with{" "}
-                  {story.assets.map((a) => (a.provider === "HappyWan" ? "7Stories" : a.provider)).join(" · ")}
+                  {story.assets
+                    .map((a) =>
+                      a.provider === "HappyWan" ? "7Stories" : a.provider,
+                    )
+                    .join(" · ")}
                 </p>
               </div>
             )}

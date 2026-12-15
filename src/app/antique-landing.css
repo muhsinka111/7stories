@@ -77,6 +77,8 @@
   color: var(--ink);
   font-size: 15px;
   outline: none;
+  border: 0;
+  box-shadow: none;
 }
 .premiere .ask7 input::placeholder { color: #a8957499; }
 .premiere .ask7 .primary { min-height: 42px; }

@@ -18,5 +18,8 @@ export async function GET() {
     user: { id: user.id, email: user.email },
     credits: data?.credits ?? 50,
     plan: data?.plan ?? "free",
+    movieCheckout: Boolean(
+      process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET,
+    ),
   });
 }
