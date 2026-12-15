@@ -1,4 +1,5 @@
 "use client";
+import { descriptions } from "@/lib/catalog";
 import ReferenceGuide from "./ReferenceGuide";
 import { briefs } from "@/lib/briefs";
 import Downloads from "./Downloads";
@@ -540,7 +541,10 @@ export default function StoryGenerator({
                   setArc("");
                 }}
               >
-                <img src={"/films/" + b.id + ".webp"} alt="" />
+                <img
+                  src={"/films/" + b.id + ".webp"}
+                  alt={descriptions[b.id][0]}
+                />
                 <span>{b.name}</span>
               </button>
             ))}
@@ -768,7 +772,7 @@ export default function StoryGenerator({
                   <input
                     value={charName}
                     onChange={(e) => setCharName(e.target.value)}
-                    placeholder="Character name (e.g. Elif)"
+                    placeholder="Character name (e.g. Maya)"
                     className="flex-1 min-w-[140px] px-3 py-2 text-sm"
                   />
                   <button

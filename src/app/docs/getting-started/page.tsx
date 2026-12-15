@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Page, Meta, Step, P, Ol, Li, Callout, A, H2 } from "@/components/DocUI";
 
 export const metadata: Metadata = {
-  title: "Getting started — 7stories",
+  alternates:{canonical:"/docs/getting-started"},
+  title: "Getting started | 7Stories",
   description: "Create your first AI story with 7stories in under 5 minutes. A step-by-step guide from category to finished image or film.",
 };
 
@@ -38,7 +39,7 @@ export default function GettingStarted() {
         </Li>
       </Ol>
       <Callout type="tip" title="Try the defaults first">
-        The default image engine (ChatGPT Image) and language model (GPT-4.1) produce excellent results out of the box. Tweak models and styles later.
+        Start with one short scene. Review the maximum in dollars and credits before choosing Generate.
       </Callout>
       <H2>What happens next</H2>
       <P>

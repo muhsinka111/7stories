@@ -12,7 +12,8 @@ import {
 } from "@/components/DocUI";
 
 export const metadata: Metadata = {
-  title: "AI models — 7stories",
+  alternates:{canonical:"/docs/models"},
+  title: "AI models | 7Stories",
   description:
     "Choose the right AI image, video, and language model in 7stories. What each engine does and what it costs in credits.",
 };

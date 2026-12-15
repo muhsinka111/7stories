@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Page, Meta, H2, P, Ul, Li, Ol, Callout, A, Step } from "@/components/DocUI";
 
 export const metadata: Metadata = {
-  title: "Wedding story walkthrough — 7stories",
+  alternates:{canonical:"/tutorials/wedding-story"},
+  title: "Wedding story walkthrough | 7Stories",
   description: "Follow a full 7stories wedding story from category to finished film. A complete, step-by-step example.",
 };
 
@@ -16,22 +17,22 @@ export default function WeddingStory() {
       />
       <H2>The brief</H2>
       <P>
-        Let's turn a real moment into a wedding story: "Elif and Emre met in Istanbul in 2019.
-        He proposed at sunrise on the Bosphorus. They got married by the sea."
+        Let's turn a real moment into a wedding story: "Maya and Alex met in San Francisco in 2019.
+        He proposed at sunrise overlooking the Golden Gate Bridge. They got married by the sea."
       </P>
       <Ol>
         <li><strong>Category:</strong> Wedding. The style presets switch to wedding-recommended ones.</li>
         <li><strong>Visual style:</strong> Cinematic.</li>
         <li><strong>Format:</strong> Story.</li>
-        <li><strong>Subject:</strong> "Elif & Emre — a sunrise proposal".</li>
+        <li><strong>Subject:</strong> "Maya & Alex — a sunrise proposal".</li>
         <li><strong>What happened:</strong> paste the brief, or click <em>Enhance prompt</em>.</li>
         <li><strong>Reference photos:</strong> upload a photo of the couple if you have one.</li>
         <li><strong>Output:</strong> Both (image + video).</li>
-        <li><strong>Image engine:</strong> ChatGPT Image (or Nano Banana for consistent faces).</li>
-        <li><strong>Video engine:</strong> Veo 3 or Sora for cinematic motion.</li>
+        <li><strong>Image engine:</strong> GPT Image 1.</li>
+        <li><strong>Video engine:</strong> HappyWan Standard for cinematic motion.</li>
         <li><strong>Language model:</strong> GPT-4.1.</li>
         <li><strong>Tone:</strong> Warm.</li>
-        <li><strong>Language:</strong> English (or Turkish for a Turkish audience).</li>
+        <li><strong>Language:</strong> English.</li>
         <li><strong>Size:</strong> 16:9, 1080p.</li>
       </Ol>
       <Callout type="tip" title="Then refine">

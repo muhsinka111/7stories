@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 
+import { base } from "@/lib/site";
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: "*", allow: "/" }],
-    sitemap: "https://www.7stories.com/sitemap.xml",
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/api/"] }],
+    sitemap: base + "/sitemap.xml",
   };
 }

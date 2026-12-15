@@ -1,21 +1,10 @@
-# 7stories
+# 7Stories
 
-> AI cinematic storytelling studio — turn any moment, brand, or project into a cinematic story with an AI-generated cover image or film.
+7Stories is an English-language movie and story studio. Explore the public collection of short movies, film excerpts and original concepts. Verified accounts can turn photos and story prompts into new movies.
 
-7stories lets you pick a category (wedding, newborn, baby, family, elders, books, pets, brand, product, events, travel, anniversary, memorial), add reference photos, choose your own AI language, image, and video models, and generate a story plus a cinematic image or film.
-
-## Key facts
-- Categories: wedding, newborn, baby, family, elders, books, pets, brand, product, events, travel, anniversary, memorial
-- Output formats: Story, Book, Poem, Letter, Story video
-- Image models: Flux Pro Ultra, Nano Banana (Gemini 2.5 Flash), Seedream 4.5, and more
-- Video models: Veo 3, Kling, Seedance, MiniMax, Wan, LTX, Hunyuan, Mochi, Runway, Pika and more
-- Language models: GPT-4.1, GPT-4o, o3-mini, GPT-4o mini
-- Users can upload reference photos, enhance prompts with AI, and save stories to a cloud library.
-
-## Pages
-- Landing / studio: https://www.7stories.com/
-- Templates: https://www.7stories.com/templates
-- FAQ: https://www.7stories.com/faq
-
-## Optional
-For support or questions about 7stories, users can use the site's studio and template pages.
+- [Short films and scene prompts](/movies)
+- [Story templates](/templates)
+- [US dollar pricing and credit calculator](/credits)
+- [HappyWan video models and script options](/docs/models)
+- [Getting started](/docs/getting-started)
+- [Frequently asked questions](/faq)

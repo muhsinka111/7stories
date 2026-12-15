@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ cat: stri
   if (!c) return { title: "Template not found" };
   return {
     title: `${c.label} story template — 7stories`,
-    description: c.description,
+    alternates:{canonical:"/templates/"+cat},description: c.description,
   };
 }
 

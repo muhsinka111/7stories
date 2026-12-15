@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { CATEGORIES } from "@/lib/categories";
 
 export const metadata: Metadata = {
-  title: "Story templates — 13 categories",
+  alternates:{canonical:"/templates"},
+  title: "AI Movie and Story Templates | 7Stories",
   description:
     "Pick a story template: wedding, newborn, baby, family, elders, books, pets, brand, product, events, travel, anniversary, or memorial. Each comes with tailored prompts and cinematic styles.",
 };

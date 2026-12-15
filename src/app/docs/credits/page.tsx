@@ -12,7 +12,8 @@ import {
 } from "@/components/DocUI";
 
 export const metadata: Metadata = {
-  title: "Credits & pricing — 7stories",
+  alternates:{canonical:"/docs/credits"},
+  title: "How Movie Credits and Extensions Work | 7Stories",
   description:
     "How credits work in 7stories, what each generation costs, and how to buy credit packs or plans.",
 };

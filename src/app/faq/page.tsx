@@ -1,14 +1,15 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "FAQ — 7stories" };
+export const metadata: Metadata = {
+  alternates:{canonical:"/faq"}, title: "FAQ | 7Stories" };
 
 const FAQS = [
   { q: "What is 7stories?", a: "7stories turns a moment, brand, product, or life event into a cinematic story. You pick a category, add details and optional photos, choose your AI models, and get a story plus a cinematic image or film." },
   { q: "What can I create?", a: "Stories, books, poems, letters, and story videos. Categories include wedding, newborn, baby, family, elders, books, pets, brand, product, events, travel, anniversary, and memorial." },
-  { q: "Can I choose the AI model?", a: "Yes. You pick the language model (GPT-4.1, GPT-4o, o3-mini, GPT-4o mini), the image model (Flux, Nano Banana, Seedream and more), and the video model (Veo 3, Kling, Seedance, Wan, MiniMax and more)." },
-  { q: "Can I upload reference photos?", a: "Yes. Add up to 6 photos that 7stories uses as visual reference for image and video generation." },
-  { q: "Where are my stories saved?", a: "Signed-in users get a cloud library. Anonymous users can still generate and save locally in the browser." },
+  { q: "Can I choose the AI model?", a: "Choose HappyWan Standard or Prime for video, GPT Image 1 for covers and Astra Direct or a GPT model for scripts." },
+  { q: "Can I upload reference photos?", a: "Yes. Add up to 50 photos that 7stories uses as visual reference for image and video generation." },
+  { q: "Where are my stories saved?", a: "Signed-in users get a cloud library. Sign in and verify your email before generating." },
   { q: "How long does generation take?", a: "Writing is a few seconds. Images take ~5-10 seconds. Video films take a few minutes depending on the model and queue." },
 ];
 

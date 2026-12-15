@@ -8,7 +8,8 @@ import { CREDIT_PACKS } from "@/lib/credits";
 import BuyButton from "@/components/BuyButton";
 
 export const metadata: Metadata = {
-  title: "Credits & pricing — 7stories",
+  alternates:{canonical:"/credits"},
+  title: "Credits & pricing | 7Stories",
   description:
     "Estimate costs and buy credits to generate AI stories, images, and films.",
 };

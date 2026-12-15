@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Page, Meta, H2, H3, P, Ul, Li, Ol, Callout, A, Step } from "@/components/DocUI";
 
 export const metadata: Metadata = {
-  title: "How to make the best AI images — 7stories",
+  alternates:{canonical:"/tutorials/best-ai-images"},
+  title: "How to make the best AI images | 7Stories",
   description: "A practical guide to stunning AI images in 7stories: describe a moment, pick the right style and image model, and use reference photos.",
 };
 
@@ -23,12 +24,12 @@ export default function BestAiImages() {
         <Li><strong>Strong:</strong> "A couple sharing a quiet smile at sunset on a rooftop overlooking Istanbul, warm golden light, soft bokeh, cinematic."</Li>
       </Ul>
       <Callout type="tip" title="Use Enhance">
-        Type a rough idea in step 5 and click <em>✨ Enhance prompt</em> — 7stories writes the
+        Type a rough idea and click <em>✨ Enhance prompt</em>. 7Stories writes the
         rich description for you.
       </Callout>
       <H2>2. Pick the right style</H2>
       <P>
-        The visual style (step 2) changes everything:
+        The visual style changes everything:
       </P>
       <Ul>
         <Li><strong>Photoreal</strong> — lifelike people and places.</Li>
@@ -36,21 +37,16 @@ export default function BestAiImages() {
         <Li><strong>Dreamy</strong> — soft, ethereal, ideal for newborn or memorial.</Li>
         <Li><strong>Vintage</strong> — timeless, nostalgic.</Li>
       </Ul>
-      <H2>3. Choose the image model for the job</H2>
-      <Ul>
-        <Li><strong>ChatGPT Image</strong> (default) — great all-rounder for people and scenes.</Li>
-        <Li><strong>Flux Pro Ultra</strong> — highest quality for artistic/cinematic shots.</Li>
-        <Li><strong>Nano Banana</strong> / <strong>Seedream</strong> — if the same person must look consistent across several images.</Li>
-        <Li><strong>Ideogram</strong> — if the image needs text (signs, posters, covers).</Li>
-      </Ul>
-      <H2>4. Add a reference photo</H2>
+      <H2>3. Plan your cover image</H2>
+<P>For a GPT Image 1 cover, describe what belongs in the foreground and where you want space for a title. For a family movie, try a close portrait on the right and a soft beach horizon on the left.</P>
+<H2>4. Add a reference photo</H2>
       <P>
-        Upload a photo of the real person, place, or product (step 6). The model uses it as a
+        Upload a photo of the real person, place, or product. The model uses it as a
         visual reference, so the result matches reality far better.
       </P>
       <H2>5. Set the size, then generate</H2>
       <P>
-        Pick an aspect ratio in step 13 (16:9 is best for social and covers). Generate, then
+        Pick an aspect ratio (16:9 is best for social and covers). Generate, then
         <strong> 🎲 Regenerate</strong> if you want more options or <strong>🎨 Redesign</strong> to
         try a different style or model.
       </P>

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Page, Meta, H2, H3, P, Ul, Li, Callout, A } from "@/components/DocUI";
 
 export const metadata: Metadata = {
-  title: "Account & library — 7stories",
+  alternates:{canonical:"/docs/account"},
+  title: "Account & library | 7Stories",
   description: "Manage your 7stories account: sign in, save stories to your library, upload documents, and view your plan.",
 };
 

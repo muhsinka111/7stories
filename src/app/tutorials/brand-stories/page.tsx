@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Page, Meta, H2, P, Ul, Li, Ol, Callout, A } from "@/components/DocUI";
 
 export const metadata: Metadata = {
-  title: "Brand & customer stories that sell — 7stories",
+  alternates:{canonical:"/tutorials/brand-stories"},
+  title: "Brand & customer stories that sell | 7Stories",
   description: "Turn happy customers and product wins into compelling, on-brand story assets with 7stories. A recipe for founders and marketers.",
 };
 

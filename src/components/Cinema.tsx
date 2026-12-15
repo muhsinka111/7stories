@@ -1,4 +1,5 @@
 "use client";
+import { collections, descriptions, filmPath } from "@/lib/catalog";
 import { briefs } from "@/lib/briefs";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -36,18 +37,18 @@ const newCuts = Object.keys(highlights).map((id) =>
   films.findIndex((f) => f[0] === id),
 );
 const features = [
+  "crossroads",
   "sleigh",
+  "sleepyhead",
+  "showdown",
+  "rewind",
+  "getawaycar",
+  "encore",
+  "poolside",
   "reboot",
   "helmet",
   "tiny",
-  "morning",
-  "double",
-  "reunion",
-  "player",
-  "pancakes",
-  "espresso",
-  "flight",
-  "rome",
+  "greenlight",
 ].map((id) => films.findIndex((f) => f[0] === id));
 
 function Loop({
@@ -74,6 +75,7 @@ function Loop({
   return (
     <video
       ref={ref}
+      aria-label={descriptions[id][0]}
       loop={!onEnded}
       onEnded={onEnded}
       muted={!sound}
@@ -97,7 +99,7 @@ export default function Cinema() {
   const { ids: favorites, change, disabled, guest } = useBookmarks();
   const [sound, listen] = useState(false);
   const [trailerOpen, setTrailerOpen] = useState(false);
-  const [hero, select] = useState(0),
+  const [hero, select] = useState(features[0]),
     [paused, pause] = useState(false),
     [menu, toggle] = useState(false),
     [saved, filter] = useState(false),
@@ -127,6 +129,7 @@ export default function Cinema() {
     if (location.hash === "#examples")
       document.getElementById("movies")?.scrollIntoView();
   }, []);
+  const [limit, more] = useState(12);
   const [genre, choose] = useState("All");
   useEffect(() => {
     function showCuts() {
@@ -162,7 +165,7 @@ export default function Cinema() {
           <img src="/logo.svg" width="160" alt="7Stories" />
         </a>
         <nav className={menu ? "navOpen" : ""} onClick={() => toggle(false)}>
-          <a href="#movies">Get ideas</a>
+          <a href="#collections">Collections</a>
           <a href="#new-cuts">New cuts</a>
           <a href="#trailers">Trailers</a>
           <a href="#how">How it works</a>
@@ -244,6 +247,22 @@ export default function Cinema() {
           <p>
             {(
               {
+                crossroads:
+                  "Two drivers. One red light in the middle of nowhere. Turn your own road trip into a comedy.",
+                sleepyhead:
+                  "A sleepy kid has a plan to stay in bed. Dad has other ideas.",
+                showdown:
+                  "A shadow rises through the smoke. Give your hero a final showdown.",
+                rewind:
+                  "One old tape brings a whole Christmas morning back to life.",
+                getawaycar:
+                  "A red convertible, an open road and a party at the other end.",
+                encore:
+                  "Two hands meet in a garden. A mask hides the rest of the story.",
+                poolside:
+                  "Our hero surfaces from a mission just in time for a poolside drink.",
+                greenlight:
+                  "Night falls on a traffic jam. Someone decides to start a party.",
                 morning:
                   "A little girl, her dad and the small morning ritual she’ll remember forever.",
                 double:
@@ -334,6 +353,34 @@ export default function Cinema() {
           </div>
         </div>
       </section>
+      <section className="collections23" id="collections">
+        <div>
+          <h2>Short film collections</h2>
+          <a href="/movies">
+            All movies <ArrowRight />
+          </a>
+        </div>
+        <div className="shelves23">
+          {collections.map(({ title, ids }, i) => {
+            const cover = ids[[0, 0, 2, 1, 1, 2][i]],
+              f = films.find((f) => f[0] === cover)!;
+            return (
+              <a key={title} href={filmPath(cover, f[1])}>
+                <img
+                  src={"/films/" + cover + ".webp"}
+                  loading="lazy"
+                  alt={descriptions[cover][0]}
+                />
+                <span>
+                  <small>0{i + 1}　 /　 3 SHORTS</small>
+                  <strong>{title}</strong>
+                </span>
+                <Play fill="currentColor" />
+              </a>
+            );
+          })}
+        </div>
+      </section>
       <StoryPaths />
       <section className="history22">
         <div>
@@ -349,7 +396,7 @@ export default function Cinema() {
       </section>
       <section id="movies">
         <div className="galleryTop">
-          <h2>Get ideas</h2>
+          <h2>Movie ideas</h2>
           <div>
             <button
               className="favorites"
@@ -397,7 +444,7 @@ export default function Cinema() {
           </div>
         )}
         <div className="movieGrid">
-          {list.map((i) => {
+          {list.slice(0, limit).map((i) => {
             const [id, name, cat] = films[i],
               fav = favorites.includes(id);
             return (
@@ -432,7 +479,7 @@ export default function Cinema() {
                   </button>
                 </div>
                 <div className="caption">
-                  <button onClick={() => open(i)}>{name}</button>
+                  <a href={filmPath(id, name)}>{name}</a>
                   <button
                     aria-label={"Make a " + cat + " movie"}
                     onClick={() => start(i)}
@@ -447,6 +494,11 @@ export default function Cinema() {
             );
           })}
         </div>
+        {list.length > limit && (
+          <button className="more23" onClick={() => more(limit + 12)}>
+            Show more movies <Plus />
+          </button>
+        )}
         {!list.length && (
           <p>Save a movie with the bookmark icon to find it here.</p>
         )}
@@ -531,7 +583,7 @@ export default function Cinema() {
               <button onClick={() => open(+i)}>
                 <img
                   src={"/films/" + films[+i][0] + ".webp"}
-                  alt={"Play " + title}
+                  alt={descriptions[films[+i][0]][0]}
                 />
                 <Play />
               </button>
@@ -577,6 +629,7 @@ export default function Cinema() {
               <X />
             </button>
             <video
+              aria-label={descriptions[films[watch][0]][0]}
               src={"/films/" + films[watch][0] + ".mp4"}
               autoPlay
               muted={!sound}
@@ -586,7 +639,11 @@ export default function Cinema() {
             />
             <div className="previewFoot">
               <div>
-                <h2>{films[watch][1]}</h2>
+                <h2>
+                  <a href={filmPath(films[watch][0], films[watch][1])}>
+                    {films[watch][1]} ↗
+                  </a>
+                </h2>
                 <p className="ideaBrief">{films[watch][3]}</p>
                 <small>
                   {sampleLabel(films[watch][0])} · {seconds(films[watch][0])}{" "}

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Page, Meta, CardGrid, DocCard, H2, P, A } from "@/components/DocUI";
 
 export const metadata: Metadata = {
-  title: "Help & documentation — 7stories",
+  alternates:{canonical:"/docs"},
+  title: "Help & documentation | 7Stories",
   description: "Guides and docs for 7stories: how to create your first story, use the studio, choose AI models, manage credits, and more.",
 };
 

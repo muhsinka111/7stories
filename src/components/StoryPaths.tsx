@@ -1,4 +1,5 @@
 "use client";
+import { descriptions } from "@/lib/catalog";
 import { useState } from "react";
 import { Clapperboard, PenLine, ArrowUpRight } from "lucide-react";
 import { CATEGORIES } from "@/lib/categories";
@@ -39,7 +40,7 @@ export default function StoryPaths() {
                 : "/dashboard?create=text&category=" + category
             }
           >
-            <img src={"/films/" + id + ".webp"} alt="" />
+            <img src={"/films/" + id + ".webp"} alt={descriptions[id][0]} />
             <b>{title}</b>
             <ArrowUpRight />
           </a>

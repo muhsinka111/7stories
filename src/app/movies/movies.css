@@ -1,0 +1,146 @@
+.reels23 {
+  background: #090a0b;
+  color: #fff;
+  min-height: 100vh;
+  padding: 0 max(5vw, (100vw - 1460px)/2) 80px;
+  font-family: var(--font-geist-sans), sans-serif;
+}
+.reels23 nav,
+.watch23 {
+  display: flex;
+  align-items: center;
+  gap: 3vw;
+  padding: 24px 0;
+}
+.reels23 nav {
+  border-bottom: 1px solid #ffffff20;
+  font-size: 14px;
+  margin-bottom: 22px;
+}
+.reels23 nav a:first-child {
+  margin-right: auto;
+}
+.create23 {
+  display: inline-flex;
+  background: #ceff56;
+  padding: 12px 21px;
+  border-radius: 40px;
+  font-weight: 650;
+  color: #101111;
+  white-space: nowrap;
+}
+.reels23 h1 {
+  font-size: clamp(38px, 4.4vw, 80px);
+  letter-spacing: -0.06em;
+  line-height: 1.02;
+  font-weight: 650;
+  margin: 14px 0;
+}
+.reels23 h2 {
+  font-size: clamp(22px, 2.4vw, 42px);
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  margin: 44px 0 16px;
+}
+.reels23 p {
+  color: #c2c4ca;
+  line-height: 1.55;
+  margin-bottom: 24px;
+}
+.reels23 small {
+  display: block;
+  font-size: 12px;
+  color: #ceff56;
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+}
+.reels23 header {
+  padding-top: 32px;
+}
+.cards23 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px 18px;
+}
+.cards23 figure {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #17181b;
+  margin-bottom: 10px;
+}
+.cards23 img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  transition: transform 0.4s;
+}
+.cards23 a:hover img {
+  transform: scale(1.04);
+}
+.cards23 span {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: #000b;
+  border-radius: 16px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.cards23 strong {
+  font-size: 19px;
+  font-weight: 550;
+  letter-spacing: -0.03em;
+}
+.cards23 small {
+  color: #afb1b6;
+  font-size: 11px;
+  margin-top: 4px;
+}
+.watch23 video {
+  width: 62%;
+  aspect-ratio: 16/10;
+  object-fit: contain;
+  max-height: 72vh;
+  background: #000;
+  border-radius: 16px;
+}
+.watch23 details {
+  border-top: 1px solid #ffffff24;
+  padding-top: 16px;
+  margin-top: 24px;
+  font-size: 14px;
+}
+.watch23 summary {
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+@media (max-width: 820px) {
+  .watch23 {
+    display: grid;
+    gap: 22px;
+    padding: 0;
+  }
+  .watch23 video {
+    width: 100%;
+    aspect-ratio: auto;
+    height: auto;
+    min-height: 45vw;
+  }
+  .cards23 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 10px;
+  }
+  .reels23 nav img {
+    width: 105px;
+  }
+  .reels23 nav {
+    font-size: 12px;
+  }
+  .reels23 .create23 {
+    padding: 10px 14px;
+  }
+  .cards23 strong {
+    font-size: 16px;
+  }
+}

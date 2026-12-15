@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Page, Meta, H2, H3, P, Ul, Li, Callout, A, Table } from "@/components/DocUI";
 
 export const metadata: Metadata = {
-  title: "The art of the AI prompt — 7stories",
+  alternates:{canonical:"/tutorials/prompt-guide"},
+  title: "The art of the AI prompt | 7Stories",
   description: "How to describe a moment so the AI gets it right the first time. A practical prompt-writing guide for 7stories.",
 };
 

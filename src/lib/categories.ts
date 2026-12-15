@@ -66,7 +66,7 @@ export const CATEGORIES: Category[] = [
       "Cinematic rings-and-florals macro",
       "A cinematic highlight-reel edit",
     ],
-    starterPrompt: "They met in Istanbul in 2019. He proposed at sunrise on the Bosphorus…",
+    starterPrompt: "They met in San Francisco in 2019. He proposed at sunrise overlooking the Golden Gate Bridge…",
   },
   {
     key: "newborn",

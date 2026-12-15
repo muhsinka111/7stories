@@ -1146,3 +1146,25 @@ body:has(.premiere dialog[open]) {
 .history22{margin:12px var(--pad) 24px;border-radius:20px;padding:clamp(24px,4vw,64px);display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;background:linear-gradient(90deg,#191510fa,#201710a6 66%,#120e0966),url(/films/morning.webp) center 47%/cover}
 .history22 p{max-width:490px;line-height:1.55;font-size:16px;color:#efe8df;margin-top:10px}
 .history22 .primary{white-space:nowrap;display:inline-flex;align-items:center;gap:12px}
+.collections23{padding:32px var(--pad) 0;scroll-margin-top:15px}
+.collections23>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.collections23>div:first-child a{color:var(--lime);white-space:nowrap}
+.shelves23{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.shelves23 a{position:relative;isolation:isolate;aspect-ratio:2;overflow:hidden;border-radius:18px;padding:clamp(16px,1.6vw,28px);align-items:flex-end;justify-content:space-between;background:#121314}
+.shelves23 img,.shelves23 a:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .45s}
+.shelves23 a:before{content:"";background:linear-gradient(0deg,#060709f5,transparent 83%);z-index:-1}
+.shelves23 a:hover img{transform:scale(1.06)}
+.shelves23 small{font-size:10px;letter-spacing:1.4px;color:var(--lime)}
+.shelves23 strong{display:block;font-weight:560;font-size:clamp(18px,1.55vw,30px);letter-spacing:-.045em}
+.shelves23 svg{margin-bottom:6px;flex-shrink:0}
+.more23{margin:28px auto 0;border-radius:50px;border:1px solid #ffffff3a;padding:12px 21px}
+.caption a:hover{color:var(--lime)}
+@media(max-width:900px){.shelves23{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.shelves23{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;gap:12px;padding-bottom:8px}.shelves23 a{flex:0 0 82%;scroll-snap-align:start;aspect-ratio:1.75}.collections23 h2{font-size:21px}.collections23>div:first-child a{font-size:12px}}
+@media(min-width:681px){
+ .bill[data-cut=wide]>video{width:82%;object-fit:cover;mask-image:linear-gradient(90deg,transparent,#000 33%)}
+}
+@media(max-width:680px){
+ .bill[data-cut=wide]>video{top:0;height:60%;object-fit:cover;mask-image:linear-gradient(#000 70%,transparent)}
+ .bill[data-cut=wide]:after{background:linear-gradient(#090a0bb3,transparent 18%,transparent 36%,#090a0bf0 61%,#090a0b 69%)}
+}

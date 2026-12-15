@@ -5,50 +5,50 @@ import "./globals.css";
 import Analytics from "@/components/Analytics";
 import { ToastProvider } from "@/components/Toast";
 
-
-const SITE = "7stories.com";
-
+import { base } from "@/lib/site";
+const title = "AI Movie Maker From Photos & Short Film Ideas | 7Stories";
+const description =
+  "Turn photos and family memories into short movies with AI. Watch examples, try a scene prompt and see your price in US dollars before you create.";
 export const metadata: Metadata = {
-  metadataBase: new URL(`https://${SITE}`),
-  title: {
-    default: "7stories — AI cinematic storytelling studio",
-    template: "%s — 7stories",
-  },
-  description:
-    "Turn any moment, brand, or project into a cinematic story with an AI-generated cover image or film. Pick a category, add photos, choose your models, and get a story that moves people.",
-  keywords: [
-    "AI storytelling",
-    "cinematic story generator",
-    "AI video generator",
-    "wedding story",
-    "brand story",
-    "customer story",
-    "AI image generator",
-    "7stories",
-  ],
+  metadataBase: new URL(base),
+  title,
+  description,
   openGraph: {
     type: "website",
-    siteName: "7stories",
-    url: `https://${SITE}`,
-    title: "7stories — AI cinematic storytelling studio",
-    description:
-      "Turn any moment, brand, or project into a cinematic story with an AI-generated cover image or film. Pick a category, add photos, choose your models.",
+    siteName: "7Stories",
+    title,
+    description,
     locale: "en_US",
-    images: [{ url: `/og.png`, width: 1200, height: 630, alt: "7stories" }],
+    images: [
+      {
+        url: "/films/crossroads.webp",
+        alt: "Two cars meet at a desert traffic light in Desert Detour",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "7stories — AI cinematic storytelling studio",
-    description: "Turn any moment into a cinematic story with AI.",
-    images: ["/og.png"],
+    title,
+    description,
+    images: ["/films/crossroads.webp"],
   },
-  robots: { index: true, follow: true },
-  alternates: { canonical: `https://${SITE}` },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-video-preview": -1,
+    },
+  },
 };
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html
+      lang="en-US"
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+    >
       <head>
         {/* Structured data — WebSite + Organization */}
         <script
@@ -57,8 +57,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@graph": [
-                { "@type": "WebSite", name: "7stories", url: `https://${SITE}`, potentialAction: { "@type": "SearchAction", target: `https://${SITE}/?q={q}`, "query-input": "required name=q" } },
-                { "@type": "Organization", name: "7stories", url: `https://${SITE}`, logo: `https://${SITE}/favicon.ico` },
+                {
+                  "@type": "WebSite",
+                  name: "7Stories",
+                  url: base,
+                  inLanguage: "en-US",
+                },
+                {
+                  "@type": "Organization",
+                  name: "7Stories",
+                  url: base,
+                  logo: base + "/logo.svg",
+                },
               ],
             }),
           }}

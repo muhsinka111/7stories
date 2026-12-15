@@ -56,7 +56,7 @@ export default function Trailers({
             <span>
               <Image
                 src={"/trailers/" + film.id + ".webp"}
-                alt=""
+                alt={film.title + " official trailer from " + film.studio}
                 fill
                 unoptimized
               />

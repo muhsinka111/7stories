@@ -2,7 +2,7 @@ import { hasSupabase } from "@/lib/supabase";
 import Link from "next/link";
 import AuthForm from "@/components/AuthForm";
 
-export const metadata = { title: "Sign in — 7stories" };
+export const metadata = { robots:{index:false,follow:false}, title: "Sign in — 7stories" };
 
 export const dynamic = "force-dynamic";
 export default function LoginPage() {
