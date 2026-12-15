@@ -6,7 +6,8 @@ import {
   usd,
   cents,
   qualities,
-  videoRates,
+  videoModels,
+  withModel,
   money,
   balanceCents,
 } from "@/lib/rates";
@@ -28,7 +29,9 @@ export default function Quote({
   disabled: boolean;
 }) {
   const price = quote(settings),
-    max = 600 - previous;
+    engine = videoModels[settings.videoModel],
+    max = Math.min(600 - previous, engine?.max ?? 600),
+    min = engine?.min ?? 2;
   const delta = balance == null ? null : balanceCents(balance) - price.max;
   const fit =
     delta !== null && delta < 0 && !previous
@@ -37,7 +40,7 @@ export default function Quote({
   function duration(n: number) {
     change({
       ...settings,
-      duration: Math.max(2, Math.min(max, Math.round(n))),
+      duration: Math.max(min, Math.min(max, Math.round(n))),
     });
   }
   return (
@@ -46,22 +49,30 @@ export default function Quote({
       {price.motion > 0 && (
         <>
           <small>Choose model</small>
-          <div className="engines7">
-            {Object.keys(videoRates).map((key) => (
-              <button
-                type="button"
-                key={key}
-                aria-pressed={key === settings.videoModel}
-                onClick={() => change({ ...settings, videoModel: key })}
-              >
-                <b>{key === "happywan" ? "Movie" : "Pro"}</b>
-                <span>
-                  {key === "happywan" ? "Standard" : "Faster rendering"} ·{" "}
-                  {usd(cents(quote({ ...settings, videoModel: key }).motion))}
-                </span>
-              </button>
-            ))}
+          <div className="engines7 models7">
+            {Object.keys(videoModels)
+              .filter((key) => !previous || !videoModels[key].fal)
+              .map((key) => (
+                <button
+                  type="button"
+                  key={key}
+                  aria-pressed={key === settings.videoModel}
+                  onClick={() => change(withModel(settings, key))}
+                >
+                  <b>{videoModels[key].label}</b>
+                  <span>
+                    {videoModels[key].note} ·{" "}
+                    {usd(cents(quote(withModel(settings, key)).motion))}
+                  </span>
+                </button>
+              ))}
           </div>
+          {engine?.fal && (
+            <small>
+              Makes a new clip from your words. Photos, audio, starting
+              frames and continuing a movie use Movie or Pro.
+            </small>
+          )}
           <small>
             {previous ? "Quality matches the original" : "Choose video quality"}
           </small>
@@ -69,14 +80,18 @@ export default function Quote({
             {qualities.map((q, i) => (
               <button
                 key={q}
-                disabled={previous > 0}
+                disabled={previous > 0 || engine?.rates[i] == null}
                 aria-pressed={settings.resolution === q}
                 type="button"
                 onClick={() => change({ ...settings, resolution: q })}
               >
                 <strong>{["Preview", "HD", "Full HD"][i]}</strong>
                 <span>{q}</span>
-                <b>{usd(quote({ ...settings, resolution: q }).max)}</b>
+                <b>
+                  {engine?.rates[i] == null
+                    ? "Not offered"
+                    : usd(quote({ ...settings, resolution: q }).max)}
+                </b>
               </button>
             ))}
           </div>
@@ -108,7 +123,7 @@ export default function Quote({
                 {Array.from({ length: 60 }, (_, i) => i)
                   .filter(
                     (i) =>
-                      i + 60 * Math.floor(settings.duration / 60) >= 2 &&
+                      i + 60 * Math.floor(settings.duration / 60) >= min &&
                       i + 60 * Math.floor(settings.duration / 60) <= max,
                   )
                   .map((n) => (
@@ -119,7 +134,7 @@ export default function Quote({
           </div>
           <div className="preset7">
             {[5, 10, 15, 45, 60, 180, 600]
-              .filter((t) => t <= max)
+              .filter((t) => t <= max && t >= min)
               .map((n) => (
                 <button type="button" key={n} aria-pressed={settings.duration===n} onClick={() => duration(n)}>
                   {n < 60 ? n + "s" : n / 60 + "m"}
@@ -196,7 +211,7 @@ export default function Quote({
                 <button type="button" onClick={() => change(fit)}>
                   Fit {starter ? "my starter allowance" : "my balance"} ·{" "}
                   {fit.duration}s {fit.resolution}{" "}
-                  {fit.videoModel === "happywan" ? "Movie" : "Pro"} ·{" "}
+                  {videoModels[fit.videoModel].label} ·{" "}
                   {usd(quote(fit).max)}
                 </button>
               )}

@@ -23,8 +23,16 @@ import {
   Video,
   Bookmark,
   SlidersHorizontal,
+  Clapperboard,
 } from "lucide-react";
-import { quote, usd } from "@/lib/rates";
+import {
+  quote,
+  usd,
+  videoModels,
+  withModel,
+  animated,
+  astraPick,
+} from "@/lib/rates";
 import { AvatarStudio, Production, SceneList } from "./Production";
 import { ExtendMovie } from "./RenderShelf";
 import { render, poll, type RenderMovie } from "@/lib/render";
@@ -75,6 +83,8 @@ export default function StoryGenerator({
   const [style, setStyle] = useState("cinematic");
   const [format, setFormat] = useState("story");
   const [videoModel, setVideoModel] = useState("happywan");
+  // True once the person picks a model themselves; until then Astra picks.
+  const [picked, setPicked] = useState(false);
   const [imageModel] = useState(IMAGE_MODELS[0].key);
   const [llmModel, setLlmModel] = useState("direct");
   const [tone, setTone] = useState("professional");
@@ -212,8 +222,10 @@ export default function StoryGenerator({
       setDuration(duration);
     if (["480p", "720p", "1080p"].includes(q.get("resolution") || ""))
       setResolution(q.get("resolution")!);
-    if (q.get("videoModel") === "happywan-prime")
-      setVideoModel("happywan-prime");
+    if (Object.hasOwn(videoModels, q.get("videoModel") || "")) {
+      setVideoModel(q.get("videoModel")!);
+      setPicked(true);
+    }
     if (["gpt-4.1", "gpt-4o-mini"].includes(q.get("model") || ""))
       setLlmModel(q.get("model")!);
     const f = films.find((f) => f[0] === q.get("sample"));
@@ -272,8 +284,11 @@ export default function StoryGenerator({
                   : "gpt-4o-mini",
             );
             setVideoModel(
-              s.videoModel === "happywan-prime" ? s.videoModel : "happywan",
+              Object.hasOwn(videoModels, s.videoModel || "")
+                ? s.videoModel!
+                : "happywan",
             );
+            setPicked(Object.hasOwn(videoModels, s.videoModel || ""));
             setAspectRatio(s.aspectRatio || "16:9");
             setDraftId(s.id);
             const found = CATEGORIES.find((c) => c.key === s.category);
@@ -305,7 +320,7 @@ export default function StoryGenerator({
         shots: current(plan, facts, duration),
         assetMode: output,
         model: llmModel,
-        videoModel,
+        videoModel: settings.videoModel,
         resolution,
         sample,
         style,
@@ -361,13 +376,28 @@ export default function StoryGenerator({
       setPaying(false);
     }
   }
-  const settings = {
-    model: llmModel,
-    videoModel,
-    resolution,
-    duration,
-    assetMode: output,
-  };
+  // Astra picks the model from the brief: one named in it, or one suited to
+  // the kind of scene, as long as it can make this length without photos or
+  // audio. A model the person chose in the review always wins.
+  const astraModel = (text: string, length: number) =>
+    astraPick(text, length, !!(refImages.length || tracks.length));
+  const chosen = picked
+    ? Object.hasOwn(videoModels, videoModel)
+      ? videoModel
+      : "happywan"
+    : astraModel(facts, duration);
+  // A length or quality the chosen model can't make falls back to the nearest it can.
+  const settings = withModel(
+    {
+      model: llmModel,
+      videoModel: chosen,
+      resolution,
+      duration,
+      assetMode: output,
+    },
+    chosen,
+  );
+
   const short =
     credits != null && Math.round(credits * 5) < quote(settings).max;
   async function submit(body: any, queued?: string) {
@@ -492,19 +522,22 @@ export default function StoryGenerator({
       category,
       style,
       format,
-      videoModel,
+      videoModel: settings.videoModel,
       imageModel,
       model: llmModel,
       company,
       facts,
       referenceImages: refImages,
       tracks: output === "video" ? tracks : [],
-      shots: llmModel === "direct" ? current(plan, facts, duration) : undefined,
+      shots:
+        llmModel === "direct"
+          ? current(plan, facts, settings.duration)
+          : undefined,
       tone,
       language,
       aspectRatio,
-      duration,
-      resolution,
+      duration: settings.duration,
+      resolution: settings.resolution,
       assetMode: output,
     };
     lastRef.current = body;
@@ -525,10 +558,10 @@ export default function StoryGenerator({
       ...lastRef.current,
       style,
       imageModel,
-      videoModel,
+      videoModel: settings.videoModel,
       aspectRatio,
-      duration,
-      resolution,
+      duration: settings.duration,
+      resolution: settings.resolution,
       seed: Math.floor(Math.random() * 1e6),
     });
   }
@@ -627,6 +660,22 @@ export default function StoryGenerator({
     setTip("");
     setEnhanceMsg(null);
     setError(null);
+    // A brief that newly asks for a cartoon gets an animated look.
+    if (film && animated(v) && !animated(facts) && !animated(style)) {
+      setStyle(/anime/i.test(v) ? "anime" : "2D cartoon animation");
+      setTip("I switched to a cartoon look. Change it in Style.");
+    }
+    const next = astraModel(v, n || duration);
+    if (film && !picked && next !== astraModel(facts, duration))
+      setTip(
+        "Astra picked " +
+          videoModels[next].label +
+          " for this movie" +
+          ((n || duration) > videoModels[next].max
+            ? ", which makes up to " + videoModels[next].max + " seconds"
+            : "") +
+          ". Change it in the review.",
+      );
   };
   const sheet = (title: string, body: React.ReactNode) => (
     <Sheet
@@ -784,6 +833,20 @@ export default function StoryGenerator({
                   Video link
                 </button>
               )}
+              {output === "video" && (
+                <button
+                  onClick={open("Review")}
+                  title={
+                    picked
+                      ? "Model you chose"
+                      : "Astra chose this model for your brief"
+                  }
+                >
+                  <Clapperboard />
+                  {videoModels[settings.videoModel].label}
+                  {picked ? "" : " · Astra"}
+                </button>
+              )}
             </div>
           </div>
           <div className="options28">
@@ -803,6 +866,7 @@ export default function StoryGenerator({
               change={(s) => {
                 setDuration(s.duration);
                 setLlmModel(s.model);
+                if (s.videoModel !== settings.videoModel) setPicked(true);
                 setVideoModel(s.videoModel);
                 setResolution(s.resolution);
               }}
@@ -837,7 +901,10 @@ export default function StoryGenerator({
                   ? " · " + aspectRatio + " · " + refImages.length + " photos"
                   : ""}
               </p>
-              {sample && output === "video" && duration !== seconds(sample) && (
+              {sample &&
+                output === "video" &&
+                duration !== seconds(sample) &&
+                seconds(sample) <= videoModels[settings.videoModel].max && (
                 <button
                   type="button"
                   disabled={loading || planning}

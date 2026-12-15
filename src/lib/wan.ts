@@ -1,6 +1,7 @@
 import { pool, frame, append } from "./movies";
 import { finish } from "./billing";
 import { cents } from "./rates";
+import { falResult } from "./fal";
 export async function wan(path: string, body?: unknown) {
   const r = await fetch(
     "https://ws-hwxfyyrhwhl5207c.ap-southeast-1.maas.aliyuncs.com/api/v1/" +
@@ -47,6 +48,23 @@ export async function advance(id: string) {
     // A crash during submission leaves the provider outcome ambiguous. Never submit it twice.
     if (r.payload.submitting) {
       await finish(r.owner_id, id, 0);
+      return;
+    }
+    if (r.payload.provider === "fal") {
+      const done = await falResult(r.payload);
+      if (done.failed) {
+        await finish(r.owner_id, id, 0);
+        return;
+      }
+      if (!done.url) return;
+      const p = r.payload;
+      const stored = await db.query(
+        "select 1 from seven.movies where id=$1 and last_task=$2",
+        [id, r.task],
+      );
+      if (!stored.rowCount)
+        await append(id, undefined, done.url, p.parts[0], r.task);
+      await finish(r.owner_id, id, Math.min(r.held, cents(p.spent + p.motion)));
       return;
     }
     const result = await wan("tasks/" + encodeURIComponent(r.task));

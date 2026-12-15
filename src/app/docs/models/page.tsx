@@ -10,6 +10,7 @@ import {
   A,
   Table,
 } from "@/components/DocUI";
+import { videoModels, qualities, usd, cents } from "@/lib/rates";
 
 export const metadata: Metadata = {
   alternates:{canonical:"/docs/models"},
@@ -28,17 +29,21 @@ export default function Models() {
       />
       <H2>Video engines</H2>
       <P>
-        Choose Movie for standard rendering or Pro for faster rendering. The
-        table compares the movie portion of a five-second render. Writing and
-        optional cover art appear separately before you generate.
+        Astra picks a model for your brief: one you name, such as Kling, or
+        one suited to the scene, like PixVerse for cartoons, Seedance for
+        dialogue and Kling for action. Choose another in the review at any
+        time. Movie and Pro make films up to ten minutes and use your photos,
+        audio and starting frames. The other models make one clip from your
+        words, up to the length shown. The table compares the movie portion of
+        a five-second render.
       </P>
       <Table
-        head={["Resolution", "Movie", "Pro"]}
-        rows={[
-          ["480p", "$2.00", "$2.72"],
-          ["720p", "$4.00", "$5.60"],
-          ["1080p", "$8.00", "$11.20"],
-        ]}
+        head={["Model", "Longest clip", ...qualities]}
+        rows={Object.values(videoModels).map((m) => [
+          m.label,
+          m.max >= 60 ? m.max / 60 + " minutes" : m.max + " seconds",
+          ...m.rates.map((r) => (r == null ? "Not offered" : usd(cents(r * 5)))),
+        ])}
       />
       <H2>From a shot to a film</H2>
       <P>

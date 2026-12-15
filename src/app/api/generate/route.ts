@@ -12,6 +12,7 @@ import {
 import { getSessionToken } from "@/lib/session";
 import { quote, cents, usd } from "@/lib/rates";
 import { reserve, finish } from "@/lib/billing";
+import { usesFal, falInput, falSubmit } from "@/lib/fal";
 
 /**
  * POST /api/generate
@@ -177,6 +178,20 @@ export async function POST(request: Request) {
       "Use up to 10 MP3 or WAV clips, 2–45 seconds each and 45 seconds combined, on the opening scene.",
       400,
     );
+  const fal = price.motion > 0 && usesFal(s.videoModel);
+  if (
+    fal &&
+    (previous ||
+      startFrame !== undefined ||
+      tracks.length ||
+      (Array.isArray(referenceImages) && referenceImages.length))
+  )
+    return fail(
+      "This model makes new clips from your words. Choose Movie or Pro to use photos, audio, a starting frame or to continue a movie.",
+      400,
+    );
+  if (fal && !process.env.FAL_KEY && !body.planOnly)
+    return fail("This model isn't available yet. Choose Movie or Pro.", 503);
   if (body.planOnly) {
     if (!price.motion || !price.script) return fail("Choose a writer.", 400);
     price.max = Math.ceil(price.script * 800);
@@ -341,6 +356,43 @@ export async function POST(request: Request) {
         .filter(Boolean)
         .join("\n")
         .slice(0, 20000);
+      if (fal) {
+        const job = await falSubmit(
+          s.videoModel,
+          falInput(s.videoModel, {
+            prompt: prompts.join("\n"),
+            duration: s.duration,
+            resolution: s.resolution,
+            aspect,
+            style: typeof style === "string" ? style : undefined,
+          }),
+        );
+        const { error } = await db
+          .from("renders")
+          .update({
+            task: job.task,
+            payload: {
+              story,
+              spent,
+              motion: price.motion,
+              model: s.videoModel,
+              aspect,
+              resolution: s.resolution,
+              parts: [s.duration],
+              lengths: [s.duration],
+              previous: null,
+              total: s.duration,
+              prompts,
+              provider: "fal",
+              status: job.status,
+              response: job.response,
+            },
+          })
+          .eq("id", rid)
+          .eq("owner_id", uid);
+        if (error) throw Error("Storage failed");
+        return NextResponse.json({ rid }, { status: 202 });
+      }
       const job = await wan("services/aigc/video-generation/video-synthesis", {
         model: s.videoModel,
         input: {

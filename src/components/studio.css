@@ -859,3 +859,10 @@ body:has(.sheet28[open]) {
     font-size: 12px;
   }
 }
+/* The video model Astra chose, or the person picked, under Production. */
+.options28 .model28 {
+  margin: -4px 0 10px;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--muted, #a89574);
+}

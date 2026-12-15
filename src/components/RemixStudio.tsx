@@ -12,7 +12,15 @@ import {
 } from "@/lib/remix";
 import { scanMovie } from "@/lib/scanMovie";
 import { preparePhotos } from "@/lib/photos";
-import { preview, quote, usd, money } from "@/lib/rates";
+import {
+  preview,
+  quote,
+  usd,
+  money,
+  withModel,
+  astraPick,
+  videoModels,
+} from "@/lib/rates";
 import { render, RenderMovie } from "@/lib/render";
 import type { GeneratedStory } from "@/lib/story";
 import {
@@ -50,7 +58,8 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
     [style, setStyle] = useState("Cinematic live action"),
     [idea, write] = useState(""),
     [photos, setPhotos] = useState<string[]>([]),
-    [settings, change] = useState(preview),
+    [chosen, change] = useState(preview),
+    [picked, setPicked] = useState(false),
     [board, edit] = useState<Beat[]>([]),
     [busy, wait] = useState(""),
     [error, fail] = useState(""),
@@ -63,10 +72,21 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
     blob = useRef(""),
     review = useRef<HTMLDivElement>(null);
   const film = movies.find((m) => m.id === id),
-    price = quote(settings).max,
     analysis = remixMax(source?.beats.length || 0),
     next = mode === "Continue",
     cast = next ? [] : photos;
+  // Astra picks the model for this remix until the person picks one.
+  const settings = picked
+      ? chosen
+      : withModel(
+          chosen,
+          astraPick(
+            [style, idea, film?.description].filter(Boolean).join("\n"),
+            chosen.duration,
+            next || !!cast.length,
+          ),
+        ),
+    price = quote(settings).max;
   const context = [
     !manual && mode + ". " + modes[mode],
     style,
@@ -323,7 +343,8 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
   const close = () => sheet("");
   const updateIdea = (v: string) => {
     const n = detectTime(v);
-    if (n && n !== detectTime(idea)) change({ ...settings, duration: n });
+    if (n && n !== detectTime(idea))
+      change(withModel({ ...chosen, duration: n }, chosen.videoModel));
     write(v);
     fail("");
   };
@@ -507,10 +528,24 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
               <h2>Production</h2>
               <button onClick={() => sheet("Cast & style")}>{style} ↗</button>
             </div>
+            <p
+              className="model28"
+              title={
+                picked
+                  ? "Model you chose"
+                  : "Astra chose this model for your remix"
+              }
+            >
+              Model · {videoModels[settings.videoModel].label}
+              {picked ? "" : " · chosen by Astra"}
+            </p>
             <Order
               directOnly
               settings={settings}
-              change={change}
+              change={(s) => {
+                if (s.videoModel !== settings.videoModel) setPicked(true);
+                change(s);
+              }}
               disabled={!!busy}
               balance={credits}
               open={() => {

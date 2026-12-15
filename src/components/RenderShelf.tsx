@@ -5,7 +5,7 @@ import Astra, { current, type Plan } from "./Astra";
 import { ScriptLink } from "./Downloads";
 import { useBookmarks } from "./useBookmarks";
 import Quote from "./Quote";
-import { quote, usd } from "@/lib/rates";
+import { quote, usd, videoModels } from "@/lib/rates";
 import { Production, SceneList } from "./Production";
 import type { RenderMovie as Movie } from "@/lib/render";
 export function ExtendMovie({
@@ -24,7 +24,8 @@ export function ExtendMovie({
     [note, say] = useState(""),
     [busy, wait] = useState(false);
   const [settings, change] = useState({
-    videoModel: m.model,
+    // Continuing from the last frame uses HappyWan, whatever made the movie.
+    videoModel: videoModels[m.model]?.fal ? "happywan" : m.model,
     model: "direct",
     resolution: m.resolution,
     duration: Math.min(5, 600 - m.duration),

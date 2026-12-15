@@ -23,7 +23,8 @@ export async function GET(req: Request) {
     });
   }
   const { rows } = await pool.query(
-    "select octet_length(m.media) as n from seven.movies m join seven.renders r using(id) where m.id=$1 and owner_id=$2 and cost>0",
+    // While a movie renders, its owner can watch the scenes finished so far.
+    "select octet_length(m.media) as n from seven.movies m join seven.renders r using(id) where m.id=$1 and owner_id=$2 and (cost is null or cost>0)",
     [id, u.id],
   );
   if (!rows.length) return new Response(null, { status: 404 });

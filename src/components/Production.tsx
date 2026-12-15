@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Check,
   Clapperboard,
@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import { render, type RenderMovie } from "@/lib/render";
 import { preview, quote, usd } from "@/lib/rates";
-import { films } from "@/lib/films";
 import "./production.css";
 
 function Wire({ photo }: { photo?: string }) {
@@ -343,10 +342,20 @@ export function SceneList({
     </div>
   );
 }
-// Stills from the 7Stories movie gallery, shown while a new movie renders.
-const stills = films.map((f) => "/films/" + f[0] + ".webp");
+// The best clips from the 7Stories gallery play until the first scene is ready.
+const showreel = [
+  "showdown",
+  "premiere",
+  "sleigh",
+  "rap",
+  "getawaycar",
+  "dragon",
+  "poolside",
+  "vows",
+  "quake",
+];
 
-/** Curtain opening on a turning 3D film reel, then frames from the movies. */
+/** An old black-and-white television, turning in 3D, plays the movie as it renders. */
 export function Premiere({
   movie,
   done = 0,
@@ -354,45 +363,71 @@ export function Premiere({
   movie?: RenderMovie;
   done?: number;
 }) {
-  const [tick, step] = useState(0);
+  const [clip, next] = useState(0),
+    [count, setCount] = useState<number | null>(() =>
+      typeof window !== "undefined" &&
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? null
+        : 3,
+    ),
+    [broken, setBroken] = useState(false);
+  // A short film-leader countdown before each picture.
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = setInterval(() => step((n) => n + 1), 2600);
-    return () => clearInterval(timer);
-  }, []);
-  // Once scenes finish, show their own frames; until then, gallery stills.
-  const own =
-    movie && movie.lengths && done > 0
-      ? Array.from(
-          { length: done },
-          (_, i) =>
-            "/api/movie?id=" +
-            (movie.cost === null && movie.previous ? movie.previous : movie.id) +
-            "&scene=" +
-            i,
-        )
-      : [];
-  const frames = own.length ? own : stills;
-  const shown = frames.length ? frames[tick % frames.length] : undefined;
+    if (count === null) return;
+    const t = setTimeout(() => setCount(count > 1 ? count - 1 : null), 550);
+    return () => clearTimeout(t);
+  }, [count]);
+  // Once scenes finish, play the movie made so far; until then, the showreel.
+  const own = !!movie && done > 0 && !broken;
+  const src = own
+    ? "/api/movie?id=" + movie!.id + "&parts=" + done
+    : "/films/" + showreel[clip % showreel.length] + ".mp4";
   return (
     <div className="premiere24" aria-hidden="true">
-      <div className="screen24">
-        {shown && <img key={shown} src={shown} alt="" />}
-      </div>
-      <div className="reel24">
-        <div className="spin24r">
-          <i className="face24 front24" />
-          <i className="face24 back24" />
-          {Array.from({ length: 18 }, (_, i) => (
-            <b key={i} style={{ "--i": i } as CSSProperties} />
-          ))}
+      <div className="tv24">
+        <div className="ears24">
+          <i />
+          <i />
         </div>
-        <em />
+        <div className="cab24" />
+        <div className="crt24">
+          {count !== null ? (
+            <div className="leader24">
+              <span>{count}</span>
+            </div>
+          ) : (
+            <div className="on24" key={src} style={{ height: "100%" }}>
+              <video
+                src={src}
+                autoPlay
+                muted
+                playsInline
+                loop={own}
+                onEnded={() => {
+                  next((n) => n + 1);
+                  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+                    setCount(2);
+                }}
+                onError={() => {
+                  if (own) setBroken(true);
+                  else next((n) => n + 1);
+                }}
+              />
+            </div>
+          )}
+          <div className="grain24" />
+        </div>
+        <div className="panel24">
+          <i />
+          <i />
+          <b />
+        </div>
+        <div className="legs24">
+          <i />
+          <i />
+        </div>
       </div>
-      <div className="drape24 left24" />
-      <div className="drape24 right24" />
-      <div className="valance24" />
-      <small>{own.length ? "Your latest scene" : "Now showing"}</small>
+      <small>{own ? "Your movie so far" : "Now showing"}</small>
     </div>
   );
 }
