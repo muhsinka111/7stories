@@ -1,6 +1,7 @@
 import { hasSupabase } from "@/lib/supabase";
 import { studioSettings } from "@/lib/owner";
 import Link from "next/link";
+import { enabled as providers } from "@/lib/signin";
 import AuthForm from "@/components/AuthForm";
 
 export const metadata = {
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ mode?: string; next?: string }>;
+  searchParams: Promise<{ mode?: string; next?: string; error?: string }>;
 }) {
   const params = await searchParams;
   const admin = params.next === "/admin";
@@ -26,6 +27,8 @@ export default async function LoginPage({
       </Link>
       {enabled ? (
         <AuthForm
+          social={providers()}
+          problem={params.error}
           admin={admin}
           open={open}
           register={params.mode === "register"}

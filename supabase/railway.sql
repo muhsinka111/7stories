@@ -144,3 +144,20 @@ create table if not exists seven.owner_log(
  created_at timestamptz not null default now(), reason text not null, changes jsonb not null
 );
 create index if not exists owner_log_time on seven.owner_log(created_at desc);
+
+-- Private OAuth data. The REST role has no access to these tables.
+create table if not exists seven.oauth_states (
+ digest text primary key, provider text not null, destination text not null,
+ expires_at timestamptz not null default now()+interval '10 minutes'
+);
+create table if not exists seven.social_identities (
+ provider text not null, subject text not null, user_id uuid not null references seven.profiles(id) on delete cascade,
+ email text not null, primary key(provider,subject), unique(provider,user_id)
+);
+create table if not exists seven.social_sessions (
+ digest text primary key, provider text not null, subject text not null,
+ user_id uuid not null references seven.profiles(id) on delete cascade, email text not null,
+ ready boolean not null, expires_at timestamptz not null
+);
+create index if not exists social_session_expiry on seven.social_sessions(expires_at);
+create index if not exists oauth_state_expiry on seven.oauth_states(expires_at);

@@ -74,6 +74,8 @@ export function getSupabaseAdmin() {
 
 export async function getUserFromToken(token?: string | null) {
   if (!token) return null;
+  const {isSocial,socialUser}=await import("./socialSession");
+  if(isSocial(token))return (await socialUser(token))??null;
   const { data, error } = await getSupabaseAdmin().auth.getUser(token);
   if (error || !data.user) return null;
   const { pool } = await import("./movies");

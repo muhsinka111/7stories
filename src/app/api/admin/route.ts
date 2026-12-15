@@ -1,3 +1,5 @@
+import { enabled } from "@/lib/signin";
+import { base } from "@/lib/site";
 import { owner, studioSettings } from "@/lib/owner";
 import { pool } from "@/lib/movies";
 const fail = (error: string, status = 400) =>
@@ -33,6 +35,8 @@ export async function GET(req: Request) {
   ]);
   return Response.json(
     {
+      providers: enabled(),
+      origin: base,
       me: actor.id,
       users: users.rows.slice(0, 25),
       more: users.rows.length > 25,

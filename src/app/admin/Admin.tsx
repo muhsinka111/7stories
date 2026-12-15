@@ -27,6 +27,8 @@ type Change = {
   };
 };
 type Data = {
+  origin: string;
+  providers: { google: boolean; apple: boolean };
   me: string;
   users: Account[];
   more: boolean;
@@ -385,6 +387,42 @@ export default function Admin() {
         )
       ) : tab === "Settings" ? (
         <form key={data.settings.revision} onSubmit={save}>
+          <h2>Sign-in providers</h2>
+          {(["google", "apple"] as const).map((provider) => (
+            <article key={provider}>
+              <b>
+                {provider === "google" ? "Google" : "Apple"} ·{" "}
+                {data.providers[provider]
+                  ? "Credentials configured"
+                  : "Setup required"}
+              </b>
+              <p>Return URL</p>
+              <code className="text-xs select-all">
+                {data.origin}/api/auth/{provider}/callback
+              </code>
+              <p>
+                {provider === "google"
+                  ? "Create a Web application client in Google Auth Platform. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET."
+                  : "Link a Services ID to a primary App ID. Set APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID and APPLE_PRIVATE_KEY. Register the email sender for Apple Private Relay."}
+              </p>
+              <a
+                target="_blank"
+                rel="noreferrer"
+                href={
+                  provider === "google"
+                    ? "https://console.cloud.google.com/auth/clients"
+                    : "https://developer.apple.com/account/resources/identifiers/list"
+                }
+              >
+                Open provider settings ↗
+              </a>
+            </article>
+          ))}
+          <p>
+            Store credentials in Railway production variables for the 7stories
+            service. Each button appears after deployment. Test a login to
+            confirm provider approval.
+          </p>
           <h2>Studio settings</h2>
           <label>
             <input

@@ -1,3 +1,4 @@
+import { isSocial, socialUser, confirmIdentity } from "@/lib/socialSession";
 import { unlock, isOwner } from "@/lib/owner";
 import { applyReceipts } from "@/lib/stripeReceipts";
 import { randomInt, createHmac } from "node:crypto";
@@ -6,7 +7,8 @@ import { pool } from "@/lib/movies";
 import { allowRequest, getUserFromToken } from "@/lib/supabase";
 export async function POST(req: Request) {
   const token = await getSessionToken();
-  const u = await getUserFromToken(token);
+  const pending = isSocial(token) ? await socialUser(token, false) : null;
+  const u = pending ?? (await getUserFromToken(token));
   const fail = (error: string, status = 400) =>
     Response.json({ error }, { status });
   if (!u?.email) return fail("Sign in again.", 401);
@@ -22,7 +24,7 @@ export async function POST(req: Request) {
           u.id,
           u.email,
           code,
-          isOwner(u.email) ? token : null,
+          pending || isOwner(u.email) ? token : null,
         ]),
       )
       .digest("hex");
@@ -86,7 +88,9 @@ export async function POST(req: Request) {
     [u.id, hash(body.code), u.email],
   );
   if (result.rowCount) {
-    if (isOwner(u.email)) await unlock(token!);
+    const active = pending ? await confirmIdentity(token!) : token;
+    if (!active) return fail("Sign in again to continue.", 409);
+    if (isOwner(u.email)) await unlock(active);
     await applyReceipts(u.email);
   }
   return result.rowCount
