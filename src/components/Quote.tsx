@@ -12,10 +12,12 @@ export default function Quote({
   settings,
   change,
   disabled,
+  directOnly = false,
   previous = 0,
   balance,
   starter = false,
 }: {
+  directOnly?: boolean;
   previous?: number;
   balance?: number | null;
   starter?: boolean;
@@ -131,17 +133,19 @@ export default function Quote({
           </small>
         </>
       )}
-      <label>
-        Script model
-        <select
-          value={settings.model}
-          onChange={(e) => change({ ...settings, model: e.target.value })}
-        >
-          {price.motion > 0 && <option value="direct">Astra · Direct</option>}
-          <option value="gpt-4o-mini">GPT-4o mini · Everyday</option>
-          <option value="gpt-4.1">GPT-4.1 · Detailed</option>
-        </select>
-      </label>
+      {!directOnly && (
+        <label>
+          Script model
+          <select
+            value={settings.model}
+            onChange={(e) => change({ ...settings, model: e.target.value })}
+          >
+            {price.motion > 0 && <option value="direct">Astra · Direct</option>}
+            <option value="gpt-4o-mini">GPT-4o mini · Everyday</option>
+            <option value="gpt-4.1">GPT-4.1 · Detailed</option>
+          </select>
+        </label>
+      )}
       {price.motion > 0 && (
         <div>
           Movie with sound <span>{usd(cents(price.motion))}</span>

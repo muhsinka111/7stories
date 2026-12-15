@@ -21,6 +21,7 @@ import {
   deleteStory,
 } from "@/lib/storiesClient";
 import { useToast } from "@/components/Toast";
+import RemixStudio from "./RemixStudio";
 import StoryGenerator from "./StoryGenerator";
 import {
   LayoutGrid,
@@ -120,7 +121,7 @@ function MediaBlock({ assets, alt }: { assets: MediaAsset[]; alt: string }) {
 }
 
 type View =
-  | { name: "library" | "publish" | "billing" | "downloads" | "saved" | "new" | "account" | "settings" | "stats" }
+  | { name: "remix" | "library" | "publish" | "billing" | "downloads" | "saved" | "new" | "account" | "settings" | "stats" }
   | { name: "view"; id: string };
 
 type DisplayMode = "grid" | "table";
@@ -151,7 +152,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     const tab=new URLSearchParams(location.search).get("tab")
-    if(tab==="publish"||tab==="billing"||tab==="downloads"||tab==="saved"||tab==="account"||tab==="stats"||tab==="settings")setView({name:tab})
+    if(tab==="remix"||tab==="publish"||tab==="billing"||tab==="downloads"||tab==="saved"||tab==="account"||tab==="stats"||tab==="settings")setView({name:tab})
     if (new URLSearchParams(location.search).has("create"))
       setView({ name: "new" });
     (async () => {
@@ -236,6 +237,7 @@ export default function Dashboard() {
           <Clapperboard />
           New project
         </a>
+        <a href="/dashboard?tab=remix"><Clapperboard/>Movie Remix</a>
         <a href="/">
           <Compass />
           Explore
@@ -288,6 +290,7 @@ export default function Dashboard() {
           {!authed && <a href="/login">Sign in</a>}
         </header>
         <div className="desk">
+          {view.name === "remix" && <RemixStudio credits={credits} />}
           {view.name === "new" && <StoryGenerator credits={credits} />}
           {view.name === "library" && (
             <>

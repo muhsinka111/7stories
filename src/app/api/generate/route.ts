@@ -144,6 +144,18 @@ export async function POST(request: Request) {
   } catch {
     return fail("Unsupported model or format.", 400);
   }
+  const startFrame = body.startFrame;
+  if (
+    startFrame !== undefined &&
+    (previous ||
+      s.assetMode !== "video" ||
+      typeof startFrame !== "string" ||
+      startFrame.length > 1800000 ||
+      !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(startFrame) ||
+      referenceImages?.length ||
+      body.tracks?.length)
+  )
+    return fail("Choose either a starting frame or cast references.", 400);
   const tracks: Track[] = body.tracks ?? [];
   if (
     !Array.isArray(tracks) ||
@@ -316,7 +328,7 @@ export async function POST(request: Request) {
           .join("\n"),
       );
       const prompt = [
-        previous
+        previous || startFrame
           ? "Continue from this exact frame."
           : refs.length
             ? "Use Image 1 as the main character. Match the other reference images in order."
@@ -335,9 +347,14 @@ export async function POST(request: Request) {
         model: s.videoModel,
         input: {
           prompt,
-          ...(previous
+          ...(previous || startFrame
             ? {
-                media: [{ url: await frame(body.extend), type: "first_frame" }],
+                media: [
+                  {
+                    url: startFrame ?? (await frame(body.extend)),
+                    type: "first_frame",
+                  },
+                ],
               }
             : refs.length || tracks.length
               ? {
@@ -353,7 +370,7 @@ export async function POST(request: Request) {
         },
         parameters: {
           duration: parts[0],
-          ratio: previous ? "adaptive" : aspect,
+          ratio: previous || startFrame ? "adaptive" : aspect,
           resolution: s.resolution.toUpperCase(),
           audio: true,
         },

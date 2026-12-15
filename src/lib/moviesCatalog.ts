@@ -37,11 +37,7 @@ export const movies = ids.map((id) => {
     date,
     seconds: seconds(id),
     url: base + path,
-    create:
-      "/dashboard?create=video&" +
-      (examples.some((f) => f[0] === id) ? "brief" : "sample") +
-      "=" +
-      id,
+    create: "/dashboard?tab=remix&source=" + id,
   };
 });
 export type Movie = (typeof movies)[number];

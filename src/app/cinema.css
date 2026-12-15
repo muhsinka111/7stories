@@ -1167,3 +1167,14 @@ body:has(.premiere dialog[open]) {
  .bill[data-cut=wide]>video{top:0;height:60%;object-fit:cover;mask-image:linear-gradient(#000 70%,transparent)}
  .bill[data-cut=wide]:after{background:linear-gradient(#090a0bb3,transparent 18%,transparent 36%,#090a0bf0 61%,#090a0b 69%)}
 }
+
+.premiere .pitch25{margin:32px 4vw;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:26px;background:radial-gradient(ellipse at top left,#313922,#151614 65%);border:1px solid #ffffff20;border-radius:22px;padding:clamp(18px,3vw,42px)}
+.pitch25 small{font-size:11px;letter-spacing:2px;color:#dbff80}
+.premiere .pitch25 h2{margin:10px 0;line-height:1.08;font-size:clamp(28px,3vw,48px);letter-spacing:-.04em}
+.pitch25 em{display:block;font-family:Georgia,serif;color:#dbff80}
+.pitch25 p{font-size:14px;color:#c6c6be;margin-top:12px}
+.pitch25 form{display:flex;background:#090a09;border-radius:14px;padding:6px;border:1px solid #ffffff29}
+.pitch25 input{flex:1;min-width:0;padding:6px 12px;background:transparent;color:white}
+.premiere .pitch25 button{background:#dbff80;color:black;border-radius:10px;font-weight:650;padding:12px;font-size:14px}
+.premiere .pitch25 a{display:inline;color:white;text-decoration:underline}
+@media(max-width:800px){.premiere .pitch25{display:block}.pitch25 form{margin-top:18px}.pitch25 input{width:60px;padding:5px}}

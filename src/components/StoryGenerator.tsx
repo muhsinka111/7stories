@@ -674,12 +674,17 @@ export default function StoryGenerator({
               className="w-full px-4 py-3 resize-none"
             />
             {output === "video" && (
-              <ReferenceGuide
-                disabled={planning || loading}
-                append={(text) =>
-                  setFacts((prev) => [prev, text].filter(Boolean).join("\n"))
-                }
-              />
+              <>
+                <a href="/dashboard?tab=remix">
+                  Open Movie Remix for a timed storyboard →
+                </a>
+                <ReferenceGuide
+                  disabled={planning || loading}
+                  append={(text) =>
+                    setFacts((prev) => [prev, text].filter(Boolean).join("\n"))
+                  }
+                />
+              </>
             )}
             <div className="flex items-center justify-between gap-3 mt-2">
               <p className="text-[11px] text-[--muted]">

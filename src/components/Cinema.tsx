@@ -111,7 +111,9 @@ export default function Cinema() {
   function start(i: number) {
     preview.current?.close();
     location.assign(
-      "/dashboard?create=video" + (i >= 0 ? "&sample=" + films[i][0] : ""),
+      i >= 0
+        ? "/dashboard?tab=remix&source=" + films[i][0]
+        : "/dashboard?create=video",
     );
   }
   function open(i: number) {
@@ -353,6 +355,43 @@ export default function Cinema() {
           </div>
         </div>
       </section>
+      <section className="pitch25">
+        <div>
+          <small>ASTRA &nbsp; / &nbsp; MOVIE REMIX</small>
+          <h2>
+            See a movie you love? <em>Make it yours.</em>
+          </h2>
+          <p>
+            Remake a scene, restyle it, reimagine the ending or continue the
+            story.
+          </p>
+        </div>
+        <div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              sessionStorage.setItem(
+                "remixSource",
+                String(new FormData(e.currentTarget).get("link")).trim(),
+              );
+              location.assign("/dashboard?tab=remix&import=link");
+            }}
+          >
+            <input
+              aria-label="Video link"
+              name="link"
+              type="url"
+              required
+              placeholder="Paste a video link"
+            />
+            <button>Open Remix →</button>
+          </form>
+          <p>
+            <a href="/dashboard?tab=remix">Upload a video</a> or preview social
+            links and add scene notes.
+          </p>
+        </div>
+      </section>
       <section className="collections23" id="collections">
         <div>
           <h2>Short film collections</h2>
@@ -519,7 +558,7 @@ export default function Cinema() {
                 />
                 <h3>{b.name}</h3>
                 <p>{"tag" in b ? b.tag : ""}</p>
-                <a href={"/dashboard?create=video&brief=" + b.id}>
+                <a href={"/dashboard?tab=remix&source=" + b.id}>
                   Start with this brief ↗
                 </a>
               </article>

@@ -36,7 +36,7 @@ export default function StoryPaths() {
             key={id}
             href={
               movie
-                ? "/dashboard?create=video&sample=" + id
+                ? "/dashboard?tab=remix&source=" + id
                 : "/dashboard?create=text&category=" + category
             }
           >
