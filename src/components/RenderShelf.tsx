@@ -1,28 +1,21 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { films, seconds } from "@/lib/films";
 import Astra, { current, type Plan } from "./Astra";
 import { ScriptLink } from "./Downloads";
 import { useBookmarks } from "./useBookmarks";
 import Quote from "./Quote";
 import { quote, usd } from "@/lib/rates";
-type Movie = {
-  id: string;
-  title: string;
-  duration: number;
-  aspect: string;
-  resolution: string;
-  model: string;
-  cost: number | null;
-  remaining: number;
-  scenes: { heading: string; body: string }[];
-};
-function Progress({
+import { Production, SceneList } from "./Production";
+import type { RenderMovie as Movie } from "@/lib/render";
+export function ExtendMovie({
   movie: m,
   refresh,
+  credits,
 }: {
   movie: Movie;
-  refresh: () => void;
+  refresh: (id: string) => void;
+  credits?: number | null;
 }) {
   const [plan, savePlan] = useState<Plan>(),
     [planning, lock] = useState(false);
@@ -37,7 +30,7 @@ function Progress({
     duration: Math.min(5, 600 - m.duration),
     assetMode: "video",
   });
-  const url = "/api/movie?id=" + m.id;
+
   async function extend() {
     if (!idea.trim()) return;
     wait(true);
@@ -64,23 +57,134 @@ function Progress({
       if (!res.ok) throw Error(data.message || "Sign in again to continue.");
       say("Extension queued. Your original is unchanged.");
       set(false);
-      refresh();
+      window.dispatchEvent(new Event("creditsChanged"));
+      refresh(data.rid);
     } catch (e) {
       say((e as Error).message);
     } finally {
       wait(false);
     }
   }
+  if (m.duration > 598)
+    return (
+      <p>Ten-minute limit reached. Start a new movie to continue the story.</p>
+    );
+  return (
+    <div className="extend24">
+      <button
+        type="button"
+        className="btn btn-primary"
+        aria-expanded={open}
+        disabled={busy || planning}
+        onClick={() => set(!open)}
+      >
+        {open ? "Close extension" : "Extend movie +"}
+      </button>
+      {open && (
+        <>
+          <p>
+            Continue from the final frame. Your original stays in My studio.
+          </p>
+          <div className="chips24">
+            {["Reveal a surprise", "Change location", "Roll credits"].map(
+              (label, i) => (
+                <button
+                  type="button"
+                  disabled={busy || planning}
+                  key={label}
+                  onClick={() =>
+                    write((old) =>
+                      [
+                        old,
+                        [
+                          "Pull back to reveal an unexpected visitor in the background.",
+                          "Follow the lead through a doorway into a new setting, keeping the same outfit.",
+                          "End on a wide shot and fade to black for the credits.",
+                        ][i],
+                      ]
+                        .filter(Boolean)
+                        .join(" "),
+                    )
+                  }
+                >
+                  {label}
+                </button>
+              ),
+            )}
+          </div>
+          <textarea
+            className="w-full p-3 my-3"
+            maxLength={8000}
+            disabled={busy || planning}
+            value={idea}
+            placeholder="What happens after the final shot? Describe the next scene…"
+            onChange={(e) => write(e.target.value)}
+          />
+          <Astra
+            source={m}
+            plan={plan}
+            save={savePlan}
+            settings={settings}
+            brief={idea}
+            write={write}
+            writer={(model) => change({ ...settings, model })}
+            tracks={[]}
+            setTracks={() => {}}
+            disabled={busy || planning}
+            lock={lock}
+          />
+          <Quote
+            balance={credits}
+            settings={settings}
+            previous={m.duration}
+            disabled={busy || planning}
+            change={change}
+          />
+          <button
+            disabled={
+              busy ||
+              planning ||
+              !idea.trim() ||
+              (credits != null && credits * 5 < quote(settings).max)
+            }
+            className="btn btn-primary mt-3"
+            onClick={extend}
+          >
+            Create {m.duration + settings.duration}s version ·{" "}
+            {quote(settings).max / 5} credits · {usd(quote(settings).max)} max
+          </button>
+        </>
+      )}
+      <p role="status">{note}</p>
+    </div>
+  );
+}
+function Progress({
+  movie: m,
+  refresh,
+}: {
+  movie: Movie;
+  refresh: () => void;
+}) {
+  const player = useRef<HTMLVideoElement>(null);
+  const url = "/api/movie?id=" + m.id;
+  if (m.cost === null)
+    return (
+      <div className="render7">
+        <Production movie={m} brief={m.title} />
+        <div>
+          <h3>{m.title}</h3>
+          <small>
+            {m.duration}s · {m.resolution} · {m.model}
+          </small>
+          <p>Check back here for the finished movie.</p>
+        </div>
+      </div>
+    );
   return (
     <article className="render7">
       <div>
-        {m.cost !== null ? (
-          <video preload="metadata" controls src={url} />
-        ) : (
-          <div className="waiting7">
-            Rendering · {m.remaining} scene(s) left
-          </div>
-        )}
+        <video ref={player} playsInline preload="metadata" controls src={url} />
       </div>
       <div>
         <small>
@@ -90,69 +194,39 @@ function Progress({
         <h3>{m.title}</h3>
         <details>
           <summary>Scene script · {m.scenes.length} scenes</summary>
-          {m.scenes.map((scene, i) => (
-            <p key={i}>
-              <b>
-                {i + 1}. {scene.heading}
-              </b>{" "}
-              {scene.body}
-            </p>
-          ))}
+          <SceneList
+            movie={m}
+            seek={(time) => {
+              if (player.current) {
+                player.current.currentTime = time;
+                player.current.play().catch(() => {});
+                player.current.scrollIntoView({ block: "center" });
+              }
+            }}
+          />
         </details>
         {m.cost !== null && (
           <div className="flex gap-2 flex-wrap">
-            <a className="btn btn-ghost" href={url+"&download=1"} download={m.title + ".mp4"}>
+            <a
+              className="btn btn-ghost"
+              href={url + "&download=1"}
+              download={m.title + ".mp4"}
+            >
               Download MP4
             </a>
-            <a className="btn btn-ghost" href={"/dashboard?tab=publish&movie="+m.id}>Share & post</a>
+            <a
+              className="btn btn-ghost"
+              href={"/dashboard?tab=publish&movie=" + m.id}
+            >
+              Share & post
+            </a>
             <ScriptLink title={m.title} sections={m.scenes} />
-            {m.duration <= 598 && (
-              <button className="btn btn-primary" onClick={() => set(!open)}>
-                {open ? "Cancel" : "Extend movie +"}
-              </button>
-            )}
+            <a href="/dashboard?create=video" className="btn btn-ghost">
+              New movie
+            </a>
           </div>
         )}
-        {open && (
-          <>
-            <textarea
-              className="w-full p-3 my-3"
-              maxLength={8000}
-              disabled={busy || planning}
-              value={idea}
-              placeholder="What happens after the final shot? Describe the next scene…"
-              onChange={(e) => write(e.target.value)}
-            />
-            <Astra
-              source={m}
-              plan={plan}
-              save={savePlan}
-              settings={settings}
-              brief={idea}
-              write={write}
-              writer={(model) => change({ ...settings, model })}
-              tracks={[]}
-              setTracks={() => {}}
-              disabled={busy || planning}
-              lock={lock}
-            />
-            <Quote
-              settings={settings}
-              previous={m.duration}
-              disabled={busy || planning}
-              change={change}
-            />
-            <button
-              disabled={busy || planning || !idea.trim()}
-              className="btn btn-primary mt-3"
-              onClick={extend}
-            >
-              Create {m.duration + settings.duration}s version ·{" "}
-              {usd(quote(settings).max)} max
-            </button>
-          </>
-        )}
-        <p role="status">{note}</p>
+        <ExtendMovie movie={m} refresh={refresh} />
       </div>
     </article>
   );
@@ -189,8 +263,8 @@ export default function RenderShelf({
   }, [mode]);
   useEffect(() => {
     if (movies.some((m) => m.cost === null)) {
-      const t = setTimeout(() => refresh().catch(() => {}), 10000);
-      return () => clearTimeout(t);
+      const t = setInterval(() => refresh().catch(() => {}), 10000);
+      return () => clearInterval(t);
     }
   }, [movies]);
   if (mode === "saved")

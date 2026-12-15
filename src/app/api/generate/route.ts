@@ -94,6 +94,8 @@ export async function POST(request: Request) {
     resolution: resolution ?? "480p",
   };
   let previous = 0;
+  let priorShots: Shot[] = [],
+    priorLengths: number[] = [];
   if (body.extend) {
     const { rows } = await pool.query(
       "select payload from seven.renders join seven.movies using(id) where id=$1 and owner_id=$2 and cost>0",
@@ -103,6 +105,22 @@ export async function POST(request: Request) {
       return fail("Choose your own completed movie.", 400);
     const source = rows[0].payload;
     previous = source.total;
+    if (
+      source.lengths?.length === source.story.sections.length &&
+      source.lengths.reduce((total: number, n: number) => total + n, 0) ===
+        previous
+    ) {
+      priorShots = source.story.sections;
+      priorLengths = source.lengths;
+    } else {
+      priorShots = [
+        {
+          heading: "Original movie",
+          body: source.story.hook || source.story.title,
+        },
+      ];
+      priorLengths = [previous];
+    }
     mergedFacts =
       "Previous film: " +
       source.story.title +
@@ -192,7 +210,11 @@ export async function POST(request: Request) {
     const story: import("@/lib/story").GeneratedStory =
       s.model === "direct"
         ? {
-            title: String(company || facts).slice(0, 65),
+            title:
+              String(company || facts)
+                .split(/[.!?\n]/)[0]
+                .trim()
+                .slice(0, 65) || "Untitled movie",
             hook: facts.slice(0, 180),
             sections: direct,
             cta: "",
@@ -243,10 +265,12 @@ export async function POST(request: Request) {
                 : aspectRatio === "9:16"
                   ? "1024x1536"
                   : "1024x1024",
-            prompt: (
-              style +
-              " cinematic poster without lettering. " +
-              story.hook
+            prompt: (body.avatar === true && s.assetMode === "image"
+              ? "Single original character portrait, centered, expressive face, neutral background, no text. " +
+                String(style).slice(0, 60) +
+                " " +
+                facts
+              : style + " cinematic poster without lettering. " + story.hook
             ).slice(0, 450),
             output_format: "jpeg",
           }),
@@ -280,7 +304,16 @@ export async function POST(request: Request) {
       if (story.sections.length !== parts.length)
         throw Error("Scene count mismatch");
       const prompts = story.sections.map((section) =>
-        [style,language,company&&["brand","product"].includes(category)?category+" name: "+String(company).slice(0,100):"",section.body].filter(Boolean).join("\n"),
+        [
+          style,
+          language,
+          company && ["brand", "product"].includes(category)
+            ? category + " name: " + String(company).slice(0, 100)
+            : "",
+          section.body,
+        ]
+          .filter(Boolean)
+          .join("\n"),
       );
       const prompt = [
         previous
@@ -331,13 +364,14 @@ export async function POST(request: Request) {
         .update({
           task: job.task_id,
           payload: {
-            story,
+            story: { ...story, sections: [...priorShots, ...story.sections] },
             spent,
             motion: price.motion,
             model: s.videoModel,
             aspect,
             resolution: s.resolution,
             parts,
+            lengths: [...priorLengths, ...parts],
             previous: body.extend || null,
             total: previous + s.duration,
             prompts,
@@ -372,21 +406,38 @@ export async function GET(req: Request) {
     rid = new URL(req.url).searchParams.get("id");
   if (!rid) {
     const { rows } = await pool.query(
-      "select id,created_at,cost,(payload->>'total')::int as duration,payload->>'resolution' as resolution,payload->>'aspect' as aspect,payload->>'model' as model,jsonb_array_length(payload->'parts') as remaining,payload->'story'->'sections' as scenes,payload->'story'->>'title' as title from seven.renders where owner_id=$1 and task is not null and (cost is null or cost>0) order by created_at desc limit 30",
+      "select id,created_at,cost,(payload->>'total')::int as duration,payload->>'resolution' as resolution,payload->>'aspect' as aspect,payload->>'model' as model,jsonb_array_length(payload->'parts') as remaining,payload->'lengths' as lengths,payload->>'previous' as previous,held,payload->'story'->'sections' as scenes,payload->'story'->>'title' as title from seven.renders where owner_id=$1 and task is not null and (cost is null or cost>0) order by created_at desc limit 30",
       [uid],
     );
     return NextResponse.json({ pending: rows });
   }
   if (!/^[a-f0-9-]{36}$/i.test(rid)) return fail("Invalid movie.", 400);
   const { rows } = await pool.query(
-    "select cost,payload from seven.renders where id=$1 and owner_id=$2 and task is not null",
+    "select cost,held,payload from seven.renders where id=$1 and owner_id=$2 and task is not null",
     [rid, uid],
   );
   if (!rows.length) return fail("No such movie.", 404);
   const { cost, payload } = rows[0];
+  const movie = {
+    id: rid,
+    title: payload.story.title,
+    scenes: payload.story.sections,
+    remaining: cost === null ? payload.parts.length : 0,
+    duration: payload.total,
+    lengths: payload.lengths,
+    previous: payload.previous,
+    held: rows[0].held,
+    resolution: payload.resolution,
+    model: payload.model,
+    aspect: payload.aspect,
+    cost,
+  };
   if (cost === null) {
     void advance(rid).catch(() => {});
-    return NextResponse.json({ rid }, { status: 202 });
+    return NextResponse.json(
+      { rid, movie },
+      { status: 202, headers: { "Cache-Control": "private, no-store" } },
+    );
   }
   if (!cost) return fail("Render failed. Credits released.", 410);
   const story = payload.story;
@@ -395,5 +446,8 @@ export async function GET(req: Request) {
     url: "/api/movie?id=" + rid,
     provider: payload.model,
   });
-  return NextResponse.json({ story, cost: cost / 5, price: usd(cost) });
+  return NextResponse.json(
+    { movie, story, cost: cost / 5, price: usd(cost) },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
 }

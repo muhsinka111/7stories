@@ -100,6 +100,7 @@ create table if not exists seven.movies(
  media bytea not null, created_at timestamptz default now()
 );
 alter table seven.movies add column if not exists last_task text;
+alter table seven.movies add column if not exists previews jsonb not null default '[]'::jsonb;
 
 alter table seven.purchases add column if not exists checkout_id text;
 create unique index if not exists purchases_checkout on seven.purchases(checkout_id);

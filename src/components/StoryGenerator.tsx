@@ -7,7 +7,9 @@ import Astra, { current, type Plan } from "./Astra";
 import type { Track } from "@/lib/astra";
 import Quote from "./Quote";
 import { quote, usd } from "@/lib/rates";
-import { render } from "@/lib/render";
+import { AvatarStudio, Production, SceneList } from "./Production";
+import { ExtendMovie } from "./RenderShelf";
+import { render, poll, type RenderMovie } from "@/lib/render";
 
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -131,10 +133,26 @@ export default function StoryGenerator({
     await loadCharacters();
   }
   function useCharacter(c: { id: string; name: string; image_url: string }) {
-    setRefImages([c.image_url]);
+    setRefImages((old) =>
+      [c.image_url, ...old.filter((url) => url !== c.image_url)].slice(0, 50),
+    );
     toast(`Loaded character "${c.name}" — it will appear in your story.`);
   }
   const [output, setOutput] = useState<AssetMode>("text");
+  const monitor = useRef<HTMLDivElement>(null),
+    player = useRef<HTMLVideoElement>(null);
+  const [movie, updateMovie] = useState<RenderMovie>();
+  const [take, setTake] = useState<{
+    brief: string;
+    photos: string[];
+    estimate?: number;
+  }>();
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  function focusMonitor() {
+    requestAnimationFrame(() =>
+      monitor.current?.scrollIntoView({ block: "start", behavior: "smooth" }),
+    );
+  }
   const [loading, setLoading] = useState(false);
   const [phase, setPhase] = useState("");
   const [story, setStory] = useState<GeneratedStory | null>(null);
@@ -292,20 +310,36 @@ export default function StoryGenerator({
   };
   const short =
     credits != null && Math.round(credits * 5) < quote(settings).max;
-  async function submit(body: any) {
+  async function submit(body: any, queued?: string) {
     const authed = await isAuthed();
     if (!authed) {
       toast("Please sign in to generate stories.", "info");
       router.push("/login");
       return false;
     }
+    if (queued) lastRef.current = null;
     setLoading(true);
+    updateMovie(undefined);
+    setTake(
+      queued
+        ? { brief: "Continue " + (movie?.title || "my movie"), photos: [] }
+        : ["video", "both"].includes(settings.assetMode)
+          ? {
+              brief: body.facts,
+              photos: body.referenceImages || [],
+              estimate: quote(settings).max,
+            }
+          : undefined,
+    );
+    focusMonitor();
     setError(null);
     setStory(null);
     setEditing(false);
     setPhase("Writing your story…");
     try {
-      const res = await render({ ...body, ...settings }, setPhase);
+      const res = queued
+        ? await poll(queued, updateMovie)
+        : await render({ ...body, ...settings }, setPhase, updateMovie);
       const data = await res.json();
       if (!res.ok) {
         if (data.error === "unauthorized") {
@@ -329,6 +363,8 @@ export default function StoryGenerator({
         return false;
       }
       setStory(data.story);
+      updateMovie(data.movie);
+      focusMonitor();
       setPhase(data.price + " charged");
       toast(
         data.cost
@@ -350,7 +386,7 @@ export default function StoryGenerator({
 
   async function generate(e: React.FormEvent) {
     e.preventDefault();
-    if (short) return;
+    if (short || avatarBusy || loading || planning) return;
     const body = {
       plotKey: arc || categoryToPlot(category),
       category,
@@ -663,6 +699,20 @@ export default function StoryGenerator({
               <p className="mt-2 text-xs text-[--accent]">{enhanceMsg}</p>
             )}
           </div>
+          {(output === "video" || output === "both") && (
+            <AvatarStudio
+              style={style}
+              credits={credits}
+              lock={setAvatarBusy}
+              disabled={loading || planning || refImages.length >= 50}
+              add={(image) => {
+                setRefImages((old) =>
+                  [image, ...old.filter((v) => v !== image)].slice(0, 50),
+                );
+                toast("Lead avatar added to your references.");
+              }}
+            />
+          )}
           <details className="fold21">
             <summary>Add references · {refImages.length} photos</summary>{" "}
             <div>
@@ -990,7 +1040,7 @@ export default function StoryGenerator({
           )}
           <button
             type="submit"
-            disabled={short || loading || preparing || planning}
+            disabled={short || loading || preparing || planning || avatarBusy}
             className="btn btn-primary w-full justify-center disabled:opacity-60"
           >
             {loading
@@ -1009,7 +1059,12 @@ export default function StoryGenerator({
         </form>
 
         {/* Output */}
-        <div className="card monitor">
+        <div className="card monitor" ref={monitor}>
+          {!loading && error && (
+            <p role="alert" className="text-red-300 mb-4">
+              {error}
+            </p>
+          )}
           {!story && !loading && (
             <div className="h-full flex flex-col items-center justify-center text-center text-[--muted]">
               <video
@@ -1030,7 +1085,8 @@ export default function StoryGenerator({
             </div>
           )}
 
-          {loading && (
+          {loading && take && <Production movie={movie} {...take} />}
+          {loading && !take && (
             <div className="h-full flex flex-col items-center justify-center text-center">
               <div className="text-4xl mb-4 animate-pulse">✍️</div>
               <p className="text-[--muted]">
@@ -1041,27 +1097,92 @@ export default function StoryGenerator({
 
           {story && (
             <article className="space-y-5">
+              {movie && (
+                <div className="finish24">
+                  <small>
+                    ✓ Movie ready · {movie.duration}s · {movie.resolution} ·{" "}
+                    {(movie.cost || 0) / 5} credits
+                  </small>
+                  <h2>{movie.title}</h2>
+                  <video
+                    ref={player}
+                    src={"/api/movie?id=" + movie.id}
+                    preload="metadata"
+                    controls
+                    playsInline
+                    className="w-full rounded-xl"
+                  />
+                  <h3>What happens next?</h3>
+                  <ExtendMovie
+                    key={movie.id}
+                    movie={movie}
+                    credits={credits}
+                    refresh={(id) => void submit({}, id)}
+                  />
+                  <div className="chips24">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const last = story.sections.at(-1)?.body || facts;
+                        setFacts(last);
+                        setOutput("video");
+                        setDuration(Math.min(5, movie.lengths?.at(-1) || 5));
+                        setLlmModel("direct");
+                        setResolution("480p");
+                        setVideoModel("happywan");
+                        toast(
+                          "Last scene copied into a new preview brief. Review it before generating.",
+                        );
+                        savePlan(undefined);
+                        document
+                          .querySelector<HTMLTextAreaElement>(
+                            ".work form.card textarea",
+                          )
+                          ?.focus();
+                      }}
+                    >
+                      Remix last scene
+                    </button>
+                    <a href="/dashboard?create=video">Start new movie</a>
+                  </div>
+                  <SceneList
+                    movie={movie}
+                    seek={(start) => {
+                      if (player.current) {
+                        player.current.currentTime = start;
+                        player.current.play().catch(() => {});
+                        player.current.scrollIntoView({ block: "center" });
+                      }
+                    }}
+                  />
+                </div>
+              )}
               <Downloads story={story} />
               {/* Edit / Copy / Regenerate / Redesign toolbar */}
               <div className="flex items-center flex-wrap justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={regenerate}
-                  disabled={loading}
-                  className="btn btn-ghost text-sm px-3 py-1.5 disabled:opacity-60"
-                  title="Re-run with a new seed for a fresh variation"
-                >
-                  Regenerate · {usd(quote(settings).max)} max
-                </button>
-                <button
-                  type="button"
-                  onClick={redesign}
-                  disabled={loading}
-                  className="btn btn-ghost text-sm px-3 py-1.5 disabled:opacity-60"
-                  title="Change the style or engine in the form, then apply a new look"
-                >
-                  🎨 Redesign
-                </button>
+                {lastRef.current && (
+                  <>
+                    {" "}
+                    <button
+                      type="button"
+                      onClick={regenerate}
+                      disabled={loading}
+                      className="btn btn-ghost text-sm px-3 py-1.5 disabled:opacity-60"
+                      title="Re-run with a new seed for a fresh variation"
+                    >
+                      Regenerate · {usd(quote(settings).max)} max
+                    </button>
+                    <button
+                      type="button"
+                      onClick={redesign}
+                      disabled={loading}
+                      className="btn btn-ghost text-sm px-3 py-1.5 disabled:opacity-60"
+                      title="Change the style or engine in the form, then apply a new look"
+                    >
+                      🎨 Redesign
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -1108,24 +1229,26 @@ export default function StoryGenerator({
 
               {story.assets && story.assets.length > 0 && (
                 <div className="space-y-3">
-                  {story.assets.map((a, i) =>
-                    a.kind === "image" ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        key={i}
-                        src={a.url}
-                        alt={story.title}
-                        className="w-full rounded-xl object-cover border border-[--border]"
-                      />
-                    ) : (
-                      <video
-                        key={i}
-                        src={a.url}
-                        controls
-                        className="w-full rounded-xl border border-[--border]"
-                      />
-                    ),
-                  )}
+                  {story.assets
+                    .filter((a) => !movie || a.kind !== "video")
+                    .map((a, i) =>
+                      a.kind === "image" ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          key={i}
+                          src={a.url}
+                          alt={story.title}
+                          className="w-full rounded-xl object-cover border border-[--border]"
+                        />
+                      ) : (
+                        <video
+                          key={i}
+                          src={a.url}
+                          controls
+                          className="w-full rounded-xl border border-[--border]"
+                        />
+                      ),
+                    )}
                   <p className="text-[11px] text-[--muted]">
                     Generated with{" "}
                     {story.assets.map((a) => a.provider).join(" · ")}

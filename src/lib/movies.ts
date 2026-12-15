@@ -32,7 +32,8 @@ export async function frame(id: string) {
       "-1",
       "-i",
       dir + "/old.mp4",
-      "-vf","reverse,format=yuvj420p",
+      "-vf",
+      "reverse,format=yuvj420p",
       "-frames:v",
       "1",
       "-q:v",
@@ -81,6 +82,7 @@ export async function append(
         "yuv420p",
         "-af",
         "apad",
+        "-shortest",
         "-ar",
         "48000",
         "-ac",
@@ -121,9 +123,39 @@ export async function append(
       );
     }
     const file = await readFile(dir + (previous ? "/movie.mp4" : "/part.mp4"));
+    // Capture a real frame, even when this clip extends an older movie.
+    // A missing thumbnail must never cause an otherwise successful render to fail.
+    let preview: string | null = null;
+    try {
+      await run(
+        "ffmpeg",
+        [
+          "-loglevel",
+          "error",
+          "-ss",
+          String(Math.min(seconds / 2, 1)),
+          "-i",
+          "part.mp4",
+          "-frames:v",
+          "1",
+          "-vf",
+          "scale=320:240:force_original_aspect_ratio=decrease",
+          "-q:v",
+          "5",
+          "still.jpg",
+        ],
+        { cwd: dir },
+      );
+      preview = (await readFile(dir + "/still.jpg")).toString("base64");
+    } catch {
+      console.warn("Scene thumbnail unavailable");
+    }
     return pool.query(
-      "insert into seven.movies(id,media,last_task) values($1,$2,$3) on conflict(id) do update set media=excluded.media,last_task=excluded.last_task",
-      [id, file, task],
+      `insert into seven.movies as m(id,media,last_task,previews) values($1,$2,$3,
+       coalesce((select case when previews='[]'::jsonb then '[null]'::jsonb else previews end from seven.movies where id=$5::uuid),'[]'::jsonb)||jsonb_build_array($4::text))
+       on conflict(id) do update set media=excluded.media,last_task=excluded.last_task,previews=m.previews||excluded.previews
+       where m.last_task is distinct from excluded.last_task`,
+      [id, file, task, preview, previous === id ? null : previous || null],
     );
   });
 }

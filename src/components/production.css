@@ -1,0 +1,354 @@
+.work .monitor {
+  scroll-margin-top: 22px;
+  min-width: 0;
+}
+.studio24,
+.finish24 {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.studio24 .agent24,
+.cast24,
+.portrait24,
+.avatar24 summary,
+.scenes24 summary,
+.chips24,
+.scenes24 button,
+.scenes24 em,
+.studio24 form {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.agent24,
+.finish24 > small {
+  color: #ceff56;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+}
+.agent24 span,
+.avatar24 summary span {
+  margin-left: auto;
+  font-weight: 500;
+  font-size: 11px;
+  color: #ceff56;
+  background: #ceff5614;
+  padding: 4px 10px;
+  border-radius: 18px;
+}
+.brief24,
+.reply24 {
+  background: #282a30;
+  padding: 11px 15px;
+  border-radius: 16px 16px 4px 16px;
+  max-height: 94px;
+  overflow: auto;
+  margin-left: 8%;
+  font-size: 13px;
+  white-space: pre-line;
+}
+.studio24 h3,
+.finish24 h3 {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+.finish24 h2 {
+  font-size: 25px;
+  line-height: 1.12;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+.studio24 p,
+.extend24 p,
+.scenes24 p {
+  font-size: 13px;
+  color: #c0c4ce;
+  margin: 5px 0;
+}
+.wire24 {
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 160px;
+  border-radius: 18px;
+  background: radial-gradient(ellipse, #253520, #101314 73%);
+}
+.wire24 canvas,
+.wire24 img {
+  height: 156px;
+  max-width: 100%;
+  object-fit: contain;
+}
+.wire24 img {
+  height: 145px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.wire24:after,
+.wire24 i {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.wire24:after {
+  background-image:
+    linear-gradient(#ceff5610 1px, transparent 1px),
+    linear-gradient(90deg, #ceff5610 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.wire24 i {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #d0ff64, transparent);
+  box-shadow: 0 0 20px #c5ff50;
+  animation: scan24 3s ease-in-out infinite alternate;
+}
+@keyframes scan24 {
+  from {
+    transform: translateY(4px);
+  }
+  to {
+    transform: translateY(155px);
+  }
+}
+.track24 {
+  display: flex;
+  gap: 4px;
+}
+.track24 i {
+  height: 4px;
+  flex: 1;
+  background: #33373d;
+  border-radius: 10px;
+}
+.track24 [data-step="done"] {
+  background: #ceff56;
+}
+.track24 [data-step="now"] {
+  background: linear-gradient(90deg, #485631, #ceff56, #485631);
+  background-size: 200%;
+  animation: flow24 2.5s linear infinite;
+}
+@keyframes flow24 {
+  to {
+    background-position: -200%;
+  }
+}
+.spin24 {
+  animation: spin24 1.5s linear infinite;
+}
+@keyframes spin24 {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.scenes24 {
+  max-height: 320px;
+  overflow: auto;
+  scrollbar-width: thin;
+  display: grid;
+  gap: 7px;
+}
+.scenes24 details,
+.avatar24 {
+  background: #0f1113;
+  border-radius: 14px;
+  border: 1px solid #ffffff15;
+  padding: 11px;
+  min-width: 0;
+  margin: 0;
+}
+.scenes24 .current24 {
+  border-color: #ceff5650;
+  background: #ceff560a;
+}
+.scenes24 summary,
+.avatar24 summary {
+  cursor: pointer;
+  list-style: none;
+}
+.scenes24 summary::-webkit-details-marker,
+.avatar24 summary::-webkit-details-marker {
+  display: none;
+}
+.scenes24 summary > span:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 1px;
+}
+.scenes24 b {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 550;
+}
+.scenes24 small,
+.studio24 small {
+  color: #a5aab4;
+  font-size: 11px;
+}
+.scenes24 em {
+  font-size: 11px;
+  color: #b7bdc7;
+  font-style: normal;
+  gap: 3px;
+}
+.scenes24 .current24 em,
+.scenes24 svg,
+.scenes24 button {
+  color: #ceff56;
+}
+.scenes24 button {
+  font-size: 12px;
+  margin-top: 10px;
+}
+.frame24 {
+  width: 52px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  background: #23262c;
+  border-radius: 7px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.frame24 img {
+  width: 100%;
+  height: 39px;
+  object-fit: cover;
+}
+.chips24 {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.chips24 button,
+.chips24 a {
+  font-size: 12px;
+  background: #ffffff06;
+  border: 1px solid #ffffff20;
+  padding: 8px 12px;
+  border-radius: 24px;
+}
+.chips24 :is(button, a):hover {
+  color: #ceff56;
+  border-color: #ceff5690;
+}
+.studio24 form {
+  border-radius: 14px;
+  padding: 6px;
+  background: #0c0d0f;
+  border: 1px solid #ffffff26;
+}
+.work .studio24 form input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  padding: 8px;
+  font-size: 13px;
+}
+.studio24 form button {
+  border-radius: 10px;
+  background: #ceff56;
+  color: #0c0d0f;
+  padding: 10px;
+}
+.studio24 .reply24 {
+  max-height: 160px;
+  border-radius: 5px 16px 16px;
+  margin: 0 6% 0 0;
+}
+.reply24:first-line {
+  color: #ceff56;
+  font-weight: 600;
+}
+.avatar24 {
+  padding: 15px;
+}
+.avatar24 summary {
+  font-size: 14px;
+  font-weight: 600;
+}
+.avatar24 .studio24 {
+  margin-top: 16px;
+  gap: 10px;
+}
+.avatar24 textarea {
+  width: 100%;
+  padding: 12px;
+}
+.portrait24 {
+  flex-wrap: wrap;
+}
+.portrait24 img {
+  width: 110px;
+  border-radius: 14px;
+}
+.portrait24 a {
+  font-size: 12px;
+  display: block;
+  margin-top: 10px;
+}
+.cast24 img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.extend24 {
+  margin-top: 12px;
+  min-width: 0;
+}
+.finish24 .extend24 {
+  margin: 0;
+}
+.extend24 > button {
+  width: 100%;
+  justify-content: center;
+}
+.extend24 .chips24 {
+  margin: 10px 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wire24 i,
+  .spin24,
+  .track24 [data-step="now"] {
+    animation: none;
+  }
+}
+.dialog24 {
+  max-height: 240px;
+  overflow: auto;
+  display: grid;
+  gap: 12px;
+  scrollbar-width: thin;
+}
+.dialog24 .brief24 {
+  margin: 0 0 8px auto;
+  max-width: 85%;
+  width: fit-content;
+  background: #ceff561c;
+  color: #e4ffab;
+}
+.dialog24 .reply24 {
+  max-height: none;
+}
+.dialog24 .reply24:first-line {
+  color: inherit;
+  font-weight: inherit;
+}
+.scenes24 {
+  position: relative;
+}
