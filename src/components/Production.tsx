@@ -55,11 +55,75 @@ function Wire({ photo }: { photo?: string }) {
           ctx.lineWidth = 1;
           ctx.stroke();
         }
+      // Use the same rotating surface coordinates for the facial contours.
+      const contour = (points: number[][], fill = false) => {
+        ctx.beginPath();
+        for (const [i, j] of points) {
+          const [x, y] = point(i, j);
+          ctx.lineTo(x, y);
+        }
+        if (fill) {
+          ctx.closePath();
+          ctx.fillStyle = "#101b13";
+          ctx.fill();
+        }
+        ctx.strokeStyle = "#e2ffa5";
+        ctx.lineWidth = 1.65;
+        ctx.stroke();
+      };
+      for (const side of [-1, 1]) {
+        contour(
+          [
+            [2, 1],
+            [3.6, 1.85],
+            [5.6, 2],
+            [7.6, 1.35],
+            [6, 0.48],
+            [4, 0.4],
+          ].map(([x, y]) => [x * side, y]),
+          true,
+        );
+        contour(
+          [
+            [1.8, 2.7],
+            [4.9, 3.4],
+            [7.1, 3.1],
+            [8.6, 2.3],
+          ].map(([x, y]) => [x * side, y]),
+        );
+        contour(
+          [
+            [1.25, 0.5],
+            [1, -0.6],
+            [1.9, -2.3],
+            [0.6, -2.7],
+            [0, -2.5],
+          ].map(([x, y]) => [x * side, y]),
+        );
+        const [x, y] = point(side * 4.8, 1.2);
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, 2 * Math.PI);
+        ctx.fillStyle = "#d8ff88";
+        ctx.fill();
+      }
+      contour(
+        [
+          [-4, -5.1],
+          [-1.3, -4.7],
+          [0, -4.95],
+          [1.3, -4.7],
+          [4, -5.1],
+          [1.8, -5.75],
+          [0, -5.85],
+          [-1.8, -5.75],
+        ],
+        true,
+      );
       if (!reduced) frame = requestAnimationFrame(draw);
     }
     draw(0);
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [photo]);
   return (
     <div className="wire24" aria-hidden="true">
       {photo ? (
@@ -262,6 +326,7 @@ export function SceneList({
               <em>
                 {ready && <Check size={13} />}
                 {label}
+                <span aria-hidden="true">⌄</span>
               </em>
             </summary>
             <p>{s.body}</p>
@@ -322,11 +387,16 @@ export function Production({
             : /cast|photo|avatar/i.test(q)
               ? photos.length
                 ? photos.length +
-                  " references selected. The first image guides the lead character."
+                  (photos.length === 1
+                    ? " reference selected."
+                    : " references selected.") +
+                  " The first image guides the lead character."
                 : "No cast previews are attached here."
               : stage +
                 ". " +
                 done +
+                " of " +
+                count +
                 " scenes complete. Ask about a scene number, cost, cast or next steps.";
     ask("");
     respond((prev) => [...prev.slice(-7), { question: q, answer: result }]);
