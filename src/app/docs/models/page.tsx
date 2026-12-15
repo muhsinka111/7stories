@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   alternates:{canonical:"/docs/models"},
   title: "AI models | 7Stories",
   description:
-    "Choose the right AI image, video, and language model in 7stories. What each engine does and what it costs in credits.",
+    "Choose the right AI image, video, and language model in 7stories. What each engine does and what it costs.",
 };
 
 export default function Models() {
@@ -32,11 +32,11 @@ export default function Models() {
         cover art appear separately before you generate.
       </P>
       <Table
-        head={["Resolution", "HappyWan", "HappyWan Prime"]}
+        head={["Resolution", "Five-second movie"]}
         rows={[
-          ["480p", "$2.00", "$2.72"],
-          ["720p", "$4.00", "$5.60"],
-          ["1080p", "$8.00", "$11.20"],
+          ["480p", "$2.00"],
+          ["720p", "$4.00"],
+          ["1080p", "$8.00"],
         ]}
       />
       <H2>From a shot to a film</H2>

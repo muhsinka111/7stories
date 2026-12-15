@@ -17,7 +17,7 @@ export default function GettingStarted() {
       />
       <Ol>
         <Li>
-          <strong>Sign in.</strong> Head to <A href="/login">/login</A> and create a free account. Verify your email to use your 50 credits. A five-second 480p movie with HappyWan Standard and Astra Direct uses 40.
+          <strong>Sign in.</strong> Head to <A href="/login">/login</A> and create a free account. Verify your email to use your $2.50 starting balance. A five-second 480p movie costs $2.00.
         </Li>
         <Li>
           <strong>Open the studio.</strong> Go to <A href="/#make">the studio</A> on the homepage (or the dashboard → New story).
@@ -39,7 +39,7 @@ export default function GettingStarted() {
         </Li>
       </Ol>
       <Callout type="tip" title="Try the defaults first">
-        Start with one short scene. Review the maximum in dollars and credits before choosing Generate.
+        Start with one short scene. Review the total price before choosing Generate.
       </Callout>
       <H2>What happens next</H2>
       <P>

@@ -4,7 +4,7 @@ import { Page, Meta, H2, P, Ul, Li, Ol, Callout, A, Step } from "@/components/Do
 export const metadata: Metadata = {
   alternates:{canonical:"/tutorials/consistent-characters"},
   title: "Consistent characters across scenes | 7Stories",
-  description: "Use photo references, repeat key details and extend a HappyWan movie to keep your main character recognizable across scenes.",
+  description: "Use photo references, repeat key details and extend a movie to keep your main character recognizable across scenes.",
 };
 
 export default function ConsistentCharacters() {
@@ -19,10 +19,10 @@ export default function ConsistentCharacters() {
 <Ol>
 <Li>Upload a clear photo you have permission to use. Choose one with even lighting and an unobstructed face.</Li>
 <Li>Describe two or three visible details you want to repeat, such as a yellow raincoat and round glasses.</Li>
-<Li>Choose HappyWan Standard and try a five-second preview. Keep the action simple, like turning toward a sound.</Li>
+<Li>Try a five-second 480p preview first. Keep the action simple, like turning toward a sound.</Li>
 <Li>Watch the last frame. If the character is easy to see, extend the movie from that frame. Repeat the clothing and setting in the next prompt.</Li>
 </Ol>
-<Callout type="tip" title="Check between scenes">Faces and clothing can still change. Review each short scene before spending credits on a longer sequence.</Callout>
+<Callout type="tip" title="Check between scenes">Faces and clothing can still change. Review each short scene before paying for a longer sequence.</Callout>
 <H2>Tips for consistency</H2>
       <Ul>
         <Li>Use one <strong>clear, high-resolution</strong> reference photo — not a group shot.</Li>

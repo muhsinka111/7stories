@@ -19,7 +19,7 @@ export default function Studio() {
 <H2>Add references</H2>
 <P>You can add up to 50 photos. Put your subject first. For visual direction, preview a public Google Photos video link or a local file. Astra can analyze four stills and suggest a prompt. You decide what to add to the scene.</P>
 <H2>Choose a budget</H2>
-<P>Compare HappyWan Standard and Prime at 480p, 720p or 1080p. The studio shows the maximum cost for your selected length, script and optional cover. Try the <A href="/credits">price calculator</A> before generating.</P>
+<P>Choose 480p, 720p or 1080p. The studio shows the maximum cost for your selected length, script and optional cover. Try the <A href="/credits">price calculator</A> before generating.</P>
 <H2>After generation</H2>
       <Ul>
         <Li><strong>✏️ Edit story</strong> — change any heading or section text, then save.</Li>

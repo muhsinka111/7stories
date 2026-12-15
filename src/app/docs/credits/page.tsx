@@ -13,9 +13,9 @@ import {
 
 export const metadata: Metadata = {
   alternates:{canonical:"/docs/credits"},
-  title: "How Movie Credits and Extensions Work | 7Stories",
+  title: "Movie Pricing and Payment | 7Stories",
   description:
-    "How credits work in 7stories, what each generation costs, and how to buy credit packs or plans.",
+    "What each 7stories movie costs, how checkout works, and how to add funds to your balance.",
 };
 
 export default function Credits() {
@@ -23,27 +23,41 @@ export default function Credits() {
     <Page>
       <Meta
         kicker="Billing"
-        title="Credits & pricing"
-        lede="Every generation uses credits. Here’s how they work and what things cost."
+        title="Pricing & payment"
+        lede="Every movie is priced in US dollars by its length and quality. You see the total before you create it."
       />
-      <H2>One credit is $0.05</H2>
+      <H2>How pricing works</H2>
       <P>
-        Change the length, resolution or model to see your maximum total before
-        generating. We reserve that amount, then return unused credits when the
-        actual writing and cover costs are known. Failed renders release the
-        reservation.
+        Change the length or resolution to see the total before generating.
+        We reserve that amount, then return any unused part once the final
+        writing and cover costs are known. If a render fails, the full amount
+        returns to your balance.
       </P>
-      <H2>Your first 50 credits</H2>
-      <P>With HappyWan Standard at 480p and Astra Direct, five seconds costs 40 credits and six seconds costs 48. Matching a ten-second sample costs 80. Choose Fit my balance to shorten a scene before you generate. An optional reference analysis uses up to 0.4 credits separately.</P>
+      <Table
+        head={["Resolution", "Five seconds", "Ten seconds"]}
+        rows={[
+          ["480p", "$2.00", "$4.00"],
+          ["720p", "$4.00", "$8.00"],
+          ["1080p", "$8.00", "$16.00"],
+        ]}
+      />
+      <H2>Paying for a movie</H2>
+      <P>
+        Pay for each movie at checkout, like any online order. If you have a
+        balance, it is used first and you pay only the rest. You can also add
+        funds to your balance at any time and use them on future movies.
+      </P>
+      <H2>Your starting balance</H2>
+      <P>New accounts start with a $2.50 balance, enough for a five-second 480p movie. Choose Fit my balance to shorten a scene before you generate. An optional reference analysis costs up to $0.02 separately.</P>
       <H2>Extending a movie</H2>
       <P>
-        Adding 15 seconds to a 45-second movie with HappyWan at 480p costs $6
-        for video plus writing. You pay for the new scenes only. The combined
-        running time can reach ten minutes.
+        Adding 15 seconds to a 45-second movie at 480p costs $6 for video plus
+        writing. You pay for the new scenes only. The combined running time can
+        reach ten minutes.
       </P>
       <P>
         <A href="/docs/models">Compare video prices</A> or{" "}
-        <A href="/credits">request credits</A>.
+        <A href="/credits">add funds</A>.
       </P>
     </Page>
   );

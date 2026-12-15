@@ -29,7 +29,7 @@ export default function WeddingStory() {
         <li><strong>Reference photos:</strong> upload a photo of the couple if you have one.</li>
         <li><strong>Output:</strong> Both (image + video).</li>
         <li><strong>Image engine:</strong> GPT Image 1.</li>
-        <li><strong>Video engine:</strong> HappyWan Standard for cinematic motion.</li>
+        <li><strong>Quality:</strong> 720p or 1080p for cinematic motion.</li>
         <li><strong>Language model:</strong> GPT-4.1.</li>
         <li><strong>Tone:</strong> Warm.</li>
         <li><strong>Language:</strong> English.</li>

@@ -31,10 +31,10 @@ export default function Account() {
         section. When you reference them while generating, 7stories uses their content as context
         for a more accurate story.
       </P>
-      <H2>Plan & credits</H2>
+      <H2>Plan & balance</H2>
       <P>
-        Your plan and credit balance show in <strong>Settings</strong>. You can buy credit packs or
-        upgrade to a plan on the <A href="/credits">pricing page</A>.
+        Your plan and balance show in <strong>Settings</strong>. You can add funds or upgrade
+        to a plan on the <A href="/credits">pricing page</A>.
       </P>
       <H2>Analytics</H2>
       <P>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import "./admin.css";
+import { money } from "@/lib/rates";
 type Account = {
   id: string;
   email: string;
@@ -87,7 +88,7 @@ export default function Admin() {
     e.preventDefault();
     if (!data || busy) return;
     const fields = new FormData(e.currentTarget);
-    const delta = Number(fields.get("delta"));
+    const delta = Math.round(Number(fields.get("delta")) * 20);
     const action = edit
       ? {
           action: "account",
@@ -113,8 +114,8 @@ export default function Admin() {
           ? "Save changes to " +
               edit.email +
               "? Balance after change: " +
-              (edit.credits + delta).toFixed(2) +
-              " credits."
+              money(edit.credits + delta) +
+              "."
           : "Publish these settings to the studio?",
       )
     )
@@ -261,26 +262,27 @@ export default function Admin() {
               </select>
             </label>
             <p>
-              Plan changes update the account label. Credit grants are separate.
+              Plan changes update the account label. Balance adjustments are separate.
               No Stripe charges or renewals.
             </p>
             <label>
-              Adjust credits · {edit.credits} available
+              Adjust balance in US dollars · {money(edit.credits)} available
               <input
                 type="number"
                 name="delta"
-                min={Math.max(-100000, Math.ceil(-edit.credits))}
-                max={100000}
+                step="0.05"
+                min={Math.max(-5000, -Math.floor(edit.credits) / 20)}
+                max={5000}
                 defaultValue="0"
                 required
               />
             </label>
             <p>
-              Enter a positive number to grant credits or a negative number to
-              remove them.
+              Enter a positive amount to add funds or a negative amount to
+              deduct them.
             </p>
             <div className="toolbar26">
-              {[50, 1000, 5000].map((amount) => (
+              {[2.5, 50, 250].map((amount) => (
                 <button
                   type="button"
                   key={amount}
@@ -291,7 +293,7 @@ export default function Admin() {
                       field.value = String(amount);
                   }}
                 >
-                  +{amount.toLocaleString("en-US")} credits
+                  +${amount.toFixed(2)}
                 </button>
               ))}
             </div>
@@ -368,7 +370,7 @@ export default function Admin() {
                         : "Pending"}
                   </span>
                   <span>{u.plan}</span>
-                  <span>{u.credits} credits</span>
+                  <span>{money(u.credits)}</span>
                   <span>Manage →</span>
                 </button>
               ))}
