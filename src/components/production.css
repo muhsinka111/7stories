@@ -353,7 +353,8 @@
   position: relative;
 }
 
-/* Premiere: a black-and-white television in 3D plays the movie while it renders. */
+/* Premiere: an old television in 3D plays the movie while it renders.
+   It switches on in black and white, then the picture blooms into color. */
 .premiere24 {
   position: relative;
   aspect-ratio: 16 / 9;
@@ -363,210 +364,278 @@
   display: grid;
   place-items: center;
   background:
-    radial-gradient(ellipse at 50% 35%, #2a2620 0, #0c0b09 65%),
-    #0c0b09;
+    radial-gradient(ellipse 70% 60% at 50% 40%, #3a2c1d 0, #15100b 70%),
+    #15100b;
   border: 1px solid #c9964a44;
   box-shadow: 0 18px 40px #0008;
-  perspective: 900px;
+  perspective: 1100px;
 }
-/* Light from the screen falling on the room. */
+/* Light from the screen falling on the wall, and the set's shadow on the floor. */
 .premiere24::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 55%, #e8eef422, transparent 55%);
-  animation: glow24 0.18s steps(2) infinite;
+  background: radial-gradient(ellipse 45% 40% at 48% 44%, #f4e9d62b, transparent 70%);
+  animation: glow24 3.2s ease-in-out infinite alternate;
   pointer-events: none;
+}
+.premiere24::after {
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 7%;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #000c, transparent);
+  filter: blur(4px);
+  z-index: -1;
 }
 .tv24 {
   position: relative;
-  width: min(62%, 560px);
-  aspect-ratio: 4 / 3.35;
+  width: min(58%, 540px);
+  aspect-ratio: 1.34;
+  margin-top: -2%;
   transform-style: preserve-3d;
-  animation: sway24 9s ease-in-out infinite;
+  animation: sway24 11s ease-in-out infinite;
 }
+/* Walnut cabinet with a soft bevel and wood grain. */
 .cab24 {
   position: absolute;
   inset: 0;
-  border-radius: 7% / 9%;
+  border-radius: 9% / 12%;
   background:
-    linear-gradient(160deg, #6b4a2b, #3b2614 55%, #23160b),
-    #3b2614;
+    repeating-linear-gradient(
+      96deg,
+      #ffffff05 0 3px,
+      #00000012 3px 5px,
+      transparent 5px 11px
+    ),
+    linear-gradient(172deg, #8a5d37 0%, #5a3a1f 38%, #3a2412 75%, #2a190c 100%);
   box-shadow:
-    inset 0 2px 0 #b98a5a66,
-    inset 0 -10px 24px #0009,
-    0 30px 50px #000c;
+    inset 0 2px 1px #e7b98380,
+    inset 0 -3px 2px #0007,
+    inset 3px 0 2px #c9915a40,
+    inset -3px 0 3px #0006,
+    0 26px 40px -10px #000d;
   transform: translateZ(0);
 }
-/* Depth of the cabinet, seen as it turns. */
+/* The cabinet's depth, seen as it turns. */
 .cab24::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 2% 1%;
   border-radius: inherit;
-  background: #1b1009;
-  transform: translateZ(-46px);
-  box-shadow: 0 0 0 2px #120a05;
+  background: linear-gradient(#2b1a0c, #160d05);
+  transform: translateZ(-42px);
+}
+/* A thin brass strip along the bottom of the front. */
+.cab24::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 6%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #d8b06e, #f3d99f, #d8b06e, transparent);
+  opacity: 0.8;
 }
 .crt24 {
   position: absolute;
-  left: 7%;
-  top: 8%;
-  width: 70%;
+  left: 6%;
+  top: 9%;
+  width: 67%;
   height: 74%;
-  border-radius: 16% / 20%;
+  border-radius: 13% / 17%;
   overflow: hidden;
-  background: #050505;
+  background: #070707;
   box-shadow:
-    0 0 0 6px #1a1a18,
-    0 0 0 9px #8f7a5c,
-    inset 0 0 40px #000;
-  transform: translateZ(4px);
+    0 0 0 4px #0d0c0b,
+    0 0 0 6px #b99459,
+    0 0 0 11px #24170b,
+    0 2px 14px 11px #0008,
+    inset 0 0 28px #000;
+  transform: translateZ(3px);
 }
 .crt24 video,
 .crt24 img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: grayscale(1) contrast(1.25) brightness(1.08);
-  animation: flick24 0.12s steps(2) infinite;
+  filter: contrast(1.06) saturate(1.08);
 }
-/* Scan lines, glass curve and the rolling bar of an old set. */
+/* Fine scan lines, a slow rolling band, curved glass and a soft vignette. */
 .crt24::after {
   content: "";
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   background:
-    linear-gradient(transparent 0 46%, #ffffff12 50%, transparent 54%) 0 0 /
+    linear-gradient(transparent 0 45%, #ffffff0d 50%, transparent 55%) 0 0 /
       100% 300% no-repeat,
-    repeating-linear-gradient(0deg, #0000004d 0 1px, transparent 1px 3px),
-    radial-gradient(ellipse at 35% 25%, #ffffff26, transparent 40%),
-    radial-gradient(ellipse at center, transparent 50%, #000c 100%);
-  animation: roll24 6s linear infinite;
+    repeating-linear-gradient(0deg, #00000026 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 60% 45% at 30% 18%, #ffffff2e, transparent 60%),
+    radial-gradient(ellipse at center, transparent 58%, #000b 100%);
+  box-shadow: inset 0 0 0 1px #ffffff14;
+  animation: roll24 7s linear infinite;
   pointer-events: none;
 }
-/* Switching on: a line of light opens to the full picture. */
+/* Switching on: a line of light opens, in black and white, then color blooms in. */
 .on24 {
-  animation: power24 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  height: 100%;
+  animation: power24 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .grain24 {
   position: absolute;
   inset: -50%;
-  background-image: radial-gradient(#fff3 0.6px, transparent 0.8px);
+  background-image: radial-gradient(#fff4 0.6px, transparent 0.8px);
   background-size: 3px 3px;
-  opacity: 0.25;
+  opacity: 0.06;
   mix-blend-mode: screen;
   animation: grain24 0.4s steps(4) infinite;
   pointer-events: none;
 }
-/* Film leader countdown between pictures. */
+.leader24 ~ .grain24 {
+  opacity: 0.35;
+}
+/* Black-and-white film leader counting down to the picture. */
 .leader24 {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
   background:
-    repeating-linear-gradient(0deg, #0000004d 0 1px, transparent 1px 3px),
-    #8b8b86;
+    linear-gradient(#1118, #1118) 50% 0 / 2px 100% no-repeat,
+    linear-gradient(#1118, #1118) 0 50% / 100% 2px no-repeat,
+    radial-gradient(ellipse at center, #b4b2ab 0, #77756f 75%, #45443f 100%);
   color: #111;
-  font: 700 clamp(30px, 7vw, 72px) var(--serif, Georgia), serif;
+  font: 700 clamp(30px, 7vw, 76px) var(--serif, Georgia), serif;
+  animation: flick24 0.12s steps(2) infinite;
 }
 .leader24::before {
   content: "";
   position: absolute;
-  width: 62%;
+  width: 58%;
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 3px solid #111;
-  background: conic-gradient(#0006 var(--sweep), transparent 0);
-  animation: sweep24 0.6s linear infinite;
-}
-.leader24::after {
-  content: "";
-  position: absolute;
-  inset: 50% 0 auto;
-  height: 2px;
-  background: #111;
-  box-shadow: 0 0 0 0 #111;
+  border: 3px solid #161616;
+  box-shadow: 0 0 0 9px transparent, 0 0 0 11px #1618;
+  background: conic-gradient(#0007 var(--sweep), transparent 0);
+  animation: sweep24 0.55s linear infinite;
 }
 .leader24 span {
   position: relative;
   z-index: 1;
 }
+/* Speaker grille, two brass knobs and a warm pilot light. */
 .panel24 {
   position: absolute;
-  right: 4%;
-  top: 12%;
-  width: 15%;
+  right: 5%;
+  top: 11%;
+  width: 16%;
+  height: 72%;
   display: grid;
-  gap: 14%;
+  grid-template-rows: 1fr auto auto auto;
+  gap: 9%;
   justify-items: center;
-  transform: translateZ(6px);
-}
-.panel24 i {
-  width: 70%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #d8c7a0, #6e5c3c 60%, #2b2115);
-  box-shadow: 0 3px 6px #0009;
-}
-.panel24 i:first-child {
-  animation: dial24 7s ease-in-out infinite;
+  transform: translateZ(5px);
 }
 .panel24 b {
-  width: 80%;
-  height: 46px;
-  border-radius: 4px;
-  background: repeating-linear-gradient(0deg, #1a120b 0 2px, #5a4530 2px 4px);
+  width: 86%;
+  height: 100%;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(90deg, #1b120a 0 2px, #6d5236 2px 3px, #1b120a 3px 5px),
+    #1b120a;
+  box-shadow:
+    inset 0 2px 4px #000a,
+    0 0 0 2px #2a1a0d,
+    0 0 0 3px #b9945955;
 }
+.panel24 i {
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    linear-gradient(90deg, transparent 46%, #3a2b18 46% 54%, transparent 54%),
+    radial-gradient(circle at 35% 30%, #fbe9bd, #c79d5a 45%, #6b4f28 80%);
+  box-shadow:
+    0 3px 6px #000a,
+    0 0 0 2px #2a1a0d;
+}
+.panel24 i:first-of-type {
+  animation: dial24 8s ease-in-out infinite;
+}
+.panel24::after {
+  content: "";
+  width: 9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffb347;
+  box-shadow: 0 0 6px 2px #ff9d2a99;
+  animation: pilot24 2.6s ease-in-out infinite alternate;
+}
+/* Short tapered feet. */
 .legs24 {
   position: absolute;
-  left: 12%;
-  right: 12%;
-  bottom: -10%;
-  height: 12%;
+  left: 9%;
+  right: 9%;
+  bottom: -7%;
+  height: 8%;
   display: flex;
   justify-content: space-between;
 }
 .legs24 i {
-  width: 5%;
-  background: linear-gradient(#3b2614, #150c05);
-  transform: skewX(-8deg);
+  width: 6%;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(90deg, #2a190c, #5a3a1f 45%, #2a190c);
+  clip-path: polygon(0 0, 100% 0, 78% 100%, 22% 100%);
+  box-shadow: inset 0 -3px 0 #c9a36a;
 }
-.legs24 i:last-child {
-  transform: skewX(8deg);
-}
-/* Rabbit-ear antenna. */
+/* Rabbit-ear antenna with ball tips. */
 .ears24 {
   position: absolute;
   left: 50%;
-  top: -16%;
+  top: -17%;
   width: 0;
-  height: 18%;
+  height: 19%;
+  transform: translateZ(-14px);
 }
 .ears24 i {
   position: absolute;
   bottom: 0;
+  left: -1px;
   width: 2px;
   height: 100%;
-  background: linear-gradient(#ddd, #777);
+  background: linear-gradient(90deg, #8d8d8d, #f2f2f2, #8d8d8d);
   transform-origin: bottom;
 }
+.ears24 i::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #9a9a9a 70%);
+}
 .ears24 i:first-child {
-  transform: rotate(-32deg);
+  transform: rotate(-30deg);
 }
 .ears24 i:last-child {
-  transform: rotate(28deg);
+  transform: rotate(26deg);
 }
 .ears24::after {
   content: "";
   position: absolute;
   bottom: -6px;
-  left: -14px;
-  width: 28px;
-  height: 10px;
-  border-radius: 14px 14px 3px 3px;
-  background: #2a1b0f;
+  left: -16px;
+  width: 32px;
+  height: 11px;
+  border-radius: 16px 16px 3px 3px;
+  background: linear-gradient(#5a3a1f, #24160a);
 }
 .premiere24 > small {
   position: absolute;
@@ -583,34 +652,46 @@
 @keyframes sway24 {
   0%,
   100% {
-    transform: rotateY(-14deg) rotateX(4deg) translateY(-6%);
+    transform: rotateY(-9deg) rotateX(3deg) translateY(0);
   }
   50% {
-    transform: rotateY(14deg) rotateX(2deg) translateY(-3%);
+    transform: rotateY(9deg) rotateX(1deg) translateY(-2%);
   }
 }
 @keyframes power24 {
-  from {
-    transform: scale(1, 0.004);
-    filter: brightness(6);
+  0% {
+    transform: scale(1, 0.006);
+    filter: grayscale(1) brightness(5);
   }
-  45% {
-    transform: scale(1, 0.004);
-    filter: brightness(6);
+  18% {
+    transform: scale(1, 0.006);
+    filter: grayscale(1) brightness(5);
   }
-  to {
+  34% {
+    transform: none;
+    filter: grayscale(1) contrast(1.25) brightness(1.1);
+  }
+  62% {
+    filter: grayscale(1) contrast(1.2);
+  }
+  100% {
     transform: none;
     filter: none;
   }
 }
 @keyframes flick24 {
   to {
-    opacity: 0.93;
+    opacity: 0.94;
   }
 }
 @keyframes glow24 {
   to {
-    opacity: 0.8;
+    opacity: 0.7;
+  }
+}
+@keyframes pilot24 {
+  to {
+    opacity: 0.55;
   }
 }
 @keyframes roll24 {
@@ -648,12 +729,12 @@
 }
 @keyframes dial24 {
   50% {
-    transform: rotate(140deg);
+    transform: rotate(120deg);
   }
 }
 @media (max-width: 520px) {
   .tv24 {
-    width: 74%;
+    width: 72%;
   }
 }
 @media (prefers-reduced-motion: reduce) {

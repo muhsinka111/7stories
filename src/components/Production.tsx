@@ -355,7 +355,7 @@ const showreel = [
   "quake",
 ];
 
-/** An old black-and-white television, turning in 3D, plays the movie as it renders. */
+/** An old television, turning in 3D, switches on in black and white and plays the movie in color as it renders. */
 export function Premiere({
   movie,
   done = 0,
@@ -396,7 +396,7 @@ export function Premiere({
               <span>{count}</span>
             </div>
           ) : (
-            <div className="on24" key={src} style={{ height: "100%" }}>
+            <div className="on24" key={src}>
               <video
                 src={src}
                 autoPlay
@@ -418,9 +418,9 @@ export function Premiere({
           <div className="grain24" />
         </div>
         <div className="panel24">
-          <i />
-          <i />
           <b />
+          <i />
+          <i />
         </div>
         <div className="legs24">
           <i />

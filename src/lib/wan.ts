@@ -51,19 +51,33 @@ export async function advance(id: string) {
       return;
     }
     if (r.payload.provider === "fal") {
-      const done = await falResult(r.payload);
-      if (done.failed) {
-        await finish(r.owner_id, id, 0);
-        return;
+      // Shots render together; join each finished one in order.
+      let p = r.payload;
+      let jobs: { task: string; status: string; response: string }[] =
+        p.jobs ?? [{ task: r.task, status: p.status, response: p.response }];
+      while (jobs.length) {
+        const [job, ...rest] = jobs;
+        const done = await falResult(job);
+        if (done.failed) {
+          await finish(r.owner_id, id, 0);
+          return;
+        }
+        if (!done.url) return;
+        const stored = await db.query(
+          "select 1 from seven.movies where id=$1 and last_task=$2",
+          [id, job.task],
+        );
+        const first = p.parts.length === p.lengths.length;
+        if (!stored.rowCount)
+          await append(id, first ? undefined : id, done.url, p.parts[0], job.task);
+        jobs = rest;
+        p = { ...p, jobs: rest, parts: p.parts.slice(1) };
+        if (rest.length)
+          await db.query(
+            "update seven.renders set task=$1,payload=$2 where id=$3",
+            [rest[0].task, p, id],
+          );
       }
-      if (!done.url) return;
-      const p = r.payload;
-      const stored = await db.query(
-        "select 1 from seven.movies where id=$1 and last_task=$2",
-        [id, r.task],
-      );
-      if (!stored.rowCount)
-        await append(id, undefined, done.url, p.parts[0], r.task);
       await finish(r.owner_id, id, Math.min(r.held, cents(p.spent + p.motion)));
       return;
     }

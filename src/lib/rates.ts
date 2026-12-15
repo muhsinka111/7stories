@@ -10,6 +10,8 @@ export type VideoModel = {
   rates: (number | null)[];
   min: number;
   max: number;
+  // Longest clip the model makes at once. Longer movies join several clips.
+  clip?: number;
   fal?: string;
 };
 export const videoModels: Record<string, VideoModel> = {
@@ -29,42 +31,47 @@ export const videoModels: Record<string, VideoModel> = {
   },
   seedance: {
     label: "Seedance 2.0",
-    note: "ByteDance · up to 15s",
+    note: "ByteDance · 15s shots",
     rates: [0.14, 0.3034, 0.682],
     min: 4,
-    max: 15,
+    max: 120,
+    clip: 15,
     fal: "bytedance/seedance-2.0/text-to-video",
   },
   kling: {
     label: "Kling 3",
-    note: "Kuaishou · up to 15s",
+    note: "Kuaishou · 15s shots",
     rates: [0.126, 0.126, 0.126],
     min: 3,
-    max: 15,
+    max: 120,
+    clip: 15,
     fal: "fal-ai/kling-video/v3/standard/text-to-video",
   },
   pixverse: {
     label: "PixVerse V6",
-    note: "Cartoon and anime · up to 15s",
+    note: "Cartoon and anime · 15s shots",
     rates: [0.045, 0.06, 0.115],
     min: 2,
-    max: 15,
+    max: 120,
+    clip: 15,
     fal: "fal-ai/pixverse/v6/text-to-video",
   },
   hailuo: {
     label: "Hailuo H3",
-    note: "MiniMax · up to 10s",
+    note: "MiniMax · 10s shots",
     rates: [0.05, 0.08, 0.16],
     min: 2,
-    max: 10,
+    max: 120,
+    clip: 10,
     fal: "minimax/h3-max/text-to-video",
   },
   grok: {
     label: "Grok Imagine",
-    note: "xAI · up to 10s",
+    note: "xAI · 10s shots",
     rates: [0.05, 0.07, null],
     min: 2,
-    max: 10,
+    max: 120,
+    clip: 10,
     fal: "xai/grok-imagine-video/text-to-video",
   },
 };
@@ -86,6 +93,8 @@ export function namedModel(text: string) {
 }
 // Without a named model, Astra picks one for the kind of scene described.
 export function suggestModel(text: string) {
+  // Realistic 3D medical and science explainers, such as a look inside the body.
+  if (explainer(text)) return "kling";
   if (animated(text)) return "pixverse";
   if (
     /\b(says?|said|speaks?|talk(s|ing)?|dialogue|conversation|interview|sings?|singing|song|rap(s|ping)?|music video|lip ?sync|podcast|monologue|speech)\b|["“][^"”]{4,}["”]/i.test(
@@ -116,6 +125,18 @@ export function astraPick(text: string, length: number, media: boolean) {
     : fits(guess, false)
       ? guess
       : "happywan";
+}
+// Words in a brief about realistic 3D anatomy, medicine or science.
+export const explainer = (text: string) =>
+  /\b(anatomy|anatomical|organs?|human body|inside (the|your|a|my) body|medical|surgery|surgical|biology|microscopic|magnified|blood ?cells?|red blood|bloodstream|arter(y|ies)|veins?|ventricles?|aortic|digestive|digestion|intestines?|colon|esophagus|stomach|vocal cords?|lungs?|kidneys?|liver|bacteria|virus(es)?|dna|molecules?|neurons?|3d render(ed|ing)?|cgi|scientific|science explainer)\b/i.test(
+    text,
+  );
+// Lengths of the clips a fal model makes for a movie of this length.
+export function clips(total: number, model: string) {
+  const m = videoModels[model];
+  const n = Math.ceil(total / (m.clip ?? total));
+  const base = Math.floor(total / n);
+  return Array.from({ length: n }, (_, i) => base + (i < total - base * n ? 1 : 0));
 }
 // Words in a brief that ask for an animated look.
 export const animated = (text: string) =>

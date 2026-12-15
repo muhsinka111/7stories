@@ -603,7 +603,14 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
             sample={id || undefined}
             src={url || undefined}
             label={url && !id ? "Uploaded reference" : undefined}
-            onPick={(v) => open("/films/" + v + ".mp4", v)}
+            // Remixing a gallery movie opens the movie maker with its brief,
+            // where Astra picks the model for it.
+            onPick={(v) =>
+              location.assign(
+                movies.find((m) => m.id === v)?.create ??
+                  "/dashboard?create=video",
+              )
+            }
           />
           {source && !manual && (
             <div className="row28">

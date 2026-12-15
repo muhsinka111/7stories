@@ -1,7 +1,7 @@
 import { storyboard, type Shot, type Track } from "@/lib/astra";
 import { wan, advance } from "@/lib/wan";
 import { frame, pool } from "@/lib/movies";
-import { splitTime } from "@/lib/rates";
+import { splitTime, clips } from "@/lib/rates";
 import { NextResponse } from "next/server";
 import { generateStory } from "@/lib/story";
 import {
@@ -13,6 +13,7 @@ import { getSessionToken } from "@/lib/session";
 import { quote, cents, usd } from "@/lib/rates";
 import { reserve, finish } from "@/lib/billing";
 import { usesFal, falInput, falSubmit } from "@/lib/fal";
+import { writeShots } from "@/lib/astraPrompt";
 
 /**
  * POST /api/generate
@@ -247,6 +248,10 @@ export async function POST(request: Request) {
         : await generateStory(
             {
               scenes: price.motion ? splitTime(s.duration) : undefined,
+              videoModel: price.motion ? s.videoModel : undefined,
+              shots: fal
+                ? splitTime(s.duration).map((n) => clips(n, s.videoModel))
+                : undefined,
               plotKey,
               facts: mergedFacts,
               company: company || "",
@@ -357,35 +362,101 @@ export async function POST(request: Request) {
         .join("\n")
         .slice(0, 20000);
       if (fal) {
-        const job = await falSubmit(
-          s.videoModel,
-          falInput(s.videoModel, {
-            prompt: prompts.join("\n"),
-            duration: s.duration,
-            resolution: s.resolution,
-            aspect,
-            style: typeof style === "string" ? style : undefined,
-          }),
+        // Each scene becomes shots no longer than the model makes at once.
+        // All shots render at the same time and are joined in order.
+        const look = [
+          style,
+          language,
+          company && ["brand", "product"].includes(category)
+            ? category + " name: " + String(company).slice(0, 100)
+            : "",
+        ]
+          .filter(Boolean)
+          .join("\n");
+        const shots = story.sections.flatMap((section, i) => {
+          const lengths = clips(parts[i], s.videoModel);
+          const rows = section.body
+            .split(/\n+/)
+            .map((l) => l.trim())
+            .filter(Boolean);
+          const lines =
+            rows.length === lengths.length
+              ? rows
+              : section.body
+                  .split(/\n+|(?<=[.!?])\s+/)
+                  .map((l) => l.trim())
+                  .filter(Boolean);
+          return lengths.map((seconds, j) => {
+            const n = lengths.length;
+            const from = Math.floor((j * lines.length) / n),
+              to = Math.floor(((j + 1) * lines.length) / n);
+            const body =
+              n === 1
+                ? section.body
+                : lines.length >= n
+                  ? lines.slice(from, to).join(" ")
+                  : "Shot " +
+                    (j + 1) +
+                    " of " +
+                    n +
+                    ", from a new camera angle. Show only this moment and move the action forward. Scene: " +
+                    section.body;
+            return {
+              heading: n === 1 ? section.heading : section.heading + " · shot " + (j + 1),
+              body,
+              seconds,
+            };
+          });
+        });
+        const consistent =
+          shots.length > 1
+            ? "Keep the same subject, look, colors and lighting in every shot."
+            : "";
+        // Astra writes each shot the way this model follows best.
+        const written = await writeShots(s.videoModel, shots, {
+          look: look,
+          aspect,
+          language: typeof language === "string" ? language : undefined,
+        });
+        spent += written?.cost ?? 0;
+        const jobs = await Promise.all(
+          shots.map((shot, i) =>
+            falSubmit(
+              s.videoModel,
+              falInput(s.videoModel, {
+                prompt:
+                  written?.prompts?.[i] ??
+                  [look, consistent, shot.body].filter(Boolean).join("\n"),
+                duration: shot.seconds,
+                resolution: s.resolution,
+                aspect,
+                style: typeof style === "string" ? style : undefined,
+              }),
+            ),
+          ),
         );
+        const lengths = shots.map((shot) => shot.seconds);
         const { error } = await db
           .from("renders")
           .update({
-            task: job.task,
+            task: jobs[0].task,
             payload: {
-              story,
+              story: {
+                ...story,
+                sections: shots.map(({ heading, body }) => ({ heading, body })),
+              },
               spent,
               motion: price.motion,
               model: s.videoModel,
               aspect,
               resolution: s.resolution,
-              parts: [s.duration],
-              lengths: [s.duration],
+              parts: lengths,
+              lengths,
               previous: null,
               total: s.duration,
               prompts,
               provider: "fal",
-              status: job.status,
-              response: job.response,
+              jobs,
             },
           })
           .eq("id", rid)

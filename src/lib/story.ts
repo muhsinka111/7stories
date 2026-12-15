@@ -1,3 +1,5 @@
+import { promptGuide } from "./astraPrompt";
+import { videoModels } from "./rates";
 import {writing} from "./rates";
 // The 7stories generation engine.
 // Takes a plot arc + raw facts and returns a structured, on-brand story built
@@ -29,6 +31,8 @@ export interface GenerateInput {
   aspectRatio?: string;
   /** Video resolution (720p, 1080p, 4K). */
   scenes?: number[]; duration?: number;
+  /** Shot lengths per scene, when the video model films scenes as several shots. */
+  shots?: number[][];
   resolution?: string;
   /** Random seed for variation (regenerate/redesign). */
   seed?: number;
@@ -80,7 +84,7 @@ function toneLine(tone: GenerateInput["tone"]): string {
 }
 
 function buildSystemPrompt(plot: Plot, input: GenerateInput): string {
-  if(input.scenes)return `You are the screenwriter and continuity director of an original ${input.style||"cinematic"} film in ${input.language||"English"}. Write precise visual directions for HappyWan. Use the supplied brief, respect factual claims and keep cast, clothing, geography and lighting consistent. If a previous script is included continue after its final beat. Return strict JSON with title, hook, sections (array of heading and body strings), cta (empty). One section per clip, exactly ${input.scenes.length} in order. Clip lengths in seconds: ${input.scenes.join(", ")}. Each body is a self-contained shooting script with timed action, camera motion, exact spoken words if needed, ambience and a clear final frame that motivates the next shot. Use up to ${input.scenes.length>4?92:135} words per clip. Fit dialogue to duration. No headings in the video. End on a payoff.`
+  if(input.scenes)return `You are the screenwriter and continuity director of an original ${input.style||"cinematic"} film in ${input.language||"English"}. Write precise visual directions for ${input.videoModel&&videoModels[input.videoModel]?videoModels[input.videoModel].label:"HappyWan"}. ${promptGuide[input.videoModel||"happywan"]??""} ${input.shots?.some(s=>s.length>1)?`Each scene is filmed as separate shots that cut together. Write each body as one line per shot, separated by line breaks, with this many shots per scene: ${input.shots.map(s=>s.length).join(", ")}. Repeat the subject's look in every shot. `:""}Use the supplied brief, respect factual claims and keep cast, clothing, geography and lighting consistent. If a previous script is included continue after its final beat. Return strict JSON with title, hook, sections (array of heading and body strings), cta (empty). One section per clip, exactly ${input.scenes.length} in order. Clip lengths in seconds: ${input.scenes.join(", ")}. Each body is a self-contained shooting script with timed action, camera motion, exact spoken words if needed, ambience and a clear final frame that motivates the next shot. Use up to ${input.scenes.length>4?92:135} words per clip. Fit dialogue to duration. No headings in the video. End on a payoff.`
   const audience = getAudience(input.audience ?? "brand");
   const fmt = input.format ?? "story";
   const formatLine: Record<string, string> = {

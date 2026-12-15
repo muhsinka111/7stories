@@ -31,17 +31,19 @@ export default function Models() {
       <P>
         Astra picks a model for your brief: one you name, such as Kling, or
         one suited to the scene, like PixVerse for cartoons, Seedance for
-        dialogue and Kling for action. Choose another in the review at any
-        time. Movie and Pro make films up to ten minutes and use your photos,
-        audio and starting frames. The other models make one clip from your
-        words, up to the length shown. The table compares the movie portion of
-        a five-second render.
+        dialogue, Kling for action and for realistic 3D looks inside the body.
+        Choose another in the review at any time. Movie and Pro make films up
+        to ten minutes and use your photos, audio and starting frames. The
+        other models make films up to two minutes from your words, joined from
+        shots of the length shown. The table compares the movie portion of a
+        five-second render.
       </P>
       <Table
-        head={["Model", "Longest clip", ...qualities]}
+        head={["Model", "Longest movie", "Longest shot", ...qualities]}
         rows={Object.values(videoModels).map((m) => [
           m.label,
-          m.max >= 60 ? m.max / 60 + " minutes" : m.max + " seconds",
+          m.max / 60 + " minutes",
+          (m.clip ?? 45) + " seconds",
           ...m.rates.map((r) => (r == null ? "Not offered" : usd(cents(r * 5)))),
         ])}
       />

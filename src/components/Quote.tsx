@@ -1,5 +1,6 @@
 import {
   splitTime,
+  clips,
   fitBudget,
   quote,
   Selection,
@@ -69,8 +70,9 @@ export default function Quote({
           </div>
           {engine?.fal && (
             <small>
-              Makes a new clip from your words. Photos, audio, starting
-              frames and continuing a movie use Movie or Pro.
+              Makes your movie from your words in shots of up to {engine.clip}s
+              each. Photos, audio, starting frames and continuing a movie use
+              Movie or Pro.
             </small>
           )}
           <small>
@@ -143,9 +145,11 @@ export default function Quote({
           </div>
           <small>
             {previous > 0 ? "Existing film " + previous + "s + " : ""}
-            {settings.duration}s · {splitTime(settings.duration).length}{" "}
-            scene(s).{" "}
-            {settings.duration > 45
+            {settings.duration}s ·{" "}
+            {engine?.fal
+              ? clips(settings.duration, settings.videoModel).length + " shot(s)."
+              : splitTime(settings.duration).length + " scene(s). "}
+            {!engine?.fal && settings.duration > 45
               ? "A script links clips up to 45s each using their last frames. Rendering continues in My studio."
               : ""}
           </small>

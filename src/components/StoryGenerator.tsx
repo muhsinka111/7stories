@@ -31,6 +31,7 @@ import {
   videoModels,
   withModel,
   animated,
+  explainer,
   astraPick,
 } from "@/lib/rates";
 import { AvatarStudio, Production, SceneList } from "./Production";
@@ -660,8 +661,13 @@ export default function StoryGenerator({
     setTip("");
     setEnhanceMsg(null);
     setError(null);
+    // A brief about the inside of the body gets a realistic 3D medical look.
+    if (film && explainer(v) && !explainer(facts) && !explainer(style)) {
+      setStyle("Realistic 3D medical render");
+      setTip("I switched to a realistic 3D medical look. Change it in Style.");
+    }
     // A brief that newly asks for a cartoon gets an animated look.
-    if (film && animated(v) && !animated(facts) && !animated(style)) {
+    else if (film && animated(v) && !explainer(v) && !animated(facts) && !animated(style)) {
       setStyle(/anime/i.test(v) ? "anime" : "2D cartoon animation");
       setTip("I switched to a cartoon look. Change it in Style.");
     }
