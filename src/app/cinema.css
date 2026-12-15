@@ -1094,9 +1094,8 @@ body:has(.premiere dialog[open]) {
   mask-image:none;
   object-fit:contain;
   object-position:center;
-  background-image:none!important;
 }
-.bill[data-cut=portrait]>video {right:1.5%}
+.bill[data-cut=portrait]>video {right:1.5%;background-image:none!important}
 .bill[data-cut] .copy {width:44%}
 .bill[data-cut] h1{font-size:clamp(58px,6vw,112px)}
 .bill[data-cut] .featureControls {bottom:18px}

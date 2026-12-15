@@ -8,6 +8,7 @@ RUN npm ci
 
 COPY . .
 
+ARG PUBLIC_SITE_URL
 RUN npm run build
 
 ENV NODE_ENV=production
