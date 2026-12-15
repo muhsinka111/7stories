@@ -34,7 +34,13 @@ export async function remake() {
     "select 1 from seven.renders where owner_id=$1 and payload->>'remake'=$2",
     [owner.id, tag],
   );
-  if (done.rowCount) return console.log("remake already made");
+  if (done.rowCount) {
+    const { rows } = await pool.query(
+      "select r.id,r.cost,jsonb_array_length(r.payload->'parts') as left,length(m.media) as bytes from seven.renders r left join seven.movies m using(id) where r.owner_id=$1 and r.payload->>'remake'=$2",
+      [owner.id, tag],
+    );
+    return console.log("remake status", JSON.stringify(rows));
+  }
   const prompts = shots.map((s) => look + "\n" + s.body);
   const jobs = await Promise.all(
     prompts.map((prompt) =>
