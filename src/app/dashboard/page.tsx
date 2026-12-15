@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import {isOwner,studioSettings} from "@/lib/owner";
 import Dashboard from "@/components/Dashboard";
 
 export const metadata: Metadata = {
@@ -47,5 +48,5 @@ export default async function DashboardPage({
       />
     );
   }
-  return <Dashboard />;
+  return <Dashboard admin={isOwner(u.email)} notice={(await studioSettings()).notice}/>;
 }

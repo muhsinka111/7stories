@@ -75,7 +75,13 @@ export function getSupabaseAdmin() {
 export async function getUserFromToken(token?: string | null) {
   if (!token) return null;
   const { data, error } = await getSupabaseAdmin().auth.getUser(token);
-  return error ? null : data.user;
+  if (error || !data.user) return null;
+  const { pool } = await import("./movies");
+  const account = await pool.query(
+    "select suspended from seven.profiles where id=$1",
+    [data.user.id],
+  );
+  return account.rows[0]?.suspended === false ? data.user : null;
 }
 
 export async function allowRequest(bucket: string, ceiling: number) {

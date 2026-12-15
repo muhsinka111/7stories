@@ -9,7 +9,10 @@ export async function getSessionToken(): Promise<string | null> {
 }
 
 /** Set the session cookie (httpOnly). */
-export async function setSessionCookie(token: string, maxAgeSec = 60 * 60 * 24 * 30) {
+export async function setSessionCookie(
+  token: string,
+  maxAgeSec = 60 * 60 * 24 * 30,
+) {
   const store = await cookies();
   store.set(SESSION_COOKIE, token, {
     httpOnly: true,
@@ -23,5 +26,6 @@ export async function setSessionCookie(token: string, maxAgeSec = 60 * 60 * 24 *
 /** Clear the session cookie. */
 export async function clearSessionCookie() {
   const store = await cookies();
+  store.delete("owner_check");
   store.set(SESSION_COOKIE, "", { httpOnly: true, path: "/", maxAge: 0 });
 }

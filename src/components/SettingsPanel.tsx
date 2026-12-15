@@ -52,15 +52,15 @@ export default function SettingsPanel() {
         </div>
       </div>
 
-      {/* Credits & plan */}
+      <button className="btn btn-ghost mb-6" onClick={async()=>{await fetch("/api/auth/logout",{method:"POST"});location.assign("/login")}}>Sign out</button>
       <div className="card p-6">
         <h3 className="font-bold mb-2">Credits & plan</h3>
         <p className="text-sm text-[--muted] mb-4">
           Every generation uses credits — text costs a few, images and films cost more.
-          Buy a pack or upgrade to a plan for monthly credits.
+          Add credits whenever you need them with a one-time purchase.
         </p>
-        <a href="/credits" className="btn btn-primary justify-center w-full md:w-auto">
-          ⚡ Buy credits & view plans
+        <a href="/dashboard?tab=billing" className="btn btn-primary justify-center w-full md:w-auto">
+          View billing & buy credits
         </a>
       </div>
     </div>

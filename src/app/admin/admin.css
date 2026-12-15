@@ -1,0 +1,166 @@
+.owner26 {
+  max-width: 1160px;
+  margin: auto;
+  padding: 26px clamp(16px, 4vw, 50px) 100px;
+  color: #f5f5f2;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.owner26 header,
+.owner26 nav,
+.toolbar26 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.owner26 header a:first-child {
+  margin-right: auto;
+}
+.owner26 > small,
+.owner26 a {
+  color: #d9ff76;
+  font-size: 13px;
+}
+.owner26 > small {
+  letter-spacing: 2px;
+}
+.owner26 h1 {
+  font-weight: 700;
+  font-size: clamp(34px, 5vw, 58px);
+  letter-spacing: -0.05em;
+}
+.owner26 h2 {
+  font-size: 23px;
+  font-weight: 600;
+  margin: 14px 0;
+}
+.owner26 button,
+.owner26 input:not([type="checkbox"]),
+.owner26 select,
+.owner26 textarea {
+  background: #202124;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid #ffffff14;
+  font: inherit;
+  min-width: 0;
+}
+.owner26 button {
+  cursor: pointer;
+  font-size: 14px;
+}
+.owner26 button:hover {
+  border-color: #ccee72;
+}
+.owner26 button:disabled {
+  opacity: 0.4;
+}
+.owner26 button[aria-pressed="true"],
+.owner26 .lime {
+  background: #dcff7c;
+  color: #181b13;
+  font-weight: 650;
+}
+.owner26 nav {
+  margin: 22px 0;
+  font-size: 14px;
+}
+.owner26 nav button:last-child {
+  margin-left: auto;
+}
+.stats26 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0 32px;
+}
+.owner26 article,
+.owner26 form {
+  background: #151619;
+  padding: 22px;
+  border-radius: 16px;
+  border: 1px solid #ffffff14;
+  margin-bottom: 8px;
+}
+.stats26 article {
+  color: #b3b5b8;
+  font-size: 14px;
+}
+.stats26 strong {
+  display: block;
+  color: white;
+  font-size: 30px;
+}
+.toolbar26 input {
+  flex: 1;
+}
+.owner26 .person26 {
+  display: grid;
+  text-align: left;
+  width: 100%;
+  grid-template-columns: 2.4fr 1fr 0.8fr 1fr 0.8fr;
+  align-items: center;
+  gap: 10px;
+  margin: 5px 0;
+  background: #17181a;
+}
+.person26 small {
+  display: block;
+  color: #aaa;
+  margin-top: 3px;
+}
+.person26 span:last-child,
+.owner26 p[role="status"] {
+  color: #dcff7c;
+}
+.person26 span:not(:first-child),
+.owner26 select {
+  text-transform: capitalize;
+}
+.owner26 form {
+  max-width: 680px;
+}
+.owner26 label {
+  display: block;
+  margin: 20px 0;
+}
+.owner26 label :is(input:not([type="checkbox"]), select, textarea) {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+.owner26 input[type="checkbox"] {
+  accent-color: #dcff7c;
+}
+.owner26 p {
+  margin: 10px 0;
+  color: #babcc2;
+  font-size: 14px;
+}
+@media (max-width: 720px) {
+  .stats26,
+  .owner26 .person26 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .person26 span:first-child {
+    grid-column: 1/-1;
+  }
+  .owner26 article {
+    padding: 14px;
+  }
+  .owner26 nav {
+    gap: 6px;
+  }
+  .owner26 button {
+    padding: 10px;
+  }
+  .toolbar26 {
+    flex-wrap: wrap;
+  }
+  .owner26 header img {
+    width: 95px;
+  }
+}

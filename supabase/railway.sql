@@ -131,3 +131,16 @@ create table if not exists seven.stripe_receipts(
  created_at timestamptz not null default now(), applied_at timestamptz
 );
 create index if not exists stripe_pending_email on seven.stripe_receipts(email_hash) where applied_at is null;
+
+alter table seven.profiles add column if not exists suspended boolean not null default false;
+create table if not exists seven.studio_settings(
+ singleton boolean primary key default true check(singleton),
+ registrations boolean not null default true, notice text not null default '',
+ revision integer not null default 0
+);
+insert into seven.studio_settings(singleton) values(true) on conflict do nothing;
+create table if not exists seven.owner_log(
+ id uuid primary key default gen_random_uuid(), actor uuid not null, target uuid,
+ created_at timestamptz not null default now(), reason text not null, changes jsonb not null
+);
+create index if not exists owner_log_time on seven.owner_log(created_at desc);

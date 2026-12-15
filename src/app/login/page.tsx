@@ -1,11 +1,23 @@
 import { hasSupabase } from "@/lib/supabase";
+import { studioSettings } from "@/lib/owner";
 import Link from "next/link";
 import AuthForm from "@/components/AuthForm";
 
-export const metadata = { robots:{index:false,follow:false}, title: "Sign in — 7stories" };
+export const metadata = {
+  robots: { index: false, follow: false },
+  title: "Sign in — 7stories",
+};
 
 export const dynamic = "force-dynamic";
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ mode?: string; next?: string }>;
+}) {
+  const params = await searchParams;
+  const admin = params.next === "/admin";
+  const open =
+    admin || !hasSupabase() || (await studioSettings()).registrations;
   const enabled = hasSupabase();
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-6 py-16">
@@ -13,7 +25,12 @@ export default function LoginPage() {
         <img src="/logo.svg" width="160" alt="7Stories" />
       </Link>
       {enabled ? (
-        <AuthForm delivery={!!(process.env.RESEND_API_KEY&&process.env.EMAIL_FROM)} />
+        <AuthForm
+          admin={admin}
+          open={open}
+          register={params.mode === "register"}
+          delivery={!!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM)}
+        />
       ) : (
         <div className="card p-8 text-center">
           <h1>Sign-in is not configured yet</h1>

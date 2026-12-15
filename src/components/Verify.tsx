@@ -1,10 +1,14 @@
 "use client";
-import { useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useState, useEffect, useEffectEvent } from "react";
 export default function Verify({
+  admin = false,
   email,
   movies,
   enabled,
 }: {
+  admin?: boolean;
   email: string;
   movies: { id: string; title: string }[];
   enabled: boolean;
@@ -12,7 +16,22 @@ export default function Verify({
   const [code, set] = useState(""),
     [note, say] = useState(""),
     [busy, wait] = useState(false);
+  const [seconds, count] = useState(0);
+  const sendInitial = useEffectEvent(() => void run(true));
+  useEffect(() => {
+    if (!enabled) return;
+    const timer = setTimeout(sendInitial, 100);
+    return () => clearTimeout(timer);
+  }, [enabled]);
+  useEffect(() => {
+    if (seconds > 0) {
+      const t = setTimeout(() => count(seconds - 1), 1000);
+      return () => clearTimeout(t);
+    }
+  }, [seconds]);
   async function run(send: boolean) {
+    if (busy) return;
+    if (send) say("Sending your code…");
     wait(true);
     try {
       const r = await fetch("/api/auth/verify", {
@@ -21,6 +40,7 @@ export default function Verify({
         body: JSON.stringify(send ? { action: "send" } : { code }),
       });
       const d = await r.json();
+      if (d.sent) count(60);
       if (d.verified) location.reload();
       else
         say(
@@ -35,9 +55,15 @@ export default function Verify({
   }
   return (
     <main className="mx-auto max-w-lg p-6 py-16 space-y-5">
-      <a href="/">
-        <img width="160" src="/logo.svg" alt="7Stories" />
-      </a>
+      <Link href="/">
+        <Image
+          width={160}
+          height={46}
+          style={{ height: "auto" }}
+          src="/logo.svg"
+          alt="7Stories"
+        />
+      </Link>
       <form
         className="card p-6 space-y-4"
         onSubmit={(e) => {
@@ -45,18 +71,26 @@ export default function Verify({
           run(false);
         }}
       >
-        <h1 className="font-bold text-3xl">Verify your email</h1>
+        <h1 className="font-bold text-3xl">
+          {admin ? "Confirm owner access" : "Verify your email"}
+        </h1>
         <p className="break-all">{email}</p>
         {enabled ? (
           <>
-            <p>Confirm your address to start creating movies.</p>
+            <p>
+              {admin
+                ? "Enter your email code to unlock admin tools for 30 minutes."
+                : "Enter the code to unlock your movie studio."}
+            </p>
             <button
               type="button"
               className="btn btn-ghost"
-              disabled={busy}
+              disabled={busy || seconds > 0}
               onClick={() => run(true)}
             >
-              Send verification code
+              {seconds
+                ? "Resend in " + seconds + "s"
+                : "Resend verification code"}
             </button>
             <input
               className="w-full p-3"
@@ -65,11 +99,12 @@ export default function Verify({
               inputMode="numeric"
               pattern="[0-9]{6}"
               required
+              maxLength={6}
               value={code}
               onChange={(e) => set(e.target.value)}
             />
             <button className="btn btn-primary" disabled={busy}>
-              Verify & enter studio
+              {admin ? "Unlock owner console" : "Verify & enter studio"}
             </button>
             <p role="status">{note}</p>
           </>
@@ -84,7 +119,7 @@ export default function Verify({
           type="button"
           onClick={async () => {
             await fetch("/api/auth/logout", { method: "POST" });
-            location.assign("/login");
+            location.replace("/login");
           }}
         >
           Sign out

@@ -140,7 +140,7 @@ const DEFAULT_FILTERS: Filters = {
   sort: "newest",
 };
 
-export default function Dashboard() {
+export default function Dashboard({admin,notice}:{admin:boolean;notice:string}) {
   const [library, setLibrary] = useState<SavedStory[]>([]);
   const [authed, setAuthed] = useState(false);
   const [credits, setCredits] = useState<number | null>(null);
@@ -237,6 +237,7 @@ export default function Dashboard() {
           <Clapperboard />
           New project
         </a>
+        {admin&&<a href="/admin"><Settings/>Owner console</a>}
         <a href="/dashboard?tab=remix"><Clapperboard/>Movie Remix</a>
         <a href="/">
           <Compass />
@@ -290,6 +291,7 @@ export default function Dashboard() {
           {!authed && <a href="/login">Sign in</a>}
         </header>
         <div className="desk">
+          {notice&&<p role="status" className="mb-4 rounded-xl p-4 bg-lime-100 text-black break-words">{notice}</p>}
           {view.name === "remix" && <RemixStudio credits={credits} />}
           {view.name === "new" && <StoryGenerator credits={credits} />}
           {view.name === "library" && (

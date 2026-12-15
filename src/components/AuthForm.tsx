@@ -3,9 +3,22 @@
 import { useState } from "react";
 import { useToast } from "@/components/Toast";
 
-export default function AuthForm({ delivery }: { delivery: boolean }) {
+export default function AuthForm({
+  delivery,
+  open,
+  register,
+  admin,
+}: {
+  delivery: boolean;
+  open: boolean;
+  register: boolean;
+  admin: boolean;
+}) {
   const { toast } = useToast();
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [mode, setMode] = useState<"login" | "register">(
+    register && open ? "register" : "login",
+  );
+  const [visible, reveal] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -42,7 +55,9 @@ export default function AuthForm({ delivery }: { delivery: boolean }) {
       );
       const next = new URLSearchParams(location.search).get("next") || "";
       location.assign(
-        next === "/dashboard" || next.startsWith("/dashboard?")
+        next === "/admin" ||
+          next === "/dashboard" ||
+          next.startsWith("/dashboard?")
           ? next
           : "/dashboard",
       );
@@ -60,7 +75,9 @@ export default function AuthForm({ delivery }: { delivery: boolean }) {
       </h1>
       <p className="text-sm text-[--muted] mb-6">
         {mode === "login"
-          ? "Log in to your 7stories studio."
+          ? admin
+            ? "Sign in with the owner email and confirm your access by email."
+            : "Sign in to your 7Stories studio."
           : "Verify your email to unlock 50 starter credits and make a 5-second 480p scene for 40 credits with HappyWan Standard and Astra Direct."}
       </p>
 
@@ -72,6 +89,8 @@ export default function AuthForm({ delivery }: { delivery: boolean }) {
       )}
       <form onSubmit={submit} className="space-y-4">
         <input
+          autoComplete="email"
+          aria-label="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           type="email"
@@ -80,9 +99,11 @@ export default function AuthForm({ delivery }: { delivery: boolean }) {
           className="w-full px-4 py-3"
         />
         <input
+          aria-label="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          type="password"
+          type={visible ? "text" : "password"}
+          maxLength={256}
           required
           minLength={mode === "login" ? 1 : 8}
           autoComplete={mode === "login" ? "current-password" : "new-password"}
@@ -91,6 +112,14 @@ export default function AuthForm({ delivery }: { delivery: boolean }) {
           }
           className="w-full px-4 py-3"
         />
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={visible}
+            onChange={(e) => reveal(e.target.checked)}
+          />
+          Show password
+        </label>
         <button
           disabled={busy}
           className="btn btn-primary w-full justify-center disabled:opacity-60"
@@ -103,16 +132,32 @@ export default function AuthForm({ delivery }: { delivery: boolean }) {
         </button>
       </form>
 
-      {msg && <p className="mt-4 text-sm text-[--accent]">{msg}</p>}
+      {msg && (
+        <p role="alert" className="mt-4 text-sm text-[--accent]">
+          {msg}
+        </p>
+      )}
 
-      <button
-        onClick={() => setMode(mode === "login" ? "register" : "login")}
-        className="mt-5 text-sm text-[--muted] hover:text-[--ink]"
-      >
-        {mode === "login"
-          ? "No account? Create one"
-          : "Have an account? Log in"}
-      </button>
+      {open ? (
+        <button
+          disabled={busy}
+          onClick={() => {
+            reveal(false);
+            setMsg(null);
+            setPassword("");
+            setMode(mode === "login" ? "register" : "login");
+          }}
+          className="mt-5 text-sm text-[--muted] hover:text-[--ink]"
+        >
+          {mode === "login"
+            ? "No account? Create one"
+            : "Have an account? Log in"}
+        </button>
+      ) : (
+        <p className="mt-4">
+          New accounts are paused. Existing members can sign in.
+        </p>
+      )}
     </div>
   );
 }

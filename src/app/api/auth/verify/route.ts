@@ -1,10 +1,12 @@
-import {applyReceipts} from "@/lib/stripeReceipts";
+import { unlock, isOwner } from "@/lib/owner";
+import { applyReceipts } from "@/lib/stripeReceipts";
 import { randomInt, createHmac } from "node:crypto";
 import { getSessionToken } from "@/lib/session";
 import { pool } from "@/lib/movies";
 import { allowRequest, getUserFromToken } from "@/lib/supabase";
 export async function POST(req: Request) {
-  const u = await getUserFromToken(await getSessionToken());
+  const token = await getSessionToken();
+  const u = await getUserFromToken(token);
   const fail = (error: string, status = 400) =>
     Response.json({ error }, { status });
   if (!u?.email) return fail("Sign in again.", 401);
@@ -14,7 +16,15 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   const hash = (code: string) =>
     createHmac("sha256", key)
-      .update(JSON.stringify(["verify", u.id, u.email, code]))
+      .update(
+        JSON.stringify([
+          "verify",
+          u.id,
+          u.email,
+          code,
+          isOwner(u.email) ? token : null,
+        ]),
+      )
       .digest("hex");
   if (body?.action === "send") {
     const { RESEND_API_KEY, EMAIL_FROM } = process.env;
@@ -45,9 +55,13 @@ export async function POST(req: Request) {
       body: JSON.stringify({
         from: EMAIL_FROM,
         to: [u.email],
-        subject: "Verify your 7Stories account",
+        subject: isOwner(u.email)
+          ? "Confirm 7Stories owner access"
+          : "Verify your 7Stories account",
         text:
-          "Your verification code is " +
+          (isOwner(u.email)
+            ? "Your 7Stories owner access code is "
+            : "Your verification code is ") +
           code +
           ". It expires in 10 minutes. Never share this code. If you did not request it, ignore this email.",
       }),
@@ -71,7 +85,10 @@ export async function POST(req: Request) {
  on conflict(user_id) do update set email=excluded.email,verified_at=now()`,
     [u.id, hash(body.code), u.email],
   );
-  if(result.rowCount) await applyReceipts(u.email);
+  if (result.rowCount) {
+    if (isOwner(u.email)) await unlock(token!);
+    await applyReceipts(u.email);
+  }
   return result.rowCount
     ? Response.json({ verified: true })
     : fail("Incorrect or expired code. Request a new one after five attempts.");

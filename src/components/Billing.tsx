@@ -50,7 +50,7 @@ export default function Billing() {
   const rows =
     data?.history.filter(
       (r) =>
-        filter === "All" || (filter === "Orders" ? r.cents > 0 : r.cents <= 0),
+        filter === "All" || (filter === "Orders" ? r.cents > 0 && r.status !== "adjusted" : r.cents <= 0 && r.status !== "adjusted"),
     ) || [];
   const csv = [
     "Date,Status,USD,Credits,Reference",
@@ -76,6 +76,7 @@ export default function Billing() {
       ) : (
         <>
           {message && <p role="status">{message}</p>}
+          <p className="capitalize">{data.account.plan} plan</p>
           <div className="balances7">
             <article>
               <small>Available credits</small>
@@ -150,7 +151,7 @@ export default function Billing() {
                 </small>
               </div>
               <div>
-                {r.cents < 0 ? "−" : r.status === "paid" ? "+" : ""}
+                {r.cents < 0 ? "−" : r.cents > 0 ? "+" : ""}
                 {usd(Math.abs(r.cents))}
                 <small>{Math.abs(r.cents) / 5} credits</small>
               </div>
