@@ -91,23 +91,12 @@ export function namedModel(text: string) {
   ];
   return names.find(([re]) => re.test(text))?.[1];
 }
-// Without a named model, Astra picks one for the kind of scene described.
+// HappyWan is the default. Without a named model, Astra moves off it only for
+// looks HappyWan doesn't make as well: realistic 3D anatomy and cartoons.
 export function suggestModel(text: string) {
   // Realistic 3D medical and science explainers, such as a look inside the body.
   if (explainer(text)) return "kling";
   if (animated(text)) return "pixverse";
-  if (
-    /\b(says?|said|speaks?|talk(s|ing)?|dialogue|conversation|interview|sings?|singing|song|rap(s|ping)?|music video|lip ?sync|podcast|monologue|speech)\b|["“][^"”]{4,}["”]/i.test(
-      text,
-    )
-  )
-    return "seedance";
-  if (
-    /\b(action|chase|fight(s|ing)?|battle|race|racing|sports?|football|soccer|basketball|dance|dancing|stunt|explosion|superhero|parkour|skate|surf(ing)?|crash)\b/i.test(
-      text,
-    )
-  )
-    return "kling";
   return undefined;
 }
 // The model Astra uses: one named in the brief, else one suited to the scene

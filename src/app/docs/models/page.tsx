@@ -29,9 +29,9 @@ export default function Models() {
       />
       <H2>Video engines</H2>
       <P>
-        Astra picks a model for your brief: one you name, such as Kling, or
-        one suited to the scene, like PixVerse for cartoons, Seedance for
-        dialogue, Kling for action and for realistic 3D looks inside the body.
+        Movie is the default. Astra uses a model you name, such as Kling, and
+        picks PixVerse for cartoons and Kling for realistic 3D looks inside the
+        body.
         Choose another in the review at any time. Movie and Pro make films up
         to ten minutes and use your photos, audio and starting frames. The
         other models make films up to two minutes from your words, joined from
