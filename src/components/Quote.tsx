@@ -61,6 +61,9 @@ export default function Quote({
                   onClick={() => change(withModel(settings, key))}
                 >
                   <b>{videoModels[key].label}</b>
+                  {videoModels[key].maker && (
+                    <em>{videoModels[key].maker}</em>
+                  )}
                   <span>
                     {videoModels[key].note} ·{" "}
                     {usd(cents(quote(withModel(settings, key)).motion))}
