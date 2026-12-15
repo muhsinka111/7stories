@@ -1,0 +1,861 @@
+.work.studio28 {
+  --accent: #ffc06b;
+  --muted: #b9aea1;
+  --ink: #fff4dc;
+  --line: #ffffff1c;
+  --amber: #ffc06b;
+  --serif: Fraunces, Georgia, serif;
+  --type: "IBM Plex Mono", monospace;
+  color: #fbefdc;
+  background:
+    radial-gradient(ellipse at 62% -10%, #39291d80, transparent 60%), #100f0e;
+}
+.work.studio28 main,
+.maker28,
+.layout28 > * {
+  min-width: 0;
+}
+.work.studio28 aside {
+  background: #161412;
+  border-color: var(--line);
+}
+.work.studio28 aside .start {
+  background: var(--amber);
+  color: #281806;
+  font: 700 15px var(--serif);
+  text-align: left;
+}
+.work.studio28 aside :is(button, a) {
+  border-radius: 9px;
+}
+.studio28 header {
+  height: 62px;
+  background: #100f0eab;
+  color: #f3dfc2;
+  border-color: var(--line);
+}
+.studio28 header a:last-child {
+  font: 500 12px var(--type);
+  color: var(--amber);
+  border: 1px solid #dfab603d;
+  border-radius: 24px;
+  padding: 7px 12px;
+}
+.studio28 .mast28 {
+  display: none;
+}
+.work.studio28 .desk {
+  max-width: 960px;
+  padding: 30px 36px calc(135px + env(safe-area-inset-bottom));
+}
+.maker28 :is(button, a, summary) {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.maker28 button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.maker28 :focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+.maker28 svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.maker28 .slate28,
+.row28,
+.top28,
+.tools28,
+.pick28,
+.source28,
+.tabs28,
+.dock28 > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.slate28,
+.top28,
+.dock28 > div {
+  justify-content: space-between;
+}
+.slate28 small,
+.row28 small,
+.dock28 small,
+.maker28 .agent24,
+.maker28 .price7 legend {
+  font: 500 11px/1.3 var(--type);
+  letter-spacing: 0.09em;
+  color: #c6aa85;
+}
+.work.studio28 .maker28 h1 {
+  font: 700 clamp(36px, 5vw, 58px)/1.1 var(--serif);
+  letter-spacing: -0.052em;
+  margin: 4px 0;
+}
+.slate28 i,
+.maker28 a:not(.gold28),
+.maker28 .price7 b,
+.maker28 .agent24 span,
+.maker28 .beat25 small {
+  color: var(--amber);
+}
+.maker28 h2 {
+  font: 700 21px/1.15 var(--serif);
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.maker28 h2 em {
+  font: italic 600 18px var(--serif);
+  color: var(--amber);
+}
+.maker28
+  :is(
+    .save28,
+    .tools28 button,
+    .pick28 button,
+    .row28 button,
+    .source28,
+    .gold28
+  ) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.maker28 .save28,
+.tools28 button,
+.pick28 button,
+.source28 {
+  border: 1px solid var(--line);
+  padding: 10px 13px;
+  border-radius: 10px;
+  color: #ecdbc5;
+  background: #ffffff05;
+}
+.maker28
+  :is(
+    .save28,
+    .tools28 button,
+    .pick28 button,
+    .row28 button,
+    .source28
+  ):hover {
+  color: #ffcc85;
+  border-color: #d39154;
+}
+.tabs28 {
+  border-bottom: 1px solid var(--line);
+  gap: 25px;
+  margin: 10px 0 20px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.maker28 .tabs28 :is(a, button) {
+  position: relative;
+  flex: none;
+  font: 700 16px var(--serif);
+  color: #bdafa0;
+  padding: 12px 0;
+}
+.maker28 .tabs28 a {
+  margin-left: auto;
+}
+.tabs28 button[aria-pressed="true"] {
+  color: var(--amber) !important;
+  box-shadow: inset 0 -2px var(--amber);
+}
+.layout28 {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.composer28 {
+  background: linear-gradient(138deg, #2b251f, #1a1816 65%);
+  border-radius: 21px;
+  border: 1px solid #cdac813d;
+  box-shadow:
+    0 18px 50px #0003,
+    inset 0 1px #ffffff0a;
+}
+.chat28 {
+  padding: 22px 24px 17px;
+}
+.row28 small:last-child,
+.row28 > button:first-of-type:not(:first-child),
+.row28 a,
+.row28 .send28 {
+  margin-left: auto;
+}
+.star28,
+.pipeline28 span {
+  display: grid;
+  place-items: center;
+  color: #ffca7d;
+  border: 1px solid #ffc88059;
+  background: #ffbb5814;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+}
+.chat28 > p {
+  font: italic 600 20px/1.35 var(--serif);
+  letter-spacing: -0.02em;
+  margin: 13px 0;
+  color: #efddc5;
+}
+.message28 {
+  background: #100f0ee6;
+  border: 1px solid #ffffff24;
+  border-radius: 15px;
+  padding: 14px;
+}
+.message28:focus-within {
+  border-color: #f3b46799;
+  box-shadow: 0 0 0 3px #ffbd6012;
+}
+.maker28 .message28 textarea {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  font:
+    400 17px/1.55 Georgia,
+    serif;
+  background: none;
+  color: #fff1da;
+  border: 0;
+  outline: none;
+  padding: 0;
+  min-height: 74px;
+}
+.message28 textarea::placeholder {
+  color: #a1988b;
+}
+.message28 .row28 {
+  padding-top: 10px;
+  color: #e2c6a4;
+}
+.message28 .row28 button {
+  min-height: 34px;
+}
+.message28 .row28 .send28 {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--amber);
+  color: #211305;
+}
+.tools28,
+.pick28 {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.tools28 {
+  margin-top: 14px;
+}
+.tools28 button {
+  padding: 9px 12px;
+}
+.tools28 svg,
+.options28 svg {
+  color: #efba78;
+}
+.options28 {
+  border-top: 1px solid var(--line);
+  background: #0002;
+  padding: 15px 24px 20px;
+  border-radius: 0 0 21px 21px;
+}
+.options28 h2 {
+  font-size: 18px;
+}
+.options28 .row28 button {
+  color: #efbf83;
+  text-transform: capitalize;
+}
+.pick28 {
+  margin-top: 12px;
+}
+.pick28 button {
+  font: 500 12px var(--type);
+  flex: auto;
+  background: #302a23;
+}
+.show28 {
+  min-width: 0;
+  padding: 0 3px;
+}
+.show28 .row28 {
+  gap: 6px;
+}
+.show28 h2 {
+  font-size: 18px;
+}
+.show28 small {
+  margin-left: 8px;
+  font-size: 10px;
+}
+.show28 .row28 button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+.reel28,
+.looks28 {
+  display: flex;
+  gap: 10px;
+  overflow: auto;
+  padding: 10px 2px;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.reel28 button,
+.looks28 button {
+  position: relative;
+  flex: none;
+  width: 104px;
+  scroll-snap-align: start;
+  text-align: left;
+}
+.reel28 img,
+.looks28 img,
+.source28 img {
+  width: 100%;
+  height: 62px;
+  object-fit: cover;
+  border-radius: 9px;
+  filter: saturate(0.87);
+}
+.reel28 button:is(:hover, [aria-pressed="true"]) img,
+.looks28 button[aria-pressed="true"] img {
+  outline: 2px solid var(--amber);
+}
+.reel28 button span,
+.looks28 button span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: #c9bdae;
+  margin-top: 6px;
+}
+.reel28 svg {
+  position: absolute;
+  top: 32px;
+  left: 6px;
+  background: #14100db0;
+  padding: 5px;
+  border-radius: 50%;
+  height: 23px;
+  width: 23px;
+}
+.maker28 .source28 {
+  margin-bottom: 10px;
+  max-width: 100%;
+  padding: 6px 12px 6px 6px;
+}
+.source28 img {
+  width: 70px;
+  height: 43px;
+}
+.dock28 {
+  position: fixed;
+  z-index: 4;
+  bottom: 0;
+  left: 225px;
+  right: 0;
+  border-top: 1px solid #e5b37c33;
+  background: #181613f5;
+  backdrop-filter: blur(22px);
+  box-shadow: 0 -8px 32px #0003;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.dock28 > div {
+  max-width: 960px;
+  padding: 16px 36px;
+  margin: auto;
+}
+.dock28 button:first-child {
+  text-align: left;
+}
+.dock28 b {
+  font: 700 21px var(--serif);
+  letter-spacing: -0.03em;
+}
+.dock28 small {
+  display: block;
+  margin-top: 4px;
+  letter-spacing: 0;
+}
+.maker28 .gold28 {
+  background: linear-gradient(#ffd68e, #f0ab57);
+  color: #281807;
+  border-radius: 12px;
+  min-height: 51px;
+  font: 700 18px var(--serif);
+  letter-spacing: -0.02em;
+  padding: 12px 25px;
+  box-shadow:
+    0 3px 0 #a16730,
+    0 6px 20px #efad5120;
+  border: 1px solid #ffdd99;
+}
+.gold28:hover {
+  filter: brightness(1.08);
+}
+body:has(.sheet28[open]) {
+  overflow: hidden;
+}
+.sheet28 {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  color: #f6e9d9;
+  background: #1b1917;
+  border: 1px solid #dec6a444;
+  width: min(580px, 95vw);
+  max-width: 100vw;
+  max-height: 90dvh;
+  overflow: auto;
+  border-radius: 22px;
+  box-shadow: 0 24px 96px #000c;
+  font-size: 14px;
+  overscroll-behavior: contain;
+}
+.sheet28::backdrop {
+  background: #060504bd;
+  backdrop-filter: blur(7px);
+}
+.sheet28[open] {
+  animation: rise28 0.25s ease-out;
+}
+@keyframes rise28 {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+}
+.top28,
+.action28 {
+  background: #201d19;
+  position: sticky;
+  z-index: 3;
+  padding: 16px 20px;
+}
+.top28 {
+  top: 0;
+  border-bottom: 1px solid var(--line);
+}
+.top28 button {
+  background: #ffffff0c;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+}
+.action28 {
+  bottom: 0;
+  border-top: 1px solid var(--line);
+  padding-bottom: calc(18px + env(safe-area-inset-bottom));
+}
+.action28 .gold28 {
+  width: 100%;
+}
+.action28 .row28 {
+  margin-bottom: 9px;
+}
+.inside28 {
+  padding: 18px 20px;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.inside28 p {
+  color: #cfc1b2;
+  line-height: 1.55;
+}
+.inside28 .brief28 {
+  padding: 14px;
+  background: #100f0d;
+  border-radius: 12px;
+  white-space: pre-line;
+  max-height: 128px;
+  overflow: auto;
+  font:
+    17px/1.45 Georgia,
+    serif;
+}
+.inside28 :is(input:not([type="file"], [type="checkbox"]), textarea, select) {
+  max-width: 100%;
+  min-width: 0;
+  border-radius: 10px;
+  background: #11100f;
+  color: #f7ead4;
+  border: 1px solid #ffffff29;
+  font-size: 16px;
+}
+.inside28 .flex {
+  flex-wrap: wrap;
+}
+.inside28 .grid {
+  grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+}
+.inside28 .mix25 {
+  padding: 0;
+  width: 100%;
+}
+.maker28 .inside28 :is(.price7, .astra7, .avatar24, .fold21, .pick7) {
+  background: #141311;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 13px;
+  color: #f0e3d3;
+  min-width: 0;
+}
+.inside28 .price7 .engines7 button[aria-pressed="true"],
+.inside28 .border-2,
+.inside28 .mix25 .go25,
+.inside28 .preset7 button[aria-pressed="true"] {
+  background: #ffaa341a;
+  border-color: #e8af61;
+  color: var(--amber);
+}
+.inside28 .price7 .engines7 span {
+  color: #c8b7a2;
+}
+.inside28 .budget22 b,
+.inside28 .budget22 a,
+.inside28 .agent24,
+.inside28 .astra7 strong {
+  color: var(--amber);
+}
+.maker28 .finished28 {
+  position: static;
+  margin-top: 18px;
+}
+.pipeline28 {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+.pipeline28 > div {
+  position: relative;
+  flex: 1;
+  font: 500 10px var(--type);
+  text-align: center;
+  color: #ad9f91;
+}
+.pipeline28 > div:not(:last-child):after {
+  content: "";
+  position: absolute;
+  height: 2px;
+  left: calc(50% + 19px);
+  width: calc(100% - 34px);
+  top: 18px;
+  background: linear-gradient(90deg, #59452a, #ffc46a, #59452a);
+  background-size: 200%;
+  animation: wire28 1.2s linear infinite;
+}
+.pipeline28 span {
+  margin: 0 auto 8px;
+  opacity: 0.5;
+}
+.pipeline28 [data-lit="true"] span {
+  box-shadow: 0 0 20px #ffbc5138;
+  opacity: 1;
+  color: #211608;
+  background: #ffc373;
+}
+@keyframes wire28 {
+  to {
+    background-position: -200%;
+  }
+}
+.pulse28 {
+  color: var(--amber);
+  padding: 22px 0;
+  text-align: center;
+  font: 700 20px var(--serif);
+}
+.error28 {
+  margin: 14px;
+  padding: 10px 14px;
+  background: #502c2055;
+  border-radius: 10px;
+  color: #ffbd9e;
+}
+@media (max-width: 850px) {
+  .work.studio28 .desk {
+    padding: 18px 15px calc(120px + env(safe-area-inset-bottom));
+  }
+  .studio28 header {
+    height: 56px;
+    padding: 0 15px;
+  }
+  .work.studio28 header .mast28:first-of-type {
+    display: block;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .mast28 img {
+    width: 94px;
+  }
+  .crumb28 {
+    display: none;
+  }
+  .work.studio28 aside.visibleMenu {
+    top: 56px;
+    box-shadow: 12px 18px 50px #000b;
+  }
+  .dock28 {
+    left: 0;
+  }
+  .dock28 > div {
+    padding: 13px 15px 16px;
+  }
+}
+@media (max-width: 570px) {
+  .slate28 small {
+    font-size: 9px;
+  }
+  .work.studio28 .maker28 h1 {
+    font-size: clamp(28px, 8.9vw, 38px);
+  }
+  .maker28 .save28 {
+    font-size: 12px;
+    padding: 9px 10px;
+  }
+  .tabs28 {
+    gap: 0;
+    justify-content: space-between;
+    margin: 3px 0 13px;
+  }
+  .maker28 .tabs28 :is(a, button) {
+    font-size: clamp(12px, 3.5vw, 16px);
+    padding: 10px 1px;
+  }
+  .maker28 .tabs28 a {
+    margin: 0;
+  }
+  .chat28,
+  .options28 {
+    padding: 14px;
+  }
+  .chat28 > p {
+    font-size: 17px;
+    margin: 10px 0;
+  }
+  .star28 {
+    width: 31px;
+    height: 31px;
+  }
+  .message28 {
+    padding: 11px;
+  }
+  .maker28 .message28 textarea {
+    font-size: 16px;
+    height: 82px;
+  }
+  .tools28 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .maker28 .tools28 button {
+    padding: 8px 3px;
+    font-size: 12px;
+  }
+  .options28 .row28 button {
+    font-size: 12px;
+  }
+  .pick28 {
+    gap: 5px;
+    margin-top: 10px;
+  }
+  .maker28 .pick28 button {
+    font-size: 11px;
+    padding: 10px 5px;
+    gap: 4px;
+  }
+  .pick28 svg {
+    width: 14px;
+  }
+  .layout28 {
+    gap: 15px;
+  }
+  .reel28 button {
+    width: 83px;
+  }
+  .reel28 img {
+    height: 52px;
+  }
+  .reel28 button span {
+    font-size: 11px;
+  }
+  .reel28 svg {
+    top: 26px;
+  }
+  .dock28 b {
+    font-size: 17px;
+  }
+  .dock28 small {
+    font-size: 10px;
+  }
+  .maker28 .gold28 {
+    font-size: 16px;
+    padding: 10px 13px;
+    min-height: 48px;
+  }
+  .sheet28 {
+    margin: auto auto 0;
+    width: 100%;
+    border-radius: 20px 20px 0 0;
+    max-height: 92dvh;
+  }
+  .top28,
+  .inside28,
+  .action28 {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .inside28 .price7 .engines7 button {
+    padding: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet28[open],
+  .pipeline28 > div:after {
+    animation: none;
+  }
+}
+.maker28 .gold28 svg {
+  color: inherit;
+}
+.maker28 .quick28 {
+  color: var(--amber);
+  font-weight: 600;
+  margin: 0 0 10px;
+  text-decoration: underline;
+}
+.maker28 .mini28 {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  position: fixed;
+  z-index: 5;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #241e18;
+}
+.maker28 .mini28 .gold28 {
+  font-size: 15px;
+}
+.maker28 .show28 h2 small {
+  margin-left: 9px;
+}
+.maker28 .show28 .row28 h2 {
+  display: flex;
+  align-items: center;
+}
+.maker28 .chat28 .row28 > small {
+  margin-left: auto;
+}
+.maker28 .chat28 textarea {
+  resize: none;
+}
+.maker28 .options28 .row28 button {
+  max-width: 60%;
+  text-align: right;
+}
+.maker28 .studio24 h3 {
+  font-family: var(--serif);
+}
+.maker28 .action28 .gold28 {
+  font-size: 16px;
+}
+.studio28 header .crumb28 {
+  font-family: var(--type);
+  font-size: 12px;
+}
+.maker28 .sheet28 .inside28 .ask7 button,
+.maker28 .mix25 .go25 {
+  color: #221609;
+  background: var(--amber);
+}
+.maker28 .row28 .send28:hover {
+  color: black;
+  background: #ffe3a5;
+}
+.maker28 .price7 .engines7 button {
+  background: #1b1917;
+  border-color: #d4bfa737;
+}
+.maker28 .price7 .engines7 button[aria-pressed="true"] {
+  background: #342719;
+  border-color: #eab465;
+}
+.maker28 .price7 .preset7 button[aria-pressed="true"] {
+  color: #221609;
+  background: var(--amber);
+}
+@media (max-width: 570px) {
+  .maker28 .slate28 small {
+    display: none;
+  }
+  .work.studio28 .desk {
+    padding-top: 12px;
+  }
+  .options28 {
+    padding-top: 11px;
+    padding-bottom: 11px;
+  }
+  .maker28 .chat28 > p {
+    margin: 9px 0;
+  }
+  .maker28 .message28 textarea {
+    height: 74px;
+  }
+  .maker28 .gold28 {
+    font-size: 16px;
+  }
+  .maker28 .save28 {
+    flex-shrink: 0;
+  }
+  .maker28 .options28 .row28 button {
+    font-size: 11px;
+  }
+  .maker28 .reel28 {
+    padding-top: 6px;
+  }
+}
+@media (max-width: 360px) {
+  .maker28 .pick28 button svg {
+    display: none;
+  }
+  .maker28 .tools28 button {
+    font-size: 11px;
+  }
+  .maker28 .save28 svg {
+    display: none;
+  }
+  .maker28 .gold28 {
+    font-size: 14px;
+    padding: 10px;
+  }
+  .maker28 .tabs28 a {
+    font-size: 12px;
+  }
+}

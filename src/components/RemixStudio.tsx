@@ -15,13 +15,32 @@ import { preparePhotos } from "@/lib/photos";
 import { preview, quote, usd } from "@/lib/rates";
 import { render, RenderMovie } from "@/lib/render";
 import type { GeneratedStory } from "@/lib/story";
-import Quote from "./Quote";
+import {
+  Showcase,
+  Order,
+  Sheet,
+  Slate,
+  Process,
+  detectTime,
+} from "./StudioKit";
+import {
+  Sparkles,
+  Paperclip,
+  ArrowUp,
+  ScanFace,
+  Video,
+  Clapperboard,
+} from "lucide-react";
 import Downloads from "./Downloads";
 import { Production } from "./Production";
 import { ExtendMovie } from "./RenderShelf";
 import "./remix.css";
 
 export default function RemixStudio({ credits }: { credits: number | null }) {
+  const [panel, sheet] = useState(""),
+    [issue, report] = useState(""),
+    [manual, setManual] = useState(false);
+  const input = useRef<HTMLTextAreaElement>(null);
   const [id, select] = useState(""),
     [link, setLink] = useState(""),
     [url, setUrl] = useState(""),
@@ -49,7 +68,7 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
     next = mode === "Continue",
     cast = next ? [] : photos;
   const context = [
-    mode + ". " + modes[mode],
+    !manual && mode + ". " + modes[mode],
     style,
     idea.trim(),
     !next && film
@@ -62,12 +81,15 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
   const [freeDraft, markFree] = useState(false);
   const needsBrief =
     freeDraft && !film && !!source?.last && !next && !idea.trim();
-  const authorized = rights || (!!film && !cast.length);
+  const authorized = rights || ((!!film || manual) && !cast.length);
   function reset() {
     scan.current?.abort();
     if (blob.current) URL.revokeObjectURL(blob.current);
     blob.current = "";
     edit([]);
+    report("");
+    setManual(false);
+    markFree(false);
     setSource(undefined);
     setUrl("");
     setSocial(undefined);
@@ -78,19 +100,25 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
     wait("");
   }
   async function open(input: File | string, gallery = "") {
+    if (board.length && !confirm("Replace this storyboard with a new source?"))
+      return;
+    sheet("");
     reset();
     select(gallery);
+    if (next) setMode("Remake");
     const controller = new AbortController();
     scan.current = controller;
     const signal = controller.signal;
     try {
       let video = "";
-      wait("Finding scene changes…");
+      wait(gallery ? "Opening storyboard…" : "Finding scene changes…");
       if (typeof input === "string") {
         if (!gallery) {
           const embed = socialPreview(input);
           if (embed) {
             setSocial(embed);
+            sheet("Source movie");
+            setMode("Remake");
             return;
           }
           const address = new URL(input);
@@ -119,12 +147,28 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
         video ||= input;
       } else video = blob.current = URL.createObjectURL(input);
       setUrl(video);
-      const result = await scanMovie(video, signal);
+      const result: Source = gallery
+        ? await fetch("/boards/" + encodeURIComponent(gallery) + ".json", {
+            signal,
+          }).then((r) => {
+            if (!r.ok) throw Error("No storyboard");
+            return r.json();
+          })
+        : await scanMovie(video, signal);
       if (!signal.aborted) setSource(result);
     } catch (e) {
       if (!signal.aborted) {
         setUrl("");
-        fail(e instanceof Error ? e.message : "Try uploading a file.");
+        select("");
+        setMode("Remake");
+        report(
+          (gallery
+            ? "The gallery preview couldn't load."
+            : e instanceof Error
+              ? e.message
+              : "Could not open this clip.") +
+            " You can still make a movie from your description.",
+        );
       }
     } finally {
       if (!signal.aborted) wait("");
@@ -153,6 +197,7 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
   }, []);
   function show(beats: Beat[]) {
     edit(beats);
+    sheet("Storyboard");
     setTimeout(
       () =>
         review.current?.scrollIntoView({ block: "start", behavior: "smooth" }),
@@ -196,6 +241,7 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
   }
   async function generate() {
     if (!source || !authorized || busy || !board.length) return;
+    window.scrollTo({ top: 0 });
     wait("Rendering");
     fail("");
     update(undefined);
@@ -227,16 +273,23 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
   }
   if (busy === "Rendering")
     return (
-      <Production
-        movie={movie}
-        brief={context}
-        photos={cast}
-        estimate={price}
-      />
+      <div className="maker28">
+        <Process label="Making your movie" stage={movie ? 2 : 1} live={!!movie}>
+          <Production
+            movie={movie}
+            brief={context}
+            photos={cast}
+            estimate={price}
+          />
+        </Process>
+      </div>
     );
   if (story && movie)
     return (
-      <div className="mix25">
+      <div className="maker28 mix25">
+        <a className="save28" href="/dashboard?create=video">
+          Create a new movie
+        </a>
         <h1>{story.title}</h1>
         <video controls playsInline src={"/api/movie?id=" + movie.id} />
         <Downloads story={story} />
@@ -266,17 +319,281 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
       ((board[i]?.at ?? source!.duration) / source!.duration) *
       settings.duration
     ).toFixed(2);
+
+  const close = () => sheet("");
+  const updateIdea = (v: string) => {
+    const n = detectTime(v);
+    if (n && n !== detectTime(idea)) change({ ...settings, duration: n });
+    write(v);
+    fail("");
+  };
+  function build(reviewOnly: boolean) {
+    fail("");
+    if (!source) {
+      if (!idea.trim()) {
+        input.current?.focus();
+        fail("Add an idea or choose a movie to start.");
+        return;
+      }
+      if (next) setMode("Remake");
+      setManual(true);
+      setSource({
+        duration: 1,
+        ratio: "16:9",
+        last: "",
+        ending: "",
+        beats: [{ at: 0, image: "", look: "Your idea", direction: "" }],
+      });
+      edit([
+        {
+          at: 0,
+          image: "",
+          look: "Your idea",
+          direction:
+            "Follow the director’s notes, establish the scene, then finish on a close-up.",
+        },
+      ]);
+    } else if (!board.length) {
+      markFree(true);
+      edit(
+        source.beats.map((b, i) => ({
+          ...b,
+          direction:
+            b.direction ||
+            b.look +
+              ". " +
+              (i === 0
+                ? "Open wide on the action."
+                : i === source.beats.length - 1
+                  ? "Close on the reveal."
+                  : "Track the subject in motion."),
+        })),
+      );
+    }
+    sheet(reviewOnly ? "Review" : "Storyboard");
+  }
+  const reason =
+    !source || needsBrief || (manual && !idea.trim())
+      ? "Add your idea"
+      : !authorized
+        ? "Check permissions"
+        : !board.length || board.some((b) => !b.direction.trim())
+          ? "Complete storyboard"
+          : undefined;
+  const permission = ((!film && !manual) || !!cast.length) && (
+    <label className="permit28">
+      <input
+        type="checkbox"
+        checked={rights}
+        onChange={(e) => allow(e.target.checked)}
+      />{" "}
+      I have permission to use these references and likenesses.
+    </label>
+  );
+  const done = (
+    <button className="gold28" onClick={close}>
+      Done
+    </button>
+  );
   return (
-    <div className="mix25">
-      <small>7STORIES &nbsp; / &nbsp; ASTRA</small>
-      <h1>Movie Remix</h1>
-      <p>
-        Choose a reference. Direct your version. Review every scene before
-        rendering.
-      </p>
-      <fieldset disabled={!!busy || !!board.length} className="mixgrid25">
-        <section>
-          <h2>01 &nbsp; Source movie</h2>
+    <div className="maker28">
+      <Slate title="Movie remix">
+        <a
+          className="save28"
+          onClick={() => {
+            sessionStorage.setItem("own28", idea);
+          }}
+          href={
+            "/dashboard?create=video&from=remix&duration=" +
+            settings.duration +
+            "&resolution=" +
+            settings.resolution +
+            "&videoModel=" +
+            settings.videoModel
+          }
+        >
+          Create my own ↗
+        </a>
+      </Slate>
+      <nav className="tabs28">
+        {(Object.keys(modes) as Mode[]).map((m) => (
+          <button
+            key={m}
+            disabled={m === "Continue" && !source?.last}
+            aria-pressed={mode === m}
+            onClick={() => {
+              if (m !== mode && board.length) {
+                if (!confirm("Discard storyboard edits and switch modes?"))
+                  return;
+                edit([]);
+              }
+              setMode(m);
+            }}
+          >
+            {m}
+          </button>
+        ))}
+      </nav>
+      <div className="layout28">
+        <div className="composer28">
+          <div className="chat28">
+            <div className="row28">
+              <span className="star28">
+                <Sparkles />
+              </span>
+              <h2>
+                Astra <em>6.3</em>
+              </h2>
+              <small>DIRECTOR</small>
+            </div>
+            <p>
+              {!source || manual
+                ? "Choose a film or describe your own movie."
+                : modes[mode]}
+            </p>
+            <div className="message28">
+              <textarea
+                aria-label="Message Astra"
+                ref={input}
+                rows={4}
+                maxLength={300}
+                value={idea}
+                onChange={(e) => updateIdea(e.target.value)}
+                placeholder={
+                  next
+                    ? "What happens after the last frame?"
+                    : "Give the lead a new identity and set the story in 1920s Paris. Make it 15 seconds…"
+                }
+              />
+              <div className="row28">
+                <button onClick={() => sheet("Source movie")}>
+                  <Paperclip />
+                  Upload or link
+                </button>
+                <button
+                  aria-label="Plan with Astra"
+                  className="send28"
+                  onClick={() => build(false)}
+                >
+                  <ArrowUp />
+                </button>
+              </div>
+            </div>
+            <div className="tools28">
+              <button onClick={() => sheet("Cast & style")}>
+                <ScanFace />
+                Cast & style{photos.length ? " · " + photos.length : ""}
+              </button>
+              <button
+                onClick={() => (source ? sheet("Storyboard") : build(false))}
+              >
+                <Clapperboard />
+                Storyboard{board.length ? " · " + board.length : ""}
+              </button>
+            </div>
+          </div>
+          {issue && (
+            <p role="status" className="error28">
+              {issue}
+            </p>
+          )}
+          {error && (
+            <p role="alert" className="error28">
+              {error}
+            </p>
+          )}
+          <div className="options28">
+            <div className="row28">
+              <h2>Production</h2>
+              <button onClick={() => sheet("Cast & style")}>{style} ↗</button>
+            </div>
+            <Order
+              directOnly
+              settings={settings}
+              change={change}
+              disabled={!!busy}
+              balance={credits}
+              open={() => {
+                if (!source && !idea.trim()) {
+                  sheet("Review");
+                  return;
+                }
+                build(true);
+              }}
+              review={panel === "Review"}
+              close={() => {
+                close();
+                if (!source || needsBrief || (manual && !idea.trim()))
+                  input.current?.focus();
+                else if (board.some((b) => !b.direction.trim()))
+                  sheet("Storyboard");
+              }}
+              reason={reason}
+              onConfirm={() => {
+                close();
+                void generate();
+              }}
+            >
+              <p className="brief28">
+                {idea ||
+                  film?.description ||
+                  "Describe your movie or select a reference first."}
+              </p>
+              {source && (
+                <>
+                  <p>
+                    {manual ? "Prompt only" : mode} · {style} · {source.ratio}
+                  </p>
+                  <button
+                    className="save28"
+                    onClick={() => sheet("Storyboard")}
+                  >
+                    Edit {board.length} shots →
+                  </button>
+                  {permission}
+                  <p>
+                    {next
+                      ? "Uses the final frame as the starting point."
+                      : "Wan uses your scene directions and any cast photos. Timing and likeness may vary."}
+                  </p>
+                </>
+              )}
+            </Order>
+          </div>
+          {receipt && <p>{receipt}</p>}
+        </div>
+        <div>
+          <Showcase
+            remix
+            sample={id || undefined}
+            src={url || undefined}
+            label={url && !id ? "Uploaded reference" : undefined}
+            onPick={(v) => open("/films/" + v + ".mp4", v)}
+          />
+          {source && !manual && (
+            <div className="row28">
+              <small>
+                {source.beats.length} BEATS · {source.ratio}
+              </small>
+              <button onClick={() => sheet("Storyboard")}>
+                View storyboard →
+              </button>
+            </div>
+          )}
+          {social && (
+            <button className="save28" onClick={() => sheet("Source movie")}>
+              Open {social.name} preview & notes
+            </button>
+          )}
+        </div>
+      </div>
+      <Sheet
+        open={panel === "Source movie"}
+        title="Source movie"
+        close={close}
+        action={done}
+      >
+        <div className="mix25">
           <select
             aria-label="Gallery movie"
             value={id}
@@ -316,9 +633,6 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
               }}
             />
           </label>
-          {url && (
-            <video src={url} controls playsInline crossOrigin="anonymous" />
-          )}
           {social && (
             <>
               <iframe
@@ -339,6 +653,7 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
                 onChange={(e) => {
                   setNotes(e.target.value);
                   setSource(undefined);
+                  edit([]);
                 }}
               />
               <button
@@ -349,6 +664,9 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
                 }
                 onClick={() => {
                   if (next) setMode("Remake");
+                  setManual(false);
+                  edit([]);
+                  close();
                   setSource({
                     duration: lines.length,
                     last: "",
@@ -373,40 +691,17 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
               YouTube, Instagram and TikTok support previews and manual notes.
             </p>
           )}
-          {source && (
-            <>
-              <p>
-                {source.last
-                  ? source.duration.toFixed(1) + "s"
-                  : "Manual timing"}{" "}
-                · {source.ratio} · {source.beats.length} beats
-              </p>
-              <div className="strip25">
-                {source.beats.map(
-                  (b, i) =>
-                    b.image && (
-                      <img key={i} src={b.image} alt={"Beat " + (i + 1)} />
-                    ),
-                )}
-              </div>
-            </>
-          )}
-        </section>
-        <section>
-          <h2>02 &nbsp; Creative direction</h2>
-          <div className="modes25">
-            {(Object.keys(modes) as Mode[]).map((m) => (
-              <button
-                key={m}
-                disabled={m === "Continue" && !!social}
-                aria-pressed={m === mode}
-                onClick={() => setMode(m)}
-              >
-                <strong>{m}</strong>
-                {modes[m]}
-              </button>
-            ))}
-          </div>
+
+          {issue && <p>{issue}</p>}
+        </div>
+      </Sheet>
+      <Sheet
+        open={panel === "Cast & style"}
+        title="Cast & style"
+        close={close}
+        action={done}
+      >
+        <div className="mix25">
           <label>
             Visual style
             <select value={style} onChange={(e) => setStyle(e.target.value)}>
@@ -423,20 +718,6 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
                 <option key={v}>{v}</option>
               ))}
             </select>
-          </label>
-          <label>
-            Director’s notes
-            <textarea
-              rows={3}
-              maxLength={300}
-              value={idea}
-              onChange={(e) => write(e.target.value)}
-              placeholder={
-                next
-                  ? "What happens after the last frame?"
-                  : "Describe your cast, location, action and new dialogue…"
-              }
-            />
           </label>
           {next ? (
             <p>
@@ -483,182 +764,163 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
               </div>
             </>
           )}
-        </section>
-      </fieldset>
-      {source && (
-        <section ref={review}>
-          <h2>03 &nbsp; Storyboard</h2>
-          {(!film || !!cast.length) && (
-            <label>
-              <input
-                type="checkbox"
-                checked={rights}
-                onChange={(e) => allow(e.target.checked)}
-              />{" "}
-              I have permission to use these references and likenesses.
-            </label>
-          )}
-          {!board.length ? (
-            <>
-              <p>
-                Start free with{" "}
-                {source.last ? "timing and lighting cues" : "your notes"}.{" "}
-                {source.last &&
-                  "For scene descriptions and suggested camera moves, send sampled stills and notes to Astra. Source audio is excluded."}
-              </p>
-              <div className="row25">
-                <button
-                  disabled={!!busy}
-                  onClick={() => {
-                    markFree(true);
-                    show(
-                      source.beats.map((b, i) => ({
-                        ...b,
-                        direction:
-                          b.direction ||
-                          [
-                            b.look,
-                            i === 0
-                              ? "Open wide on the action."
-                              : i === source.beats.length - 1
-                                ? "Close on the reveal."
-                                : "Track the subject in motion.",
-                          ].join(". "),
-                      })),
-                    );
-                  }}
-                >
-                  Build free storyboard
-                </button>
-                {!!source.last && (
-                  <button
-                    className="go25"
-                    disabled={
-                      !!busy ||
-                      !authorized ||
-                      credits == null ||
-                      credits * 5 < analysis
-                    }
-                    onClick={analyze}
-                  >
-                    Analyze with Astra · up to {analysis / 5} credits
-                  </button>
-                )}
-              </div>
-            </>
-          ) : (
-            <>
-              <p>
-                {mode} · {style} · {source.ratio}
-              </p>
-              {!next && film && <p>{film.description}</p>}
-              <label>
-                Final direction
-                <textarea
-                  value={idea}
-                  onChange={(e) => write(e.target.value)}
-                  maxLength={300}
-                  placeholder="Who is in your movie and what happens?"
-                />
-              </label>
-              {next && (
+        </div>
+      </Sheet>
+      <Sheet
+        open={panel === "Storyboard"}
+        title="Storyboard"
+        close={close}
+        action={done}
+      >
+        <div className="mix25">
+          {source && (
+            <div ref={review}>
+              {source && (
                 <>
-                  <p>Opening frame</p>
-                  <img width="160" alt="Opening frame" src={source.ending} />
+                  <p>
+                    {source.last
+                      ? source.duration.toFixed(1) + "s"
+                      : "Manual timing"}{" "}
+                    · {source.ratio} · {source.beats.length} beats
+                  </p>
+                  <div className="strip25">
+                    {source.beats.map(
+                      (b, i) =>
+                        b.image && (
+                          <img key={i} src={b.image} alt={"Beat " + (i + 1)} />
+                        ),
+                    )}
+                  </div>
                 </>
               )}
-              {board.map((b, i) => (
-                <div key={i} className="beat25">
-                  <div>
-                    {!next && b.image && (
-                      <img src={b.image} alt={"Reference " + (i + 1)} />
+
+              {permission}
+              {!board.length ? (
+                <>
+                  <p>
+                    Start free with{" "}
+                    {source.last ? "timing and lighting cues" : "your notes"}.{" "}
+                    {source.last &&
+                      "For scene descriptions and suggested camera moves, send sampled stills and notes to Astra. Source audio is excluded."}
+                  </p>
+                  <div className="row25">
+                    <button
+                      disabled={!!busy}
+                      onClick={() => {
+                        markFree(true);
+                        show(
+                          source.beats.map((b, i) => ({
+                            ...b,
+                            direction:
+                              b.direction ||
+                              [
+                                b.look,
+                                i === 0
+                                  ? "Open wide on the action."
+                                  : i === source.beats.length - 1
+                                    ? "Close on the reveal."
+                                    : "Track the subject in motion.",
+                              ].join(". "),
+                          })),
+                        );
+                      }}
+                    >
+                      Build free storyboard
+                    </button>
+                    {!!source.last && (
+                      <button
+                        className="go25"
+                        disabled={
+                          !!busy ||
+                          !authorized ||
+                          credits == null ||
+                          credits * 5 < analysis
+                        }
+                        onClick={analyze}
+                      >
+                        Analyze with Astra · up to {analysis / 5} credits
+                      </button>
                     )}
-                    <small>
-                      {time(i)}–{time(i + 1)}s
-                    </small>
                   </div>
-                  <textarea
-                    aria-label={"Scene " + (i + 1)}
-                    rows={3}
-                    maxLength={650}
-                    value={b.direction}
-                    onChange={(e) =>
-                      edit(
-                        board.map((x, j) =>
-                          i === j ? { ...x, direction: e.target.value } : x,
-                        ),
+                </>
+              ) : (
+                <>
+                  <p>
+                    {mode} · {style} · {source.ratio}
+                  </p>
+                  {!next && film && <p>{film.description}</p>}
+                  <label>
+                    Final direction
+                    <textarea
+                      value={idea}
+                      onChange={(e) => write(e.target.value)}
+                      maxLength={300}
+                      placeholder="Who is in your movie and what happens?"
+                    />
+                  </label>
+                  {next && (
+                    <>
+                      <p>Opening frame</p>
+                      <img
+                        width="160"
+                        alt="Opening frame"
+                        src={source.ending}
+                      />
+                    </>
+                  )}
+                  {board.map((b, i) => (
+                    <div key={i} className="beat25">
+                      <div>
+                        {!next && b.image && (
+                          <img src={b.image} alt={"Reference " + (i + 1)} />
+                        )}
+                        <small>
+                          {time(i)}–{time(i + 1)}s
+                        </small>
+                      </div>
+                      <textarea
+                        aria-label={"Scene " + (i + 1)}
+                        rows={3}
+                        maxLength={650}
+                        value={b.direction}
+                        onChange={(e) =>
+                          edit(
+                            board.map((x, j) =>
+                              i === j ? { ...x, direction: e.target.value } : x,
+                            ),
+                          )
+                        }
+                      />
+                    </div>
+                  ))}
+                  <button
+                    onClick={() => {
+                      if (
+                        confirm(
+                          "Discard this storyboard and change the source or direction?",
+                        )
                       )
-                    }
-                  />
-                </div>
-              ))}
-              <button
-                onClick={() => {
-                  if (
-                    confirm(
-                      "Discard this storyboard and change the source or direction?",
-                    )
-                  )
-                    edit([]);
-                }}
-              >
-                Change direction
-              </button>
-            </>
+                        edit([]);
+                    }}
+                  >
+                    Change direction
+                  </button>
+                </>
+              )}
+            </div>
           )}
-        </section>
-      )}
-      {receipt && <p>{receipt}</p>}
+          {error && <p role="alert">{error}</p>}
+        </div>
+      </Sheet>
       {busy && (
-        <p role="status">
-          {busy}{" "}
-          {busy === "Finding scene changes…" && (
+        <Process label={busy} stage={1}>
+          <div className="pulse28" role="status">
+            {busy}
+          </div>
+          {/Finding|Opening/.test(busy) && (
             <button onClick={reset}>Cancel</button>
           )}
-        </p>
-      )}
-      {error && <p role="alert">{error}</p>}
-      {source && (
-        <section>
-          <h2>04 &nbsp; Production</h2>
-          {needsBrief && !!board.length && (
-            <p>
-              Add a final direction above so Wan knows the subject and action of
-              your uploaded video.
-            </p>
-          )}
-          <Quote
-            settings={settings}
-            change={change}
-            directOnly
-            balance={credits}
-            disabled={!!busy}
-          />
-          <p>
-            Timing and likeness are approximate. Wan uses the written directions
-            {next
-              ? " and final frame"
-              : cast.length
-                ? " and cast photos"
-                : ""}{" "}
-            to generate an original movie with new audio.
-          </p>
-          <button
-            className="go25"
-            disabled={
-              needsBrief ||
-              !!busy ||
-              !authorized ||
-              !board.length ||
-              board.some((b) => !b.direction.trim()) ||
-              credits == null ||
-              credits * 5 < price
-            }
-            onClick={generate}
-          >
-            Generate {settings.duration}s · {price / 5} credits · {usd(price)}
-          </button>
-        </section>
+        </Process>
       )}
     </div>
   );

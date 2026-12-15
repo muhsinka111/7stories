@@ -118,7 +118,7 @@ export default function Quote({
             {[5, 10, 15, 45, 60, 180, 600]
               .filter((t) => t <= max)
               .map((n) => (
-                <button type="button" key={n} onClick={() => duration(n)}>
+                <button type="button" key={n} aria-pressed={settings.duration===n} onClick={() => duration(n)}>
                   {n < 60 ? n + "s" : n / 60 + "m"}
                 </button>
               ))}

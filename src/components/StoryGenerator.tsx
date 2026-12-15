@@ -1,11 +1,29 @@
 "use client";
-import { descriptions } from "@/lib/catalog";
+
 import ReferenceGuide from "./ReferenceGuide";
 import { briefs } from "@/lib/briefs";
 import Downloads from "./Downloads";
 import Astra, { current, type Plan } from "./Astra";
-import type { Track } from "@/lib/astra";
-import Quote from "./Quote";
+import { storyboard, type Track } from "@/lib/astra";
+import {
+  Showcase,
+  Order,
+  Sheet,
+  Slate,
+  Process,
+  detectTime,
+} from "./StudioKit";
+import {
+  Sparkles,
+  Paperclip,
+  ArrowUp,
+  ScanFace,
+  BookOpen,
+  AudioLines,
+  Video,
+  Bookmark,
+  SlidersHorizontal,
+} from "lucide-react";
 import { quote, usd } from "@/lib/rates";
 import { AvatarStudio, Production, SceneList } from "./Production";
 import { ExtendMovie } from "./RenderShelf";
@@ -48,14 +66,6 @@ interface GeneratedStory {
   assets?: MediaAsset[];
 }
 
-const OUTPUTS: { key: AssetMode; label: string; icon: string; desc: string }[] =
-  [
-    { key: "text", label: "Story", icon: "✍️", desc: "Written only" },
-    { key: "image", label: "+ Image", icon: "🖼️", desc: "cinematic cover" },
-    { key: "video", label: "+ Video", icon: "🎬", desc: "cinematic film" },
-    { key: "both", label: "Both", icon: "🎥", desc: "image + video" },
-  ];
-
 export default function StoryGenerator({
   credits,
 }: {
@@ -66,7 +76,7 @@ export default function StoryGenerator({
   const [format, setFormat] = useState("story");
   const [videoModel, setVideoModel] = useState("happywan");
   const [imageModel] = useState(IMAGE_MODELS[0].key);
-  const [llmModel, setLlmModel] = useState("gpt-4o-mini");
+  const [llmModel, setLlmModel] = useState("direct");
   const [tone, setTone] = useState("professional");
   const [language, setLanguage] = useState("English");
   const [aspectRatio, setAspectRatio] = useState("16:9");
@@ -138,7 +148,7 @@ export default function StoryGenerator({
     );
     toast(`Loaded character "${c.name}" — it will appear in your story.`);
   }
-  const [output, setOutput] = useState<AssetMode>("text");
+  const [output, setOutput] = useState<AssetMode>("video");
   const monitor = useRef<HTMLDivElement>(null),
     player = useRef<HTMLVideoElement>(null);
   const [movie, updateMovie] = useState<RenderMovie>();
@@ -171,9 +181,16 @@ export default function StoryGenerator({
       mode = q.get("create");
     if (mode === "image" || mode === "video" || mode === "text") {
       setOutput(mode);
-      if (mode === "video") setLlmModel("direct");
+      setLlmModel(mode === "video" ? "direct" : "gpt-4o-mini");
     }
 
+    if (q.get("from") === "remix") {
+      const brief = sessionStorage.getItem("own28");
+      if (brief) {
+        setFacts(brief);
+        sessionStorage.removeItem("own28");
+      }
+    }
     const preset = briefs.find((b) => b.id === q.get("brief"));
     if (preset) {
       setSample(preset.id);
@@ -384,9 +401,17 @@ export default function StoryGenerator({
     }
   }
 
-  async function generate(e: React.FormEvent) {
-    e.preventDefault();
-    if (short || avatarBusy || loading || planning) return;
+  async function generate() {
+    if (
+      short ||
+      avatarBusy ||
+      loading ||
+      planning ||
+      !facts.trim() ||
+      preparing ||
+      enhancing
+    )
+      return;
     const body = {
       plotKey: arc || categoryToPlot(category),
       category,
@@ -462,6 +487,7 @@ export default function StoryGenerator({
         return;
       }
       setFacts(data.prompt);
+      window.dispatchEvent(new Event("creditsChanged"));
       setEnhanceMsg("Enhanced · " + usd(data.amount) + " charged");
     } catch {
       setEnhanceMsg("Enhance failed. Try again.");
@@ -507,203 +533,304 @@ export default function StoryGenerator({
       ].map((s) => [s.key, s]),
     ).values(),
   );
+
+  const [panel, setPanel] = useState(""),
+    [tip, setTip] = useState("");
+  const input = useRef<HTMLTextAreaElement>(null);
+  const film = output === "video" || output === "both";
+  const locked = loading || planning || avatarBusy || enhancing || preparing;
+  const choices = [
+    ["video", "Movie"],
+    ["text", "Story"],
+    ["image", "Cover"],
+    ["both", "Movie + cover"],
+  ] as const;
+  const close = () => setPanel("");
+  const open = (title: string) => () => setPanel(title);
+  const ask = () => {
+    setTip("Tell Astra what happens in your movie.");
+    input.current?.focus();
+  };
+  const direction = (v: string) => {
+    const n = detectTime(v);
+    if (n && film && n !== detectTime(facts)) setDuration(n);
+    setFacts(v);
+    setTip("");
+    setEnhanceMsg(null);
+    setError(null);
+  };
+  const sheet = (title: string, body: React.ReactNode) => (
+    <Sheet
+      title={title}
+      open={panel === title}
+      close={close}
+      action={
+        <button type="button" className="gold28" onClick={close}>
+          Done
+        </button>
+      }
+    >
+      {body}
+    </Sheet>
+  );
   return (
-    <>
-      <div className="studioTitle">
-        <h1>
-          {output === "text" ? "Story" : output === "image" ? "Image" : "Movie"}{" "}
-          studio
-        </h1>
-        <button type="button" disabled={!facts.trim()} onClick={keep}>
+    <div className="maker28">
+      <Slate
+        title={
+          film
+            ? "Movie maker"
+            : output === "text"
+              ? "Story maker"
+              : "Cover maker"
+        }
+      >
+        <button
+          className="save28"
+          type="button"
+          onClick={keep}
+          disabled={!facts.trim()}
+        >
+          <Bookmark />
           Save draft
         </button>
-      </div>
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        {/* Form */}
-        <form onSubmit={generate} className="card p-6 md:p-8 space-y-6">
-          <div>
-            <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
-              Output
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {OUTPUTS.map((m) => (
-                <button
-                  type="button"
-                  key={m.key}
-                  onClick={() => {
-                    setOutput(m.key);
-                    setLlmModel(m.key === "video" ? "direct" : "gpt-4o-mini");
-                  }}
-                  className={`px-3 py-3 rounded-lg border text-center transition-all ${
-                    m.key === output
-                      ? "border-2 border-[--accent] bg-[--accent]/25 ring-2 ring-[--accent]/60 shadow-[0_0_0_1px_var(--accent),0_0_22px_rgba(139,124,255,0.45)] text-[--ink]"
-                      : "border-[--border] hover:bg-white/5"
-                  }`}
-                >
-                  <div className="text-xl mb-1">{m.icon}</div>
-                  <div className="font-semibold text-sm">{m.label}</div>
-                  <div className="text-[11px] text-[--muted]">{m.desc}</div>
-                </button>
-              ))}
+      </Slate>
+      <nav className="tabs28">
+        {choices.map(([key, label]) => (
+          <button
+            key={key}
+            aria-pressed={output === key}
+            onClick={() => {
+              setOutput(key);
+              setLlmModel(key === "video" ? "direct" : "gpt-4o-mini");
+            }}
+          >
+            {label}
+          </button>
+        ))}
+        <a href="/dashboard?tab=remix">Remix</a>
+      </nav>
+      {sample && (
+        <button
+          className="save28"
+          onClick={() => {
+            setSample(undefined);
+            setStyle("cinematic");
+            setCategory("family");
+            setFacts("");
+            setCompany("");
+            savePlan(undefined);
+            setTip("");
+            input.current?.focus();
+          }}
+        >
+          × Start from scratch
+        </button>
+      )}
+      <div className="layout28">
+        <div className="composer28">
+          <div className="chat28">
+            <div className="row28">
+              <span className="star28">
+                <Sparkles />
+              </span>
+              <h2>
+                Astra <em>6.3</em>
+              </h2>
+              <small>DIRECTOR</small>
             </div>
-          </div>
-          <h2 className="stage21">01 · Choose a starting point</h2>
-          <div className="brief21">
-            {briefs.map((b) => (
-              <button
-                type="button"
-                key={b.id}
-                disabled={planning || loading}
-                aria-pressed={sample === b.id}
-                onClick={() => {
-                  const changed =
-                    facts.trim() &&
-                    !briefs.some((v) => v.prompt === facts) &&
-                    !cat.videoConcepts.includes(facts) &&
-                    facts !== cat.starterPrompt &&
-                    !films.some((f) => f[3] === facts);
-                  if (
-                    changed &&
-                    !confirm(
-                      "Replace your current description with this example?",
-                    )
-                  )
-                    return;
-                  setCategory(b.category);
-                  setStyle(b.style);
-                  setSample(b.id);
-                  setFacts(b.prompt);
-                  savePlan(undefined);
-                  setArc("");
-                }}
-              >
-                <img
-                  src={"/films/" + b.id + ".webp"}
-                  alt={descriptions[b.id][0]}
-                />
-                <span>{b.name}</span>
-              </button>
-            ))}
-          </div>
-          <div className="pick7">
-            <label>
-              Story category
-              <select
-                className="w-full px-4 py-3 mt-2"
-                value={category}
-                disabled={loading || planning}
-                onChange={(e) => {
-                  const c = CATEGORIES.find((c) => c.key === e.target.value)!;
-                  setCategory(c.key);
-                  setStyle(c.visualStyle);
-                  setSample(briefs.find((b) => b.category === c.key)?.id);
-                  if (
-                    !facts.trim() ||
-                    briefs.some((b) => b.prompt === facts) ||
-                    cat.videoConcepts.includes(facts) ||
-                    facts === cat.starterPrompt
-                  )
-                    setFacts(
-                      output === "text" ? c.starterPrompt : c.videoConcepts[0],
-                    );
-                }}
-              >
-                {CATEGORIES.map((c) => (
-                  <option value={c.key} key={c.key}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <p>{cat.tagline}</p>
-            <details>
-              <summary>More ideas for {cat.label}</summary>{" "}
-              <div>
-                {(output === "text"
-                  ? [cat.starterPrompt]
-                  : cat.videoConcepts
-                ).map((idea) => (
+            <p>
+              {tip ||
+                enhanceMsg ||
+                (current(plan, facts, duration) && output === "video"
+                  ? "Your scene plan is ready. Open Script to adjust the shots."
+                  : film
+                    ? "What movie are we making today?"
+                    : "What story would you like to tell?")}
+            </p>
+            <div className="message28">
+              <textarea
+                ref={input}
+                aria-label="Message Astra"
+                rows={4}
+                value={facts}
+                onChange={(e) => direction(e.target.value)}
+                disabled={locked}
+                placeholder={
+                  film
+                    ? "My family discovers a hidden city under the snow…"
+                    : cat.starterPrompt
+                }
+              />
+              <div className="row28">
+                {film && (
                   <button
-                    type="button"
-                    key={idea}
-                    disabled={planning || loading}
-                    onClick={() => {
-                      if (!facts.includes(idea))
-                        setFacts([facts, idea].filter(Boolean).join("\n"));
-                    }}
+                    aria-label="Add photos"
+                    title="Add photos"
+                    onClick={open("Cast & photos")}
                   >
-                    + {idea}
+                    <Paperclip />
+                    {refImages.length || ""}
                   </button>
+                )}
+                <button onClick={enhance} disabled={locked}>
+                  <Sparkles />
+                  Enhance · 3¢ max
+                </button>
+                <button
+                  className="send28"
+                  aria-label="Send to Astra"
+                  onClick={() => {
+                    if (!facts.trim()) return ask();
+                    if (output === "video") {
+                      if (
+                        llmModel === "direct" &&
+                        !current(plan, facts, duration)
+                      ) {
+                        savePlan({
+                          brief: facts,
+                          duration,
+                          shots: storyboard(facts, duration),
+                        });
+                      }
+                      setPanel("Script & voice");
+                    } else setPanel("Review");
+                  }}
+                >
+                  <ArrowUp />
+                </button>
+              </div>
+            </div>
+            {refImages.length > 0 && film && (
+              <div className="strip25">
+                {refImages.slice(0, 5).map((src, i) => (
+                  <img key={i} src={src} alt={"Reference " + (i + 1)} />
                 ))}
               </div>
-            </details>{" "}
-          </div>
-          <h2 className="stage21">02 · Make it yours</h2>{" "}
-          <div>
-            <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
-              {category === "product"
-                ? "Product name"
-                : category === "brand"
-                  ? "Company name"
-                  : "Project title"}
-            </label>
-            <input
-              value={company}
-              onChange={(e) => setCompany(e.target.value)}
-              placeholder={
-                category === "brand"
-                  ? "Your company"
-                  : category === "product"
-                    ? "Your product"
-                    : "Grandma Rosa’s journey"
-              }
-              className="w-full px-4 py-3"
-            />
-          </div>
-          <div>
-            <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
-              {output === "text" ? "Tell us your story" : "Describe your scene"}
-            </label>
-            <textarea
-              required
-              rows={4}
-              value={facts}
-              disabled={planning}
-              onChange={(e) => setFacts(e.target.value)}
-              placeholder={cat.starterPrompt}
-              className="w-full px-4 py-3 resize-none"
-            />
-            {output === "video" && (
-              <>
-                <a href="/dashboard?tab=remix">
-                  Open Movie Remix for a timed storyboard →
-                </a>
-                <ReferenceGuide
-                  disabled={planning || loading}
-                  append={(text) =>
-                    setFacts((prev) => [prev, text].filter(Boolean).join("\n"))
-                  }
-                />
-              </>
             )}
-            <div className="flex items-center justify-between gap-3 mt-2">
-              <p className="text-[11px] text-[--muted]">
-                Optional: type a rough idea, then let the AI expand it into a
-                full prompt.
-              </p>
-              <button
-                type="button"
-                onClick={enhance}
-                disabled={enhancing}
-                className="btn btn-ghost text-sm px-4 py-2 shrink-0 disabled:opacity-60"
-              >
-                {enhancing ? "Enhancing…" : "Enhance · $0.03 max"}
+            <div className="tools28">
+              {film && (
+                <button onClick={open("Cast & photos")}>
+                  <ScanFace />
+                  Cast & photos
+                </button>
+              )}
+              {output === "video" && (
+                <button onClick={open("Script & voice")}>
+                  <AudioLines />
+                  Script{tracks.length ? " · " + tracks.length : " & voice"}
+                </button>
+              )}
+              <button onClick={open("Story details")}>
+                <BookOpen />
+                Story details
+              </button>
+              {output === "video" && (
+                <button onClick={open("Video reference")}>
+                  <Video />
+                  Video link
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="options28">
+            <div className="row28">
+              <h2>Production</h2>
+              <button onClick={open("Style & framing")}>
+                <SlidersHorizontal />
+                {styleOptions
+                  .find((s) => s.key === style)
+                  ?.label.replace(/^[^a-zA-Z]+/, "") || style}
+                {film ? " · " + aspectRatio : ""}
               </button>
             </div>
-            {enhanceMsg && (
-              <p className="mt-2 text-xs text-[--accent]">{enhanceMsg}</p>
-            )}
+            <Order
+              settings={settings}
+              balance={credits}
+              change={(s) => {
+                setDuration(s.duration);
+                setLlmModel(s.model);
+                setVideoModel(s.videoModel);
+                setResolution(s.resolution);
+              }}
+              disabled={locked}
+              open={open("Review")}
+              review={panel === "Review"}
+              close={() => {
+                close();
+                if (!facts.trim()) ask();
+              }}
+              reason={!facts.trim() ? "Add your idea" : undefined}
+              onConfirm={() => {
+                close();
+                void generate();
+              }}
+            >
+              <p className="brief28">
+                {facts || "Add an idea or pick a template before generating."}
+              </p>
+              <p>
+                {cat.label} · {style}
+                {film
+                  ? " · " + aspectRatio + " · " + refImages.length + " photos"
+                  : ""}
+              </p>
+              {sample && output === "video" && duration !== seconds(sample) && (
+                <button
+                  type="button"
+                  disabled={loading || planning}
+                  className="btn btn-ghost text-sm"
+                  onClick={() => setDuration(seconds(sample))}
+                >
+                  Match sample length · {seconds(sample)}s ·{" "}
+                  {quote({ ...settings, duration: seconds(sample) }).max / 5}{" "}
+                  credits
+                </button>
+              )}
+            </Order>
           </div>
+          {error && (
+            <p className="error28" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+        <Showcase
+          sample={sample}
+          onPick={(id) => {
+            const b = briefs.find((b) => b.id === id)!;
+            const changed =
+              facts.trim() &&
+              !briefs.some((v) => v.prompt === facts) &&
+              !cat.videoConcepts.includes(facts) &&
+              facts !== cat.starterPrompt &&
+              !films.some((f) => f[3] === facts);
+            if (
+              changed &&
+              !confirm("Replace your current description with this example?")
+            )
+              return;
+            setCategory(b.category);
+            setStyle(b.style);
+            setSample(b.id);
+            input.current?.scrollIntoView({
+              block: "center",
+              behavior: "smooth",
+            });
+            setFacts(b.prompt);
+            savePlan(undefined);
+            setArc("");
+
+            setTip(
+              "I loaded the " +
+                b.name.toLowerCase() +
+                " brief. Change the characters or setting to make it yours.",
+            );
+          }}
+        />
+      </div>
+      {sheet(
+        "Cast & photos",
+        <>
           {(output === "video" || output === "both") && (
             <AvatarStudio
               style={style}
@@ -718,7 +845,7 @@ export default function StoryGenerator({
               }}
             />
           )}
-          <details className="fold21">
+          <details className="fold21" open>
             <summary>Add references · {refImages.length} photos</summary>{" "}
             <div>
               <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
@@ -835,7 +962,7 @@ export default function StoryGenerator({
                     onClick={saveCharacter}
                     className="btn btn-ghost text-sm px-3 py-2 shrink-0"
                   >
-                    💾 Save current photo as character
+                    Save current photo as character
                   </button>
                 </div>
                 <p className="text-[10px] text-[--muted]">
@@ -845,70 +972,84 @@ export default function StoryGenerator({
               </div>
             </div>
           </details>
-          <h2 className="stage21">03 · Direct the scene</h2>
-          <div>
-            <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
-              Visual style
+        </>,
+      )}
+      {sheet(
+        "Story details",
+        <>
+          <div className="pick7">
+            <label>
+              Story category
+              <select
+                className="w-full px-4 py-3 mt-2"
+                value={category}
+                disabled={loading || planning}
+                onChange={(e) => {
+                  const c = CATEGORIES.find((c) => c.key === e.target.value)!;
+                  setCategory(c.key);
+                  setStyle(c.visualStyle);
+                  setSample(briefs.find((b) => b.category === c.key)?.id);
+                  if (
+                    !facts.trim() ||
+                    briefs.some((b) => b.prompt === facts) ||
+                    cat.videoConcepts.includes(facts) ||
+                    facts === cat.starterPrompt
+                  )
+                    setFacts(
+                      output === "text" ? c.starterPrompt : c.videoConcepts[0],
+                    );
+                }}
+              >
+                {CATEGORIES.map((c) => (
+                  <option value={c.key} key={c.key}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
             </label>
-            <div className="flex flex-wrap gap-2">
-              {styleOptions.map((s) => (
-                <button
-                  type="button"
-                  key={s.key}
-                  onClick={() => setStyle(s.key)}
-                  className={`px-3 py-1.5 rounded-lg border text-sm transition-all ${
-                    s.key === style
-                      ? "border-2 border-[--accent] bg-[--accent]/25 ring-2 ring-[--accent]/60 shadow-[0_0_0_1px_var(--accent),0_0_22px_rgba(139,124,255,0.45)] text-[--ink]"
-                      : "border-[--border] hover:bg-white/5"
-                  }`}
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
-            <p className="text-[11px] text-[--muted] mt-1">
-              Choose a look for your scene. Suggested styles appear first.
-            </p>
+            <p>{cat.tagline}</p>
+            <details>
+              <summary>More ideas for {cat.label}</summary>{" "}
+              <div>
+                {(output === "text"
+                  ? [cat.starterPrompt]
+                  : cat.videoConcepts
+                ).map((idea) => (
+                  <button
+                    type="button"
+                    key={idea}
+                    disabled={planning || loading}
+                    onClick={() => {
+                      if (!facts.includes(idea))
+                        setFacts([facts, idea].filter(Boolean).join("\n"));
+                    }}
+                  >
+                    + {idea}
+                  </button>
+                ))}
+              </div>
+            </details>{" "}
           </div>
           <div>
             <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
-              Screen shape
+              {category === "product"
+                ? "Product name"
+                : category === "brand"
+                  ? "Company name"
+                  : "Project title"}
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3">
-              {PLATFORMS.map((p) => (
-                <button
-                  type="button"
-                  key={p.key}
-                  onClick={() => applyPlatform(p.key)}
-                  className={`px-2 py-1.5 rounded-lg border text-[11px] transition-all ${
-                    platform === p.key
-                      ? "border-[--accent] bg-[--accent]/25 ring-1 ring-[--accent] text-[--ink]"
-                      : "border-[--border] text-[--muted] hover:text-[--ink]"
-                  }`}
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
-              {["16:9", "1:1", "9:16", "4:3"].map((r) => (
-                <button
-                  type="button"
-                  key={r}
-                  onClick={() => {
-                    setAspectRatio(r);
-                    setPlatform("custom");
-                  }}
-                  className={`px-3 py-2 rounded-lg border text-center text-sm transition-all ${
-                    r === aspectRatio
-                      ? "border-2 border-[--accent] bg-[--accent]/25 ring-2 ring-[--accent]/60 text-[--ink]"
-                      : "border-[--border] hover:bg-white/5"
-                  }`}
-                >
-                  {r}
-                </button>
-              ))}
-            </div>
+            <input
+              value={company}
+              onChange={(e) => setCompany(e.target.value)}
+              placeholder={
+                category === "brand"
+                  ? "Your company"
+                  : category === "product"
+                    ? "Your product"
+                    : "Grandma Rosa’s journey"
+              }
+              className="w-full px-4 py-3"
+            />
           </div>
           <details className="fold21">
             <summary>Story arc, format, tone & language</summary>
@@ -1005,30 +1146,100 @@ export default function StoryGenerator({
               </p>
             </div>
           </details>
-          <h2 className="stage21">04 · Set length & budget</h2>
-          {sample && output === "video" && duration !== seconds(sample) && (
-            <button
-              type="button"
-              disabled={loading || planning}
-              className="btn btn-ghost text-sm"
-              onClick={() => setDuration(seconds(sample))}
-            >
-              Match sample length · {seconds(sample)}s ·{" "}
-              {quote({ ...settings, duration: seconds(sample) }).max / 5}{" "}
-              credits
-            </button>
-          )}
-          <Quote
-            balance={credits}
-            settings={settings}
-            disabled={loading || planning}
-            change={(s) => {
-              setDuration(s.duration);
-              setLlmModel(s.model);
-              setVideoModel(s.videoModel);
-              setResolution(s.resolution);
-            }}
-          />
+        </>,
+      )}
+      {sheet(
+        "Style & framing",
+        <>
+          {" "}
+          <div className="looks28">
+            {[
+              ["cinematic", "Cinematic", "dawn"],
+              ["storybook 3D animation", "3D animation", "sleigh"],
+              ["vintage", "Vintage", "vows"],
+              ["documentary", "Documentary", "mic"],
+              ["historical epic", "Epic", "rome"],
+              ["photoreal", "Photoreal", "spring"],
+            ].map(([key, label, id]) => (
+              <button
+                key={key}
+                aria-pressed={style === key}
+                onClick={() => setStyle(key)}
+              >
+                <img src={"/films/" + id + ".webp"} alt="" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+          <div>
+            <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
+              Visual style
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {styleOptions.map((s) => (
+                <button
+                  type="button"
+                  key={s.key}
+                  onClick={() => setStyle(s.key)}
+                  className={`px-3 py-1.5 rounded-lg border text-sm transition-all ${
+                    s.key === style
+                      ? "border-2 border-[--accent] bg-[--accent]/25 ring-2 ring-[--accent]/60 shadow-[0_0_0_1px_var(--accent),0_0_22px_rgba(139,124,255,0.45)] text-[--ink]"
+                      : "border-[--border] hover:bg-white/5"
+                  }`}
+                >
+                  {s.label.replace(/^[^a-zA-Z]+/, "")}
+                </button>
+              ))}
+            </div>
+            <p className="text-[11px] text-[--muted] mt-1">
+              Choose a look for your scene. Suggested styles appear first.
+            </p>
+          </div>
+          <div>
+            <label className="block text-xs uppercase tracking-widest text-[--muted] mb-2">
+              Screen shape
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3">
+              {PLATFORMS.map((p) => (
+                <button
+                  type="button"
+                  key={p.key}
+                  onClick={() => applyPlatform(p.key)}
+                  className={`px-2 py-1.5 rounded-lg border text-[11px] transition-all ${
+                    platform === p.key
+                      ? "border-[--accent] bg-[--accent]/25 ring-1 ring-[--accent] text-[--ink]"
+                      : "border-[--border] text-[--muted] hover:text-[--ink]"
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
+              {["16:9", "1:1", "9:16", "4:3"].map((r) => (
+                <button
+                  type="button"
+                  key={r}
+                  onClick={() => {
+                    setAspectRatio(r);
+                    setPlatform("custom");
+                  }}
+                  className={`px-3 py-2 rounded-lg border text-center text-sm transition-all ${
+                    r === aspectRatio
+                      ? "border-2 border-[--accent] bg-[--accent]/25 ring-2 ring-[--accent]/60 text-[--ink]"
+                      : "border-[--border] hover:bg-white/5"
+                  }`}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+          </div>
+        </>,
+      )}
+      {sheet(
+        "Script & voice",
+        <>
           {output === "video" && (
             <Astra
               plan={plan}
@@ -1043,328 +1254,302 @@ export default function StoryGenerator({
               disabled={loading}
             />
           )}
-          <button
-            type="submit"
-            disabled={short || loading || preparing || planning || avatarBusy}
-            className="btn btn-primary w-full justify-center disabled:opacity-60"
-          >
-            {loading
-              ? phase || "Working…"
-              : (short ? "Need " : "Generate · ") +
-                quote(settings).max / 5 +
-                " credits · " +
-                usd(quote(settings).max) +
-                " max"}
-          </button>
-          {error && (
-            <p className="text-sm text-red-400 bg-red-400/5 border border-red-400/20 rounded-lg px-4 py-3">
-              {error}
-            </p>
-          )}
-        </form>
-
-        {/* Output */}
-        <div className="card monitor" ref={monitor}>
-          {!loading && error && (
-            <p role="alert" className="text-red-300 mb-4">
-              {error}
-            </p>
-          )}
-          {!story && !loading && (
-            <div className="h-full flex flex-col items-center justify-center text-center text-[--muted]">
-              <video
-                className="w-full rounded-xl mb-5"
-                key={sample}
-                controls
-                muted
-                loop
-                playsInline
-                poster={"/films/" + (sample || "sleigh") + ".webp"}
-                src={"/films/" + (sample || "sleigh") + ".mp4"}
-              />
-              <strong>Sample preview</strong>
-              <p className="max-w-xs">
-                This is an example. Your movie will appear here after
-                generation.
-              </p>
-            </div>
-          )}
-
-          {loading && take && <Production movie={movie} {...take} />}
-          {loading && !take && (
-            <div className="h-full flex flex-col items-center justify-center text-center">
-              <div className="text-4xl mb-4 animate-pulse">✍️</div>
-              <p className="text-[--muted]">
-                {phase || "Structuring your narrative…"}
-              </p>
-            </div>
-          )}
-
-          {story && (
-            <article className="space-y-5">
-              {movie && (
-                <div className="finish24">
-                  <small>
-                    ✓ Movie ready · {movie.duration}s · {movie.resolution} ·{" "}
-                    {(movie.cost || 0) / 5} credits
-                  </small>
-                  <h2>{movie.title}</h2>
-                  <video
-                    ref={player}
-                    src={"/api/movie?id=" + movie.id}
-                    preload="metadata"
-                    controls
-                    playsInline
-                    className="w-full rounded-xl"
-                  />
-                  <h3>What happens next?</h3>
-                  <ExtendMovie
-                    key={movie.id}
-                    movie={movie}
-                    credits={credits}
-                    refresh={(id) => void submit({}, id)}
-                  />
-                  <div className="chips24">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const last = story.sections.at(-1)?.body || facts;
-                        setFacts(last);
-                        setOutput("video");
-                        setDuration(Math.min(5, movie.lengths?.at(-1) || 5));
-                        setLlmModel("direct");
-                        setResolution("480p");
-                        setVideoModel("happywan");
-                        toast(
-                          "Last scene copied into a new preview brief. Review it before generating.",
-                        );
-                        savePlan(undefined);
-                        document
-                          .querySelector<HTMLTextAreaElement>(
-                            ".work form.card textarea",
-                          )
-                          ?.focus();
-                      }}
-                    >
-                      Remix last scene
-                    </button>
-                    <a href="/dashboard?create=video">Start new movie</a>
-                  </div>
-                  <SceneList
-                    movie={movie}
-                    seek={(start) => {
-                      if (player.current) {
-                        player.current.currentTime = start;
-                        player.current.play().catch(() => {});
-                        player.current.scrollIntoView({ block: "center" });
-                      }
+        </>,
+      )}
+      {sheet(
+        "Video reference",
+        <>
+          <a href="/dashboard?tab=remix">
+            Open Movie Remix for a timed storyboard →
+          </a>
+          <ReferenceGuide
+            disabled={locked}
+            append={(text) =>
+              setFacts((prev) => [prev, text].filter(Boolean).join("\n"))
+            }
+          />
+        </>,
+      )}
+      {loading && (
+        <Process
+          label={take ? "Making your movie" : phase || "Writing your story"}
+          stage={movie ? 2 : 1}
+          live={!!movie}
+        >
+          {take && <Production movie={movie} {...take} />}
+        </Process>
+      )}
+      {(planning || enhancing || preparing) && (
+        <Process
+          label={
+            planning
+              ? "Arranging scenes"
+              : enhancing
+                ? "Refining your story"
+                : "Preparing photos"
+          }
+          stage={1}
+        />
+      )}
+      <div ref={monitor} className={story ? "card monitor finished28" : ""}>
+        {story && (
+          <article className="space-y-5">
+            {movie && (
+              <div className="finish24">
+                <small>
+                  ✓ Movie ready · {movie.duration}s · {movie.resolution} ·{" "}
+                  {(movie.cost || 0) / 5} credits
+                </small>
+                <h2>{movie.title}</h2>
+                <video
+                  ref={player}
+                  src={"/api/movie?id=" + movie.id}
+                  preload="metadata"
+                  controls
+                  playsInline
+                  className="w-full rounded-xl"
+                />
+                <h3>What happens next?</h3>
+                <ExtendMovie
+                  key={movie.id}
+                  movie={movie}
+                  credits={credits}
+                  refresh={(id) => void submit({}, id)}
+                />
+                <div className="chips24">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const last = story.sections.at(-1)?.body || facts;
+                      setFacts(last);
+                      setOutput("video");
+                      setDuration(Math.min(5, movie.lengths?.at(-1) || 5));
+                      setLlmModel("direct");
+                      setResolution("480p");
+                      setVideoModel("happywan");
+                      toast(
+                        "Last scene copied into a new preview brief. Review it before generating.",
+                      );
+                      savePlan(undefined);
+                      document
+                        .querySelector<HTMLTextAreaElement>(
+                          ".message28 textarea",
+                        )
+                        ?.focus();
                     }}
-                  />
+                  >
+                    Remix last scene
+                  </button>
+                  <a href="/dashboard?create=video">Start new movie</a>
                 </div>
+                <SceneList
+                  movie={movie}
+                  seek={(start) => {
+                    if (player.current) {
+                      player.current.currentTime = start;
+                      player.current.play().catch(() => {});
+                      player.current.scrollIntoView({ block: "center" });
+                    }
+                  }}
+                />
+              </div>
+            )}
+            <Downloads story={story} />
+            {/* Edit / Copy / Regenerate / Redesign toolbar */}
+            <div className="flex items-center flex-wrap justify-end gap-2">
+              {lastRef.current && (
+                <>
+                  {" "}
+                  <button
+                    type="button"
+                    onClick={regenerate}
+                    disabled={loading}
+                    className="btn btn-ghost text-sm px-3 py-1.5 disabled:opacity-60"
+                    title="Re-run with a new seed for a fresh variation"
+                  >
+                    Regenerate · {usd(quote(settings).max)} max
+                  </button>
+                  <button
+                    type="button"
+                    onClick={redesign}
+                    disabled={loading}
+                    className="btn btn-ghost text-sm px-3 py-1.5 disabled:opacity-60"
+                    title="Change the style or engine in the form, then apply a new look"
+                  >
+                    🎨 Redesign
+                  </button>
+                </>
               )}
-              <Downloads story={story} />
-              {/* Edit / Copy / Regenerate / Redesign toolbar */}
-              <div className="flex items-center flex-wrap justify-end gap-2">
-                {lastRef.current && (
-                  <>
-                    {" "}
-                    <button
-                      type="button"
-                      onClick={regenerate}
-                      disabled={loading}
-                      className="btn btn-ghost text-sm px-3 py-1.5 disabled:opacity-60"
-                      title="Re-run with a new seed for a fresh variation"
-                    >
-                      Regenerate · {usd(quote(settings).max)} max
-                    </button>
-                    <button
-                      type="button"
-                      onClick={redesign}
-                      disabled={loading}
-                      className="btn btn-ghost text-sm px-3 py-1.5 disabled:opacity-60"
-                      title="Change the style or engine in the form, then apply a new look"
-                    >
-                      🎨 Redesign
-                    </button>
-                  </>
-                )}
+              <button
+                type="button"
+                onClick={() => {
+                  const text = [
+                    story.title,
+                    story.hook,
+                    ...story.sections.map((x) => `${x.heading}\n${x.body}`),
+                    story.cta,
+                  ].join("\n\n");
+                  navigator.clipboard
+                    ?.writeText(text)
+                    .then(() => toast("Story copied!"))
+                    .catch(() => toast("Couldn't copy.", "error"));
+                }}
+                className="btn btn-ghost text-sm px-3 py-1.5"
+              >
+                ⤴ Copy
+              </button>
+              {editing ? (
                 <button
                   type="button"
                   onClick={() => {
-                    const text = [
-                      story.title,
-                      story.hook,
-                      ...story.sections.map((x) => `${x.heading}\n${x.body}`),
-                      story.cta,
-                    ].join("\n\n");
-                    navigator.clipboard
-                      ?.writeText(text)
-                      .then(() => toast("Story copied!"))
-                      .catch(() => toast("Couldn't copy.", "error"));
+                    setStory(draft);
+                    setEditing(false);
+                    toast("Changes saved!");
+                  }}
+                  className="btn btn-primary text-sm px-3 py-1.5"
+                >
+                  ✓ Done editing
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraft(JSON.parse(JSON.stringify(story)));
+                    setEditing(true);
                   }}
                   className="btn btn-ghost text-sm px-3 py-1.5"
                 >
-                  ⤴ Copy
+                  ✏️ Edit story
                 </button>
-                {editing ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStory(draft);
-                      setEditing(false);
-                      toast("Changes saved!");
-                    }}
-                    className="btn btn-primary text-sm px-3 py-1.5"
-                  >
-                    ✓ Done editing
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDraft(JSON.parse(JSON.stringify(story)));
-                      setEditing(true);
-                    }}
-                    className="btn btn-ghost text-sm px-3 py-1.5"
-                  >
-                    ✏️ Edit story
-                  </button>
-                )}
-              </div>
+              )}
+            </div>
 
-              {story.assets && story.assets.length > 0 && (
-                <div className="space-y-3">
-                  {story.assets
-                    .filter((a) => !movie || a.kind !== "video")
-                    .map((a, i) =>
-                      a.kind === "image" ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          key={i}
-                          src={a.url}
-                          alt={story.title}
-                          className="w-full rounded-xl object-cover border border-[--border]"
-                        />
-                      ) : (
-                        <video
-                          key={i}
-                          src={a.url}
-                          controls
-                          className="w-full rounded-xl border border-[--border]"
-                        />
-                      ),
-                    )}
-                  <p className="text-[11px] text-[--muted]">
-                    Generated with{" "}
-                    {story.assets.map((a) => a.provider).join(" · ")}
+            {story.assets && story.assets.length > 0 && (
+              <div className="space-y-3">
+                {story.assets
+                  .filter((a) => !movie || a.kind !== "video")
+                  .map((a, i) =>
+                    a.kind === "image" ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        key={i}
+                        src={a.url}
+                        alt={story.title}
+                        className="w-full rounded-xl object-cover border border-[--border]"
+                      />
+                    ) : (
+                      <video
+                        key={i}
+                        src={a.url}
+                        controls
+                        className="w-full rounded-xl border border-[--border]"
+                      />
+                    ),
+                  )}
+                <p className="text-[11px] text-[--muted]">
+                  Generated with{" "}
+                  {story.assets.map((a) => a.provider).join(" · ")}
+                </p>
+              </div>
+            )}
+
+            {editing && draft ? (
+              <div className="space-y-4">
+                <label className="block text-xs uppercase tracking-widest text-[--muted]">
+                  Title
+                </label>
+                <input
+                  value={draft.title}
+                  onChange={(e) =>
+                    setDraft({ ...draft, title: e.target.value })
+                  }
+                  className="w-full px-3 py-2"
+                />
+                <label className="block text-xs uppercase tracking-widest text-[--muted]">
+                  Hook
+                </label>
+                <textarea
+                  rows={2}
+                  value={draft.hook}
+                  onChange={(e) => setDraft({ ...draft, hook: e.target.value })}
+                  className="w-full px-3 py-2"
+                />
+                {draft.sections.map((s, i) => (
+                  <div key={i} className="space-y-2">
+                    <label className="block text-xs uppercase tracking-widest text-[--muted]">
+                      Section {i + 1} — heading
+                    </label>
+                    <input
+                      value={s.heading}
+                      onChange={(e) => {
+                        const sections = [...draft.sections];
+                        sections[i] = {
+                          ...sections[i],
+                          heading: e.target.value,
+                        };
+                        setDraft({ ...draft, sections });
+                      }}
+                      className="w-full px-3 py-2"
+                    />
+                    <label className="block text-xs uppercase tracking-widest text-[--muted]">
+                      Body
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={s.body}
+                      onChange={(e) => {
+                        const sections = [...draft.sections];
+                        sections[i] = {
+                          ...sections[i],
+                          body: e.target.value,
+                        };
+                        setDraft({ ...draft, sections });
+                      }}
+                      className="w-full px-3 py-2"
+                    />
+                  </div>
+                ))}
+                <label className="block text-xs uppercase tracking-widest text-[--muted]">
+                  CTA
+                </label>
+                <input
+                  value={draft.cta}
+                  onChange={(e) => setDraft({ ...draft, cta: e.target.value })}
+                  className="w-full px-3 py-2"
+                />
+              </div>
+            ) : (
+              <>
+                <p className="text-[--muted] text-sm italic">{story.hook}</p>
+                <h3 className="text-2xl font-black amber-grad">
+                  {story.title}
+                </h3>
+                {story.sections.map((s, i) => (
+                  <section key={i}>
+                    <h4 className="text-sm font-bold uppercase tracking-wider text-[--accent] mb-1">
+                      {s.heading}
+                    </h4>
+                    <p className="text-[--ink]/85 leading-relaxed">{s.body}</p>
+                  </section>
+                ))}
+                {story.pullQuote && (
+                  <blockquote className="border-l-2 border-[--accent] pl-4 italic text-[--ink]/90">
+                    “{story.pullQuote}”
+                  </blockquote>
+                )}
+                <div className="pt-4 border-t border-[--border]">
+                  <p className="text-sm text-[--muted]">
+                    <span className="font-semibold text-[--ink]">
+                      Next step:
+                    </span>{" "}
+                    {story.cta}
                   </p>
                 </div>
-              )}
-
-              {editing && draft ? (
-                <div className="space-y-4">
-                  <label className="block text-xs uppercase tracking-widest text-[--muted]">
-                    Title
-                  </label>
-                  <input
-                    value={draft.title}
-                    onChange={(e) =>
-                      setDraft({ ...draft, title: e.target.value })
-                    }
-                    className="w-full px-3 py-2"
-                  />
-                  <label className="block text-xs uppercase tracking-widest text-[--muted]">
-                    Hook
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={draft.hook}
-                    onChange={(e) =>
-                      setDraft({ ...draft, hook: e.target.value })
-                    }
-                    className="w-full px-3 py-2"
-                  />
-                  {draft.sections.map((s, i) => (
-                    <div key={i} className="space-y-2">
-                      <label className="block text-xs uppercase tracking-widest text-[--muted]">
-                        Section {i + 1} — heading
-                      </label>
-                      <input
-                        value={s.heading}
-                        onChange={(e) => {
-                          const sections = [...draft.sections];
-                          sections[i] = {
-                            ...sections[i],
-                            heading: e.target.value,
-                          };
-                          setDraft({ ...draft, sections });
-                        }}
-                        className="w-full px-3 py-2"
-                      />
-                      <label className="block text-xs uppercase tracking-widest text-[--muted]">
-                        Body
-                      </label>
-                      <textarea
-                        rows={4}
-                        value={s.body}
-                        onChange={(e) => {
-                          const sections = [...draft.sections];
-                          sections[i] = {
-                            ...sections[i],
-                            body: e.target.value,
-                          };
-                          setDraft({ ...draft, sections });
-                        }}
-                        className="w-full px-3 py-2"
-                      />
-                    </div>
-                  ))}
-                  <label className="block text-xs uppercase tracking-widest text-[--muted]">
-                    CTA
-                  </label>
-                  <input
-                    value={draft.cta}
-                    onChange={(e) =>
-                      setDraft({ ...draft, cta: e.target.value })
-                    }
-                    className="w-full px-3 py-2"
-                  />
-                </div>
-              ) : (
-                <>
-                  <p className="text-[--muted] text-sm italic">{story.hook}</p>
-                  <h3 className="text-2xl font-black amber-grad">
-                    {story.title}
-                  </h3>
-                  {story.sections.map((s, i) => (
-                    <section key={i}>
-                      <h4 className="text-sm font-bold uppercase tracking-wider text-[--accent] mb-1">
-                        {s.heading}
-                      </h4>
-                      <p className="text-[--ink]/85 leading-relaxed">
-                        {s.body}
-                      </p>
-                    </section>
-                  ))}
-                  {story.pullQuote && (
-                    <blockquote className="border-l-2 border-[--accent] pl-4 italic text-[--ink]/90">
-                      “{story.pullQuote}”
-                    </blockquote>
-                  )}
-                  <div className="pt-4 border-t border-[--border]">
-                    <p className="text-sm text-[--muted]">
-                      <span className="font-semibold text-[--ink]">
-                        Next step:
-                      </span>{" "}
-                      {story.cta}
-                    </p>
-                  </div>
-                </>
-              )}
-            </article>
-          )}
-        </div>
+              </>
+            )}
+          </article>
+        )}
       </div>
-    </>
+    </div>
   );
 }

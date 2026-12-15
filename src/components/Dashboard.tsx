@@ -153,7 +153,7 @@ export default function Dashboard({admin,notice}:{admin:boolean;notice:string}) 
   useEffect(() => {
     const tab=new URLSearchParams(location.search).get("tab")
     if(tab==="remix"||tab==="publish"||tab==="billing"||tab==="downloads"||tab==="saved"||tab==="account"||tab==="stats"||tab==="settings")setView({name:tab})
-    if (new URLSearchParams(location.search).has("create"))
+    if (!tab || new URLSearchParams(location.search).has("create"))
       setView({ name: "new" });
     (async () => {
       const a = await isAuthed();
@@ -228,14 +228,14 @@ export default function Dashboard({admin,notice}:{admin:boolean;notice:string}) 
     view.name === "view" ? library.find((s) => s.id === view.id) : undefined;
 
   return (
-    <div className="work">
+    <div className={view.name==="new"||view.name==="remix"?"work studio28":"work"}>
       <aside className={mobileNav ? "visibleMenu" : ""}>
         <a href="/" className="brand">
           <img src="/logo.svg" width="160" alt="7Stories" />
         </a>
-        <a href="/dashboard?create=video" className="start">
+        <a href="/dashboard?create=video" aria-label="Create my own movie" className="start">
           <Clapperboard />
-          New project
+          New movie
         </a>
         {admin&&<a href="/admin"><Settings/>Owner console</a>}
         <a href="/dashboard?tab=remix"><Clapperboard/>Movie Remix</a>
@@ -279,12 +279,12 @@ export default function Dashboard({admin,notice}:{admin:boolean;notice:string}) 
           <button onClick={() => setMobileNav(!mobileNav)} className="drawer">
             ☰ Menu
           </button>
-          <a href="/">7stories</a> /{" "}
+          <a href="/" className="mast28"><img src="/logo.svg" width="110" alt="7Stories"/></a><span className="crumb28"> /{" "}
           {view.name === "new"
             ? "Studio"
             : view.name === "library"
               ? "Workspace"
-              : view.name}
+              : view.name}</span>
           <a style={{ marginLeft: "auto" }} href="/dashboard?tab=billing">
             {credits ?? "View"} credits
           </a>
@@ -299,7 +299,7 @@ export default function Dashboard({admin,notice}:{admin:boolean;notice:string}) 
               <h1>What will you create?</h1>
               <section className="launch">
                 {[
-                  ["video", "Create video", Video, "sleigh"],
+                  ["video", "Create my own movie", Video, "sleigh"],
                   ["image", "Create image", Picture, "0"],
                   ["text", "Write a story", BookOpen, "1"],
                 ].map(([type, title, Icon, id]) => (

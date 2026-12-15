@@ -288,9 +288,9 @@ export default function Cinema() {
               "Make your own movie from a photo, a memory or a few words. Start with a five-second scene for 40 credits."}
           </p>
           <div className="pair">
-            <button className="primary" onClick={() => start(hero)}>
+            <button className="primary" onClick={() => start(-1)}>
               <Images />
-              Make my movie
+              Create my own movie
             </button>
             <button className="ghost" onClick={() => open(hero)}>
               <Play fill="currentColor" />
@@ -639,7 +639,7 @@ export default function Cinema() {
       <div className="end7">
         <h2>Your turn to tell a story.</h2>
         <button className="primary" onClick={() => start(-1)}>
-          Make my movie <ArrowRight />
+          Create my own movie <ArrowRight />
         </button>
       </div>
       <footer>

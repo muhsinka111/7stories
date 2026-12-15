@@ -51,7 +51,7 @@ function Wire({ photo }: { photo?: string }) {
             const [x, y] = axis ? point(i, j) : point(j, i);
             ctx.lineTo(x, y);
           }
-          ctx.strokeStyle = axis ? "#baff6680" : "#ceff5699";
+          ctx.strokeStyle = axis ? "#ffc05d80" : "#ffca7999";
           ctx.lineWidth = 1;
           ctx.stroke();
         }
@@ -64,10 +64,10 @@ function Wire({ photo }: { photo?: string }) {
         }
         if (fill) {
           ctx.closePath();
-          ctx.fillStyle = "#101b13";
+          ctx.fillStyle = "#241709";
           ctx.fill();
         }
-        ctx.strokeStyle = "#e2ffa5";
+        ctx.strokeStyle = "#ffe0ad";
         ctx.lineWidth = 1.65;
         ctx.stroke();
       };
@@ -103,7 +103,7 @@ function Wire({ photo }: { photo?: string }) {
         const [x, y] = point(side * 4.8, 1.2);
         ctx.beginPath();
         ctx.arc(x, y, 4, 0, 2 * Math.PI);
-        ctx.fillStyle = "#d8ff88";
+        ctx.fillStyle = "#ffd094";
         ctx.fill();
       }
       contour(

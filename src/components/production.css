@@ -27,7 +27,7 @@
 }
 .agent24,
 .finish24 > small {
-  color: #ceff56;
+  color: #ffc06b;
   font-size: 12px;
   font-weight: 650;
   letter-spacing: 0.03em;
@@ -37,8 +37,8 @@
   margin-left: auto;
   font-weight: 500;
   font-size: 11px;
-  color: #ceff56;
-  background: #ceff5614;
+  color: #ffc06b;
+  background: #ffc06b14;
   padding: 4px 10px;
   border-radius: 18px;
 }
@@ -80,7 +80,7 @@
   place-items: center;
   height: 160px;
   border-radius: 18px;
-  background: radial-gradient(ellipse, #253520, #101314 73%);
+  background: radial-gradient(ellipse, #422d1a, #18140f 73%);
 }
 .wire24 canvas,
 .wire24 img {
@@ -103,14 +103,14 @@
 }
 .wire24:after {
   background-image:
-    linear-gradient(#ceff5610 1px, transparent 1px),
-    linear-gradient(90deg, #ceff5610 1px, transparent 1px);
+    linear-gradient(#ffc06b10 1px, transparent 1px),
+    linear-gradient(90deg, #ffc06b10 1px, transparent 1px);
   background-size: 24px 24px;
 }
 .wire24 i {
   height: 1px;
-  background: linear-gradient(90deg, transparent, #d0ff64, transparent);
-  box-shadow: 0 0 20px #c5ff50;
+  background: linear-gradient(90deg, transparent, #ffcf86, transparent);
+  box-shadow: 0 0 20px #ffbd64;
   animation: scan24 3s ease-in-out infinite alternate;
 }
 @keyframes scan24 {
@@ -132,10 +132,10 @@
   border-radius: 10px;
 }
 .track24 [data-step="done"] {
-  background: #ceff56;
+  background: #ffc06b;
 }
 .track24 [data-step="now"] {
-  background: linear-gradient(90deg, #485631, #ceff56, #485631);
+  background: linear-gradient(90deg, #6b482a, #ffc06b, #6b482a);
   background-size: 200%;
   animation: flow24 2.5s linear infinite;
 }
@@ -169,8 +169,8 @@
   margin: 0;
 }
 .scenes24 .current24 {
-  border-color: #ceff5650;
-  background: #ceff560a;
+  border-color: #ffc06b50;
+  background: #ffc06b0a;
 }
 .scenes24 summary,
 .avatar24 summary {
@@ -208,7 +208,7 @@
 .scenes24 .current24 em,
 .scenes24 svg,
 .scenes24 button {
-  color: #ceff56;
+  color: #ffc06b;
 }
 .scenes24 button {
   font-size: 12px;
@@ -242,8 +242,8 @@
   border-radius: 24px;
 }
 .chips24 :is(button, a):hover {
-  color: #ceff56;
-  border-color: #ceff5690;
+  color: #ffc06b;
+  border-color: #ffc06b90;
 }
 .studio24 form {
   border-radius: 14px;
@@ -261,7 +261,7 @@
 }
 .studio24 form button {
   border-radius: 10px;
-  background: #ceff56;
+  background: #ffc06b;
   color: #0c0d0f;
   padding: 10px;
 }
@@ -271,7 +271,7 @@
   margin: 0 6% 0 0;
 }
 .reply24:first-line {
-  color: #ceff56;
+  color: #ffc06b;
   font-weight: 600;
 }
 .avatar24 {
@@ -339,7 +339,7 @@
   margin: 0 0 8px auto;
   max-width: 85%;
   width: fit-content;
-  background: #ceff561c;
+  background: #ffc06b1c;
   color: #e4ffab;
 }
 .dialog24 .reply24 {

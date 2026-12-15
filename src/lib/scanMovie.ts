@@ -37,8 +37,9 @@ export async function scanMovie(
     });
   }
   try {
-    await wait("loadeddata", () => {
+    await wait("loadedmetadata", () => {
       v.src = url;
+      v.load();
     });
     const duration = v.duration;
     if (!Number.isFinite(duration) || duration <= 0 || !v.videoWidth)
