@@ -3,7 +3,7 @@ import { getCreditPack } from "@/lib/credits";
 import { pool } from "@/lib/movies";
 import { getSessionToken } from "@/lib/session";
 import { allowRequest, getVerifiedUser } from "@/lib/supabase";
-import { checkoutEnabled } from "@/lib/checkout";
+import { checkoutEnabled, paymentLinks } from "@/lib/checkout";
 
 export async function POST(req: Request) {
   const user = await getVerifiedUser(await getSessionToken());
@@ -17,6 +17,15 @@ export async function POST(req: Request) {
       { status: 429 },
     );
   const live = checkoutEnabled();
+  const link = paymentLinks()?.[pack.key];
+  if (live && link && user.email) {
+    const url = new URL(link.url);
+    url.searchParams.set("locked_prefilled_email", user.email);
+    return Response.json(
+      { url: url.href },
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
+  }
   const {
     rows: [order],
   } = await pool.query(

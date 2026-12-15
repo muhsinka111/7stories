@@ -1,3 +1,4 @@
+import {applyReceipts} from "@/lib/stripeReceipts";
 import { randomInt, createHmac } from "node:crypto";
 import { getSessionToken } from "@/lib/session";
 import { pool } from "@/lib/movies";
@@ -70,6 +71,7 @@ export async function POST(req: Request) {
  on conflict(user_id) do update set email=excluded.email,verified_at=now()`,
     [u.id, hash(body.code), u.email],
   );
+  if(result.rowCount) await applyReceipts(u.email);
   return result.rowCount
     ? Response.json({ verified: true })
     : fail("Incorrect or expired code. Request a new one after five attempts.");

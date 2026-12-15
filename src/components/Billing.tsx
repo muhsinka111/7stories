@@ -97,7 +97,7 @@ export default function Billing() {
           <p>
             20 credits = $1.{" "}
             {data.checkout
-              ? "Pay securely with Stripe."
+              ? "One-time purchase through Stripe. Smartseek may appear on your statement."
               : "Requests are reviewed manually. No payment is taken here."}
           </p>
           <div className="balances7 packs7">

@@ -122,3 +122,11 @@ create table if not exists seven.publishers(
  user_id uuid primary key references seven.profiles(id) on delete cascade,
  profile text unique not null
 );
+
+-- Private inbox for paid Stripe links, including payments before verification.
+create table if not exists seven.stripe_receipts(
+ checkout_id text primary key, email_hash text not null, package_key text not null,
+ credits integer not null check(credits>0), amount_usd integer not null check(amount_usd>0),
+ created_at timestamptz not null default now(), applied_at timestamptz
+);
+create index if not exists stripe_pending_email on seven.stripe_receipts(email_hash) where applied_at is null;

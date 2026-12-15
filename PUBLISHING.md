@@ -16,4 +16,6 @@ Test with a private YouTube upload after consent. The app accepts MP4 up to 75 M
 
 ## Payments
 
-Set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET. Send checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed and checkout.session.expired events to SITE_URL/api/stripe/webhook. Test in Stripe test mode on staging. Verify one credit grant per paid checkout, including a webhook retry. Without both variables the app only records requests.
+Production uses Stripe Payment Links. Set STRIPE_WEBHOOK_SECRET and STRIPE_PAYMENT_LINKS on the web service. The latter is a JSON object keyed by pack_small, pack_medium and pack_large, with an id and url for each live link. Each link must carry application=7stories and the matching pack metadata. Configure one-time card purchases with quantities fixed at one. Prices must match src/lib/credits.ts. Stripe Checkout Sessions with STRIPE_SECRET_KEY remain an alternative when payment links are absent.
+
+Send checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed and checkout.session.expired to /api/stripe/webhook. Reconcile paid links against seven.stripe_receipts by checkout ID. A null applied_at indicates a payment awaiting email verification. Replay the signed event through Stripe for retry. Never manually regrant a paid session. Refunds and disputes require manual review.

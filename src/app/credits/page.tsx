@@ -70,7 +70,7 @@ export default function CreditsPage() {
         </div>
         <p className="text-xs text-[--muted] mt-10 max-w-xl">
           {checkoutEnabled()
-            ? "Checkout is handled by Stripe."
+            ? "Stripe handles this one-time payment. Smartseek may appear on your statement. Credits go to the verified checkout email."
             : "Orders are requests only. No payment is taken here."}{" "}
           <Link href="/dashboard?tab=billing">View billing history →</Link>
         </p>

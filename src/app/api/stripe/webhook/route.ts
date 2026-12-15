@@ -1,12 +1,15 @@
 import Stripe from "stripe";
 import { pool } from "@/lib/movies";
-import { checkoutEnabled } from "@/lib/checkout";
+import { recordReceipt } from "@/lib/stripeReceipts";
+import { getCreditPack } from "@/lib/credits";
+import { paymentLinks } from "@/lib/checkout";
 
 export async function POST(req: Request) {
-  if (!checkoutEnabled()) return new Response(null, { status: 503 });
+  if (!process.env.STRIPE_WEBHOOK_SECRET)
+    return new Response(null, { status: 503 });
   let event: Stripe.Event;
   try {
-    event = new Stripe(process.env.STRIPE_SECRET_KEY!).webhooks.constructEvent(
+    event = Stripe.webhooks.constructEvent(
       await req.text(),
       req.headers.get("stripe-signature") || "",
       process.env.STRIPE_WEBHOOK_SECRET!,
@@ -31,7 +34,38 @@ export async function POST(req: Request) {
     event.type === "checkout.session.async_payment_succeeded"
   ) {
     const s = event.data.object;
+    if (s.payment_link) {
+      const id =
+        typeof s.payment_link === "string" ? s.payment_link : s.payment_link.id;
+      const links = paymentLinks();
+      const pack = getCreditPack(s.metadata?.pack || "");
+      // Smartseek also handles other products. Only our three live links qualify.
+      if (
+        s.metadata?.application !== "7stories" ||
+        !s.livemode ||
+        !event.livemode ||
+        s.payment_status !== "paid"
+      )
+        return Response.json({ received: true });
+      const email = s.customer_details?.email;
+      const currency = s.currency_conversion?.source_currency ?? s.currency;
+      const total = s.currency_conversion?.amount_total ?? s.amount_total;
+      if (
+        !pack ||
+        links?.[pack.key]?.id !== id ||
+        s.mode !== "payment" ||
+        currency !== "usd" ||
+        total !== pack.usd * 100 ||
+        !email
+      ) {
+        console.error("7Stories payment needs reconciliation", s.id);
+        return new Response(null, { status: 503 });
+      }
+      await recordReceipt(s.id, email, pack);
+      return Response.json({ received: true });
+    }
     if (
+      process.env.STRIPE_SECRET_KEY &&
       s.mode === "payment" &&
       s.payment_status === "paid" &&
       s.currency === "usd" &&
