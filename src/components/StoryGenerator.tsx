@@ -1,4 +1,5 @@
 "use client";
+import ReferenceGuide from "./ReferenceGuide";
 import { briefs } from "@/lib/briefs";
 import Downloads from "./Downloads";
 import Astra, { current, type Plan } from "./Astra";
@@ -52,7 +53,11 @@ const OUTPUTS: { key: AssetMode; label: string; icon: string; desc: string }[] =
     { key: "both", label: "Both", icon: "🎥", desc: "image + video" },
   ];
 
-export default function StoryGenerator() {
+export default function StoryGenerator({
+  credits,
+}: {
+  credits?: number | null;
+}) {
   const [category, setCategory] = useState(CATEGORIES[0].key);
   const [style, setStyle] = useState("cinematic");
   const [format, setFormat] = useState("story");
@@ -177,12 +182,12 @@ export default function StoryGenerator() {
     }
     if (f) {
       setSample(f[0]);
-      if (f[0] === "orbit") setVideoModel("happywan-prime");
+
       setCompany(f[1]);
       setFacts(f[3]);
       setTone("warm");
       setCategory(storyCategory(f[0]));
-      setDuration(seconds(f[0]));
+
       if (highlights[f[0]]?.portrait) setAspectRatio("9:16");
     }
     setArc(PLOTS.find((p) => p.key === q.get("plot"))?.key || "");
@@ -284,6 +289,8 @@ export default function StoryGenerator() {
     duration,
     assetMode: output,
   };
+  const short =
+    credits != null && Math.round(credits * 5) < quote(settings).max;
   async function submit(body: any) {
     const authed = await isAuthed();
     if (!authed) {
@@ -342,6 +349,7 @@ export default function StoryGenerator() {
 
   async function generate(e: React.FormEvent) {
     e.preventDefault();
+    if (short) return;
     const body = {
       plotKey: arc || categoryToPlot(category),
       category,
@@ -625,6 +633,14 @@ export default function StoryGenerator() {
               placeholder={cat.starterPrompt}
               className="w-full px-4 py-3 resize-none"
             />
+            {output === "video" && (
+              <ReferenceGuide
+                disabled={planning || loading}
+                append={(text) =>
+                  setFacts((prev) => [prev, text].filter(Boolean).join("\n"))
+                }
+              />
+            )}
             <div className="flex items-center justify-between gap-3 mt-2">
               <p className="text-[11px] text-[--muted]">
                 Optional: type a rough idea, then let the AI expand it into a
@@ -931,7 +947,20 @@ export default function StoryGenerator() {
             </div>
           </details>
           <h2 className="stage21">04 · Set length & budget</h2>
+          {sample && output === "video" && duration !== seconds(sample) && (
+            <button
+              type="button"
+              disabled={loading || planning}
+              className="btn btn-ghost text-sm"
+              onClick={() => setDuration(seconds(sample))}
+            >
+              Match sample length · {seconds(sample)}s ·{" "}
+              {quote({ ...settings, duration: seconds(sample) }).max / 5}{" "}
+              credits
+            </button>
+          )}
           <Quote
+            balance={credits}
             settings={settings}
             disabled={loading || planning}
             change={(s) => {
@@ -957,12 +986,16 @@ export default function StoryGenerator() {
           )}
           <button
             type="submit"
-            disabled={loading || preparing || planning}
+            disabled={short || loading || preparing || planning}
             className="btn btn-primary w-full justify-center disabled:opacity-60"
           >
             {loading
               ? phase || "Working…"
-              : "Generate · " + usd(quote(settings).max) + " max"}
+              : (short ? "Need " : "Generate · ") +
+                quote(settings).max / 5 +
+                " credits · " +
+                usd(quote(settings).max) +
+                " max"}
           </button>
           {error && (
             <p className="text-sm text-red-400 bg-red-400/5 border border-red-400/20 rounded-lg px-4 py-3">

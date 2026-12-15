@@ -35,7 +35,20 @@ import Legend from "./Legend";
 const newCuts = Object.keys(highlights).map((id) =>
   films.findIndex((f) => f[0] === id),
 );
-const features = [0, 12, ...newCuts.slice(0, 4), 7, 11, 9, 10, 8, 5];
+const features = [
+  "sleigh",
+  "reboot",
+  "helmet",
+  "tiny",
+  "morning",
+  "double",
+  "reunion",
+  "player",
+  "pancakes",
+  "espresso",
+  "flight",
+  "rome",
+].map((id) => films.findIndex((f) => f[0] === id));
 
 function Loop({
   id,
@@ -127,30 +140,9 @@ export default function Cinema() {
     window.addEventListener("hashchange", showCuts);
     return () => window.removeEventListener("hashchange", showCuts);
   }, []);
-  const order = [
-    0,
-    12,
-    ...newCuts.slice(0, 4),
-    13,
-    ...newCuts.slice(4),
-    14,
-    11,
-    15,
-    16,
-    7,
-    1,
-    17,
-    8,
-    18,
-    6,
-    5,
-    9,
-    10,
-    4,
-    3,
-    2,
-    19,
-  ].filter(
+  const order = Array.from(
+    new Set([...features.slice(0, 4), ...newCuts, ...films.map((_, i) => i)]),
+  ).filter(
     (i) =>
       saved ||
       genre === "All" ||
@@ -252,6 +244,17 @@ export default function Cinema() {
           <p>
             {(
               {
+                morning:
+                  "A little girl, her dad and the small morning ritual she’ll remember forever.",
+                double:
+                  "Two pairs of footsteps. One very familiar expression. Who taught her that?",
+                reunion:
+                  "One glance across the room brings back a whole summer of secrets.",
+                player:
+                  "He’s one win from a new record. Someone behind him has other plans.",
+                pancakes:
+                  "A kitchen confession catches Dad completely off guard.",
+                rome: "Trace the rise of an empire through the streets of ancient Rome.",
                 espresso:
                   "A coffee cup and a shark race through traffic on a mission to catch a thief.",
                 reboot:
@@ -261,7 +264,7 @@ export default function Cinema() {
                 tiny: "A visitor small enough to fit on a fingertip finds a friend in a quiet kitchen.",
               } as Record<string, string>
             )[current[0]] ??
-              "Start with a memory, a photo or a few words. Turn it into a movie or a story of your own."}
+              "Make your own movie from a photo, a memory or a few words. Start with a five-second scene for 40 credits."}
           </p>
           <div className="pair">
             <button className="primary" onClick={() => start(hero)}>
@@ -332,6 +335,18 @@ export default function Cinema() {
         </div>
       </section>
       <StoryPaths />
+      <section className="history22">
+        <div>
+          <h2>Make a movie from your own history.</h2>
+          <p>
+            Start with a family photo. Tell us who was there, where it happened
+            and the moment you wish you could see again.
+          </p>
+        </div>
+        <a className="primary" href="/dashboard?create=video&brief=memory">
+          Film my story <ArrowRight />
+        </a>
+      </section>
       <section id="movies">
         <div className="galleryTop">
           <h2>Get ideas</h2>
@@ -437,24 +452,26 @@ export default function Cinema() {
         )}
       </section>
       <section className="show21">
-        <h2>One idea. A six-second story.</h2>
+        <h2>Six seconds to introduce your brand</h2>
         <div>
-          {briefs.slice(0, 3).map((b) => (
-            <article key={b.id}>
-              <video
-                preload="none"
-                controls
-                playsInline
-                poster={"/films/" + b.id + ".webp"}
-                src={"/films/" + b.id + ".mp4"}
-              />
-              <h3>{b.name}</h3>
-              <p>{"tag" in b ? b.tag : ""}</p>
-              <a href={"/dashboard?create=video&brief=" + b.id}>
-                Start with this brief ↗
-              </a>
-            </article>
-          ))}
+          {briefs
+            .filter((b) => ["venture", "reveal", "spring"].includes(b.id))
+            .map((b) => (
+              <article key={b.id}>
+                <video
+                  preload="none"
+                  controls
+                  playsInline
+                  poster={"/films/" + b.id + ".webp"}
+                  src={"/films/" + b.id + ".mp4"}
+                />
+                <h3>{b.name}</h3>
+                <p>{"tag" in b ? b.tag : ""}</p>
+                <a href={"/dashboard?create=video&brief=" + b.id}>
+                  Start with this brief ↗
+                </a>
+              </article>
+            ))}
         </div>
       </section>
       <Trailers onOpenChange={setTrailerOpen} />

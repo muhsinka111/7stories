@@ -10,7 +10,7 @@ const paths = [
   ["travel", "Travel diary", "dawn"],
   ["history", "History", "rome"],
   ["events", "Music & events", "rap"],
-  ["product", "Product stories", "orbit"],
+  ["product", "Product stories", "reveal"],
 ];
 export default function StoryPaths() {
   const [movie, set] = useState(true);

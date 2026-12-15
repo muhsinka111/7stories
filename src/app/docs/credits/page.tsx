@@ -32,6 +32,8 @@ export default function Credits() {
         actual writing and cover costs are known. Failed renders release the
         reservation.
       </P>
+      <H2>Your first 50 credits</H2>
+      <P>With HappyWan Standard at 480p and Astra Direct, five seconds costs 40 credits and six seconds costs 48. Matching a ten-second sample costs 80. Choose Fit my balance to shorten a scene before you generate. An optional reference analysis uses up to 0.4 credits separately.</P>
       <H2>Extending a movie</H2>
       <P>
         Adding 15 seconds to a 45-second movie with HappyWan at 480p costs $6

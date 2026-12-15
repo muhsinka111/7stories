@@ -16,7 +16,7 @@ export default function GettingStarted() {
       />
       <Ol>
         <Li>
-          <strong>Sign in.</strong> Head to <A href="/login">/login</A> and create a free account. New accounts start with 50 credits.
+          <strong>Sign in.</strong> Head to <A href="/login">/login</A> and create a free account. Verify your email to use your 50 credits. A five-second 480p movie with HappyWan Standard and Astra Direct uses 40.
         </Li>
         <Li>
           <strong>Open the studio.</strong> Go to <A href="/#make">the studio</A> on the homepage (or the dashboard → New story).

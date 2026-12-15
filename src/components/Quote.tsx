@@ -1,5 +1,6 @@
 import {
   splitTime,
+  fitBudget,
   quote,
   Selection,
   usd,
@@ -12,14 +13,23 @@ export default function Quote({
   change,
   disabled,
   previous = 0,
+  balance,
+  starter = false,
 }: {
   previous?: number;
+  balance?: number | null;
+  starter?: boolean;
   settings: Selection;
   change: (s: Selection) => void;
   disabled: boolean;
 }) {
   const price = quote(settings),
     max = 600 - previous;
+  const delta = balance == null ? null : Math.round(balance * 5) - price.max;
+  const fit =
+    delta !== null && delta < 0 && !previous
+      ? fitBudget(settings, balance!)
+      : null;
   function duration(n: number) {
     change({
       ...settings,
@@ -61,9 +71,7 @@ export default function Quote({
               >
                 <strong>{["Preview", "HD", "Full HD"][i]}</strong>
                 <span>{q}</span>
-                <b>
-                  {usd(cents(quote({ ...settings, resolution: q }).motion))}
-                </b>
+                <b>{quote({ ...settings, resolution: q }).max / 5} cr</b>
               </button>
             ))}
           </div>
@@ -158,6 +166,33 @@ export default function Quote({
           {usd(price.max)} · {price.max / 5} credits
         </b>
       </div>
+      {delta !== null && (
+        <section className="budget22">
+          <p>
+            {starter ? "Starter allowance" : "Your balance"} · {balance} credits
+          </p>
+          {delta >= 0 ? (
+            <b>{delta / 5} credits left at maximum cost</b>
+          ) : (
+            <>
+              <p>
+                Short by {-delta / 5} credits.{" "}
+                <a href="/credits" target="_blank" rel="noopener">
+                  See packs ↗
+                </a>
+              </p>
+              {fit && (
+                <button type="button" onClick={() => change(fit)}>
+                  Fit {starter ? "starter credits" : "my balance"} ·{" "}
+                  {fit.duration}s {fit.resolution}{" "}
+                  {fit.videoModel === "happywan" ? "Standard" : "Prime"} ·{" "}
+                  {quote(fit).max / 5} cr
+                </button>
+              )}
+            </>
+          )}
+        </section>
+      )}
       <small>
         We reserve the maximum and return unused credits after generation.{" "}
         {!!(price.script || price.cover) &&

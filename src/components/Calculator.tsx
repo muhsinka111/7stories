@@ -14,8 +14,8 @@ export default function Calculator() {
       <article>
         <img
           className="rounded-2xl w-full aspect-video object-cover mb-5"
-          src="/films/orbit.webp"
-          alt="Watch commercial"
+          src="/films/reveal.webp"
+          alt="Seven Cola concept"
         />
         <h2 className="font-semibold text-2xl">What will your movie cost?</h2>
         <p className="my-3">
@@ -24,11 +24,18 @@ export default function Calculator() {
         </p>
         <p>
           20 credits = $1. Your first 50 credits cover a five-second HappyWan
-          preview with Astra Direct.
+          preview with Astra Direct for 40 credits, leaving 10. Six seconds
+          costs 48 credits.
         </p>
       </article>
       <div>
-        <Quote settings={s} change={set} disabled={false} />
+        <Quote
+          starter
+          balance={50}
+          settings={s}
+          change={set}
+          disabled={false}
+        />
         <a
           className="btn btn-primary w-full mt-4 justify-center"
           href={

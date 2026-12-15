@@ -10,12 +10,12 @@ export const briefs = [
   },
   {
     id: "reveal",
-    name: "Product launch",
+    name: "Seven Cola",
     category: "product",
     style: "photoreal",
-    tag: "Turn one feature into a memorable reveal.",
+    tag: "3D concept · Give a can a signature spin.",
     prompt:
-      "Start on a close-up of my product. Pull back to reveal it in use, showing one clear benefit. Finish on a clean hero shot with room for a logo.",
+      "Rotate a frosty red soda can against a ruby backdrop. Glide past floating bubbles and settle on the label.",
   },
   {
     id: "wonder",
@@ -73,5 +73,22 @@ export const briefs = [
     style: "retro science fiction",
     prompt:
       "A solitary explorer discovers two sets of footprints on an empty planet. Follow the second trail. Cut to black just as a shadow passes.",
+  },
+  {
+    id: "spring",
+    name: "Alps Spring",
+    category: "product",
+    style: "photoreal",
+    tag: "3D concept · Catch the light on a glass bottle.",
+    prompt:
+      "Follow bubbles up an emerald bottle of sparkling water. Rotate the bottle through a ribbon of light to reveal the label.",
+  },
+  {
+    id: "memory",
+    name: "Family history",
+    category: "history",
+    style: "documentary",
+    prompt:
+      "Bring my family photograph to life. Keep the original setting and faces. Slowly move closer as two people catch each other’s eye and smile.",
   },
 ] as const;

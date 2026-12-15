@@ -61,7 +61,7 @@ export default function AuthForm({ delivery }: { delivery: boolean }) {
       <p className="text-sm text-[--muted] mb-6">
         {mode === "login"
           ? "Log in to your 7stories studio."
-          : "Verify your email to unlock 50 starter credits and make your first movie."}
+          : "Verify your email to unlock 50 starter credits and make a 5-second 480p scene for 40 credits with HappyWan Standard and Astra Direct."}
       </p>
 
       {!delivery && (

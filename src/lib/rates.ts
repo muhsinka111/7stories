@@ -72,3 +72,28 @@ export function splitTime(total: number) {
   }
   return [...parts, total];
 }
+
+export const preview: Selection = {
+  assetMode: "video",
+  model: "direct",
+  videoModel: "happywan",
+  duration: 5,
+  resolution: "480p",
+};
+export function fitBudget(settings: Selection, balance: number) {
+  if (settings.assetMode !== "video") return null;
+  for (const base of [
+    settings,
+    { ...settings, videoModel: "happywan", resolution: "480p" },
+  ]) {
+    for (let duration = settings.duration; duration >= 2; duration--) {
+      const option = { ...base, duration };
+      if (quote(option).max <= Math.round(balance * 5)) return option;
+    }
+  }
+  return null;
+}
+// Four low-detail GPT-4o mini images at 2,833 tokens each, plus instructions.
+export const referenceMax = Math.ceil(
+  writing("gpt-4o-mini", 12000, 0, 450) * 800,
+);

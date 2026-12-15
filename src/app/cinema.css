@@ -1143,3 +1143,6 @@ body:has(.premiere dialog[open]) {
 .show21 h3{margin:16px 0 4px;font-size:21px;font-weight:650}
 .show21 p{color:#abaeb4;font-size:15px;margin-bottom:14px}
 .show21 a{color:#ceff56;font-weight:600;font-size:14px}
+.history22{margin:12px var(--pad) 24px;border-radius:20px;padding:clamp(24px,4vw,64px);display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;background:linear-gradient(90deg,#191510fa,#201710a6 66%,#120e0966),url(/films/morning.webp) center 47%/cover}
+.history22 p{max-width:490px;line-height:1.55;font-size:16px;color:#efe8df;margin-top:10px}
+.history22 .primary{white-space:nowrap;display:inline-flex;align-items:center;gap:12px}

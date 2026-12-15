@@ -67,16 +67,16 @@ export const films = [
     "A fictional star in a sequined ruby gown turns to the cameras and blows a kiss as flashbulbs light the red carpet.",
   ],
   [
-    "orbit",
-    "Time in Motion",
-    "Product",
-    "Create a premium watch advert. Orbit the polished dial above volcanic rock. Use splashing water, warm sparks and rhythmic ticking.",
+    "morning",
+    "Morning Ritual",
+    "Family",
+    "Follow a little girl and her father getting ready in a sunlit house. Stay at her eye level and linger on their hands.",
   ],
   [
-    "golden-bird",
-    "The Golden Bird",
-    "Fantasy",
-    "A wind-up golden bird opens its wings in a tiny clock shop and leaps toward the morning sunlight. Follow it with a macro camera as golden feathers flutter behind. Warm light, clocks ticking, no dialogue.",
+    "double",
+    "Double Trouble",
+    "Comedy",
+    "A little girl mimics every step her mother takes. Pull back to reveal their matching expressions in a colorful animated hallway.",
   ],
   [
     "0",
@@ -180,11 +180,83 @@ export const films = [
     "Dark comedy",
     "A miniature stowaway peeks out from behind an ice cream cone at the beach. Cut to its secret hiding place in an oversized front pocket.",
   ],
+  [
+    "reunion",
+    "Old Friends",
+    "Fashion",
+    "Two friends in velvet party dresses spot an old classmate. Cut from a surprised glance to a shared laugh in soft flash photography.",
+  ],
+  [
+    "player",
+    "One More Game",
+    "Comedy",
+    "A gamer forgets his chores. Slowly reveal a very patient partner waiting behind him in the glow of a screen.",
+  ],
+  [
+    "pancakes",
+    "Kitchen Secrets",
+    "Family",
+    "In a warmly lit kitchen, a child tells her dad a secret. Show his reaction through her eyes in playful 3D animation.",
+  ],
+  [
+    "peek",
+    "The Look",
+    "Comedy",
+    "A tiny detective peeks around a door. Zoom in as her eyes narrow and she makes up her mind.",
+  ],
+  [
+    "getaway",
+    "Weekend Away",
+    "Fashion",
+    "Follow three friends leaving a party in a red convertible. Cut from a close-up of a smile to the open road.",
+  ],
+  [
+    "cleanup",
+    "Speed Clean",
+    "Comedy",
+    "An animated gamer races against a timer to clean his apartment. Cut on the beat between frantic gestures.",
+  ],
+  [
+    "mitten",
+    "Winter Strays",
+    "Animation",
+    "On a snowy night an unlikely friendship begins between a duck in a winter coat and a stray black cat. Frame the first cautious touch.",
+  ],
+  [
+    "shadow",
+    "Midnight Visitor",
+    "Animation",
+    "A curious black cat looks up at a mysterious silhouette under a streetlight. Let snow drift through the light.",
+  ],
+  [
+    "reveal",
+    "Seven Cola",
+    "Product",
+    "Rotate a frosty red soda can against a ruby backdrop. Glide past floating bubbles and settle on the label.",
+  ],
+  [
+    "spring",
+    "Alps Spring",
+    "Product",
+    "Follow bubbles up an emerald bottle of sparkling water. Rotate the bottle through a ribbon of light to reveal the label.",
+  ],
 ];
 export const highlights: Record<
   string,
   { duration: number; portrait: boolean }
 > = {
+  morning: { duration: 7, portrait: false },
+  double: { duration: 7, portrait: true },
+  reunion: { duration: 8, portrait: true },
+  player: { duration: 6, portrait: true },
+  pancakes: { duration: 8, portrait: false },
+  peek: { duration: 7, portrait: true },
+  getaway: { duration: 7, portrait: true },
+  cleanup: { duration: 7, portrait: true },
+  mitten: { duration: 9, portrait: false },
+  shadow: { duration: 8, portrait: false },
+  reveal: { duration: 6, portrait: false },
+  spring: { duration: 6, portrait: false },
   espresso: { duration: 6, portrait: true },
   reboot: { duration: 8, portrait: false },
   helmet: { duration: 7, portrait: false },
@@ -200,17 +272,29 @@ export function sampleLabel(id: string) {
   if (["helmet", "wish", "tiny", "seaside"].includes(id))
     return "Grotlings · Excerpt";
   if (["reboot", "linked", "glow"].includes(id)) return "Upgrade · Excerpt";
+  if (["spring", "reveal"].includes(id)) return "3D concept";
   if (highlights[id]) return "Film excerpt";
   if (concepts.includes(id)) return "Concept";
-  return id === "orbit" ? "HappyWan Prime" : "HappyWan";
+  return "HappyWan";
 }
-export const concepts = ["0", "1", "2", "3", "4", "5", "winter"];
+export const concepts = [
+  "spring",
+  "reveal",
+  "0",
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "winter",
+];
 export const genres: Record<string, string[]> = {
   "New cuts": [],
   Comedy: ["Comedy", "Dark comedy"],
-  Family: ["Christmas", "Wedding", "Pets"],
+  Family: ["Family", "Christmas", "Wedding", "Pets"],
   "Fashion & ads": ["Fashion", "Automotive", "Beauty", "Product"],
   Animation: [
+    "Family",
     "Animation",
     "Comedy",
     "Dark comedy",
@@ -227,10 +311,12 @@ export const genres: Record<string, string[]> = {
 
 const durations: Record<string, number> = {
   sleigh: 10,
+  memory: 7,
+  venture: 6,
+  wonder: 6,
   rome: 15,
-  "golden-bird": 4,
 };
-export function seconds(id: string) {
+export function seconds(id: string): number {
   if (highlights[id]) return highlights[id].duration;
   return concepts.includes(id) ? 6 : (durations[id] ?? 5);
 }
@@ -241,7 +327,14 @@ export function storyCategory(id?: string): import("./categories").CategoryKey {
     coast: "pets",
     dawn: "travel",
     rome: "history",
-    orbit: "product",
+    spring: "product",
+    reveal: "product",
+    morning: "family",
+    pancakes: "family",
+    double: "family",
+    peek: "family",
+    reunion: "brand",
+    getaway: "brand",
     mic: "events",
     rap: "events",
     premiere: "events",
@@ -255,6 +348,6 @@ export function storyCategory(id?: string): import("./categories").CategoryKey {
     "4": "brand",
     "5": "books",
   };
-  if (id && highlights[id]) return "books";
+  if (id && !categories[id] && highlights[id]) return "books";
   return categories[id || ""] || "family";
 }

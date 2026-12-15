@@ -3,7 +3,8 @@ export const dynamic = "force-dynamic";
 import Calculator from "@/components/Calculator";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { PLANS, CREDIT_PACKS } from "@/lib/credits";
+import { preview, quote } from "@/lib/rates";
+import { CREDIT_PACKS } from "@/lib/credits";
 import BuyButton from "@/components/BuyButton";
 
 export const metadata: Metadata = {
@@ -30,7 +31,7 @@ export default function CreditsPage() {
           studio shows your maximum before you generate and returns any unused
           balance.
         </p>
-<Calculator/>        {/* A-la-carte packs */}
+        <Calculator /> {/* A-la-carte packs */}
         <h2 className="text-sm uppercase tracking-widest text-[--muted] mb-4">
           Credit packs
         </h2>
@@ -51,10 +52,10 @@ export default function CreditsPage() {
                 </span>
               </div>
               <p className="text-sm text-[--muted] mb-6 mt-1">
-                ${pack.usd} ·{" "}
-                {pack.per === "best value"
-                  ? `${Math.round((pack.usd / (pack.credits / 100)) * 100) / 100}c / credit`
-                  : `${Math.round((pack.usd / pack.credits) * 100) / 100}c / credit`}
+                ${pack.usd} · {(100 * pack.usd) / pack.credits}¢ per credit
+                <br />
+                {Math.floor((pack.credits * 5) / quote(preview).max)} complete
+                5s scenes at 480p with HappyWan Standard and Astra Direct.
               </p>
               <div className="mt-auto">
                 <BuyButton
@@ -67,7 +68,6 @@ export default function CreditsPage() {
             </div>
           ))}
         </div>
-
         <p className="text-xs text-[--muted] mt-10 max-w-xl">
           {checkoutEnabled()
             ? "Checkout is handled by Stripe."

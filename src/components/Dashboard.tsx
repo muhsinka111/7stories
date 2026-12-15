@@ -288,7 +288,7 @@ export default function Dashboard() {
           {!authed && <a href="/login">Sign in</a>}
         </header>
         <div className="desk">
-          {view.name === "new" && <StoryGenerator />}
+          {view.name === "new" && <StoryGenerator credits={credits} />}
           {view.name === "library" && (
             <>
               <h1>What will you create?</h1>
