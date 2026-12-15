@@ -9,9 +9,9 @@ import BuyButton from "@/components/BuyButton";
 
 export const metadata: Metadata = {
   alternates:{canonical:"/credits"},
-  title: "Credits & pricing | 7Stories",
+  title: "Pricing | 7Stories",
   description:
-    "Estimate costs and buy credits to generate AI stories, images, and films.",
+    "See the price of each AI movie before you make it, and add funds to your 7Stories balance.",
 };
 
 export default function CreditsPage() {
@@ -28,13 +28,12 @@ export default function CreditsPage() {
           Pay for the scenes you make
         </h1>
         <p className="text-[--muted] max-w-xl mb-12">
-          One credit is worth $0.05. Your first 50 credits are included. The
-          studio shows your maximum before you generate and returns any unused
-          balance.
+          Every video shows its price before you make it. New accounts start
+          with $2.50 free. Anything unused returns to your balance.
         </p>
         <Calculator /> {/* A-la-carte packs */}
         <h2 className="text-sm uppercase tracking-widest text-[--muted] mb-4">
-          Credit packs
+          Add funds
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {CREDIT_PACKS.map((pack) => (
@@ -46,17 +45,15 @@ export default function CreditsPage() {
               )}
               <h3 className="text-lg font-bold">{pack.name}</h3>
               <div className="text-3xl font-black mt-1">
-                {pack.credits.toLocaleString()}
+                ${pack.usd}
                 <span className="text-sm font-normal text-[--muted]">
                   {" "}
-                  credits
+                  balance
                 </span>
               </div>
               <p className="text-sm text-[--muted] mb-6 mt-1">
-                ${pack.usd} · {(100 * pack.usd) / pack.credits}¢ per credit
-                <br />
                 {Math.floor((pack.credits * 5) / quote(preview).max)} complete
-                5s scenes at 480p with HappyWan Standard and Astra Direct.
+                5-second movies at 480p.
               </p>
               <div className="mt-auto">
                 <BuyButton
@@ -71,7 +68,7 @@ export default function CreditsPage() {
         </div>
         <p className="text-xs text-[--muted] mt-10 max-w-xl">
           {checkoutEnabled()
-            ? "Stripe handles this one-time payment. Smartseek may appear on your statement. Credits go to the verified checkout email."
+            ? "Stripe handles this one-time payment. Smartseek may appear on your statement. Funds go to the verified checkout email."
             : "Orders are requests only. No payment is taken here."}{" "}
           <Link href="/dashboard?tab=billing">View billing history →</Link>
         </p>

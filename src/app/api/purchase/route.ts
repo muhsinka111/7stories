@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   if (!live)
     return Response.json({
       message:
-        "Request recorded. No payment taken. Track it in Billing & credits.",
+        "Request recorded. No payment taken. Track it in Billing.",
     });
   try {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
@@ -53,7 +53,7 @@ export async function POST(req: Request) {
             price_data: {
               currency: "usd",
               unit_amount: pack.usd * 100,
-              product_data: { name: pack.credits + " 7Stories credits" },
+              product_data: { name: "7Stories balance top-up" },
             },
           },
         ],

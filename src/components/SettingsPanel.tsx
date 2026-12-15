@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { money } from "@/lib/rates";
 
 export default function SettingsPanel() {
   const [user, setUser] = useState<{ id: string; email: string } | null>(null);
@@ -47,20 +48,20 @@ export default function SettingsPanel() {
           <span className="chip capitalize">{plan}</span>
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-[--muted]">Credits remaining</span>
-          <span className="font-semibold">⚡ {credits ?? "—"}</span>
+          <span className="text-[--muted]">Balance</span>
+          <span className="font-semibold">{credits == null ? "—" : money(credits)}</span>
         </div>
       </div>
 
       <button className="btn btn-ghost mb-6" onClick={async()=>{await fetch("/api/auth/logout",{method:"POST"});location.assign("/login")}}>Sign out</button>
       <div className="card p-6">
-        <h3 className="font-bold mb-2">Credits & plan</h3>
+        <h3 className="font-bold mb-2">Balance & plan</h3>
         <p className="text-sm text-[--muted] mb-4">
-          Every generation uses credits — text costs a few, images and films cost more.
-          Add credits whenever you need them with a one-time purchase.
+          Every video shows its price before you make it. Add funds whenever
+          you need them with a one-time purchase.
         </p>
         <a href="/dashboard?tab=billing" className="btn btn-primary justify-center w-full md:w-auto">
-          View billing & buy credits
+          View billing & add funds
         </a>
       </div>
     </div>

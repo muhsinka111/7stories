@@ -203,8 +203,6 @@ export default function StoryGenerator({
       setDuration(duration);
     if (["480p", "720p", "1080p"].includes(q.get("resolution") || ""))
       setResolution(q.get("resolution")!);
-    if (q.get("videoModel") === "happywan-prime")
-      setVideoModel("happywan-prime");
     if (["gpt-4.1", "gpt-4o-mini"].includes(q.get("model") || ""))
       setLlmModel(q.get("model")!);
     const f = films.find((f) => f[0] === q.get("sample"));
@@ -262,9 +260,7 @@ export default function StoryGenerator({
                   ? "direct"
                   : "gpt-4o-mini",
             );
-            setVideoModel(
-              s.videoModel === "happywan-prime" ? s.videoModel : "happywan",
-            );
+            setVideoModel("happywan");
             setAspectRatio(s.aspectRatio || "16:9");
             setDraftId(s.id);
             const found = CATEGORIES.find((c) => c.key === s.category);
@@ -363,8 +359,8 @@ export default function StoryGenerator({
           toast("Please sign in to generate stories.", "info");
           router.push("/login");
         } else if (data.error === "insufficient_credits") {
-          setError(data.message || "Not enough credits.");
-          toast(data.message || "Not enough credits.", "error");
+          setError(data.message || "Your balance is too low for this video.");
+          toast(data.message || "Your balance is too low for this video.", "error");
         } else if (data.error === "config_missing") {
           setError(
             "Story engine isn't configured yet (OPENAI_API_KEY missing).",
@@ -385,7 +381,7 @@ export default function StoryGenerator({
       setPhase(data.price + " charged");
       toast(
         data.cost
-          ? `Your story is ready! (used ${data.cost} credits)`
+          ? `Your story is ready! (${data.price} charged)`
           : "Your story is ready!",
       );
       return true;
@@ -782,8 +778,7 @@ export default function StoryGenerator({
                   onClick={() => setDuration(seconds(sample))}
                 >
                   Match sample length · {seconds(sample)}s ·{" "}
-                  {quote({ ...settings, duration: seconds(sample) }).max / 5}{" "}
-                  credits
+                  {usd(quote({ ...settings, duration: seconds(sample) }).max)}
                 </button>
               )}
             </Order>
@@ -915,8 +910,8 @@ export default function StoryGenerator({
                 </div>
               )}
               <p className="text-[11px] text-[--muted] mt-2">
-                HappyWan uses up to 50 photos in order. Covers use the written
-                brief.
+                Your movie uses up to 50 photos in order. Covers use the
+                written brief.
               </p>
 
               {/* Character builder */}
@@ -1298,7 +1293,7 @@ export default function StoryGenerator({
               <div className="finish24">
                 <small>
                   ✓ Movie ready · {movie.duration}s · {movie.resolution} ·{" "}
-                  {(movie.cost || 0) / 5} credits
+                  {usd(movie.cost || 0)}
                 </small>
                 <h2>{movie.title}</h2>
                 <video
@@ -1448,7 +1443,7 @@ export default function StoryGenerator({
                   )}
                 <p className="text-[11px] text-[--muted]">
                   Generated with{" "}
-                  {story.assets.map((a) => a.provider).join(" · ")}
+                  {story.assets.map((a) => (a.provider === "HappyWan" ? "7Stories" : a.provider)).join(" · ")}
                 </p>
               </div>
             )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { money } from "@/lib/rates";
 
 interface Stats {
   total: number;
@@ -61,12 +62,12 @@ export default function StatsPanel() {
           { label: "Total stories", value: stats.total, icon: "📚" },
           { label: "Images & films", value: stats.mediaCount, icon: "🎬" },
           { label: "This week", value: thisWeek, icon: "🗓️" },
-          { label: "Credits left", value: stats.credits, icon: "⚡" },
+          { label: "Balance", value: money(stats.credits), icon: "💰" },
           { label: "Documents", value: stats.documents, icon: "📄" },
         ].map((k) => (
           <div key={k.label} className="card p-5">
             <div className="text-xl mb-2">{k.icon}</div>
-            <div className="text-2xl font-black">{k.value.toLocaleString()}</div>
+            <div className="text-2xl font-black">{typeof k.value === "number" ? k.value.toLocaleString() : k.value}</div>
             <div className="text-[11px] uppercase tracking-wider text-[--muted] mt-1">{k.label}</div>
           </div>
         ))}

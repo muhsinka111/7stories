@@ -6,7 +6,8 @@ import {
   usd,
   cents,
   qualities,
-  videoRates,
+  money,
+  balanceCents,
 } from "@/lib/rates";
 export default function Quote({
   settings,
@@ -27,7 +28,7 @@ export default function Quote({
 }) {
   const price = quote(settings),
     max = 600 - previous;
-  const delta = balance == null ? null : Math.round(balance * 5) - price.max;
+  const delta = balance == null ? null : balanceCents(balance) - price.max;
   const fit =
     delta !== null && delta < 0 && !previous
       ? fitBudget(settings, balance!)
@@ -43,22 +44,6 @@ export default function Quote({
       <legend>Production settings</legend>
       {price.motion > 0 && (
         <>
-          <div className="engines7">
-            {Object.keys(videoRates).map((key) => (
-              <button
-                type="button"
-                key={key}
-                aria-pressed={key === settings.videoModel}
-                onClick={() => change({ ...settings, videoModel: key })}
-              >
-                <b>{key === "happywan" ? "HappyWan" : "HappyWan Prime"}</b>
-                <span>
-                  {key === "happywan" ? "Standard" : "Faster rendering"} ·{" "}
-                  {usd(cents(quote({ ...settings, videoModel: key }).motion))}
-                </span>
-              </button>
-            ))}
-          </div>
           <small>
             {previous ? "Quality matches the original" : "Choose video quality"}
           </small>
@@ -73,7 +58,7 @@ export default function Quote({
               >
                 <strong>{["Preview", "HD", "Full HD"][i]}</strong>
                 <span>{q}</span>
-                <b>{quote({ ...settings, resolution: q }).max / 5} cr</b>
+                <b>{usd(quote({ ...settings, resolution: q }).max)}</b>
               </button>
             ))}
           </div>
@@ -167,30 +152,28 @@ export default function Quote({
       <div className="total7">
         {price.script || price.cover ? "Maximum total" : "Movie total"}{" "}
         <b>
-          {usd(price.max)} · {price.max / 5} credits
+          {usd(price.max)}
         </b>
       </div>
       {delta !== null && (
         <section className="budget22">
           <p>
-            {starter ? "Starter allowance" : "Your balance"} · {balance} credits
+            {starter ? "Starter allowance" : "Your balance"} · {money(balance!)}
           </p>
           {delta >= 0 ? (
-            <b>{delta / 5} credits left at maximum cost</b>
+            <b>{usd(delta)} left after this video</b>
           ) : (
             <>
               <p>
-                Short by {-delta / 5} credits.{" "}
+                Short by {usd(-delta)}.{" "}
                 <a href="/credits" target="_blank" rel="noopener">
-                  See packs ↗
+                  Add funds ↗
                 </a>
               </p>
               {fit && (
                 <button type="button" onClick={() => change(fit)}>
-                  Fit {starter ? "starter credits" : "my balance"} ·{" "}
-                  {fit.duration}s {fit.resolution}{" "}
-                  {fit.videoModel === "happywan" ? "Standard" : "Prime"} ·{" "}
-                  {quote(fit).max / 5} cr
+                  Fit {starter ? "my starter allowance" : "my balance"} ·{" "}
+                  {fit.duration}s {fit.resolution} · {usd(quote(fit).max)}
                 </button>
               )}
             </>
@@ -198,7 +181,8 @@ export default function Quote({
         </section>
       )}
       <small>
-        We reserve the maximum and return unused credits after generation.{" "}
+        We hold the maximum price and return anything unused after
+        generation.{" "}
         {!!(price.script || price.cover) &&
           "Final cost depends on OpenAI token use."}
       </small>

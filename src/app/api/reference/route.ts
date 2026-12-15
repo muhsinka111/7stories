@@ -120,7 +120,7 @@ export async function POST(req: Request) {
   if (remix && body.maxCents !== ceiling)
     return error("Review the updated analysis price.", 409);
   const rid = await reserve(user.id, ceiling);
-  if (!rid) return error("Insufficient credits.", 402);
+  if (!rid) return error("Your balance is too low.", 402);
   const model = "gpt-4o-mini";
   try {
     const r = await fetch(
@@ -202,7 +202,7 @@ export async function POST(req: Request) {
   } catch {
     await finish(user.id, rid, 0);
     return error(
-      "Astra could not analyze those frames. No credits charged.",
+      "Astra could not analyze those frames. Nothing was charged.",
       502,
     );
   }

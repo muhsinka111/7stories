@@ -193,11 +193,9 @@ export async function POST(request: Request) {
       {
         error: "insufficient_credits",
         message:
-          "You need " +
-          price.max / 5 +
-          " credits (" +
+          "This video costs " +
           usd(price.max) +
-          ") for this selection.",
+          ". Add funds to your balance to make it.",
       },
       { status: 402 },
     );
@@ -456,7 +454,7 @@ export async function GET(req: Request) {
       { status: 202, headers: { "Cache-Control": "private, no-store" } },
     );
   }
-  if (!cost) return fail("Render failed. Credits released.", 410);
+  if (!cost) return fail("Render failed. Nothing was charged.", 410);
   const story = payload.story;
   story.assets.push({
     kind: "video",

@@ -12,7 +12,7 @@ import {
 } from "@/lib/remix";
 import { scanMovie } from "@/lib/scanMovie";
 import { preparePhotos } from "@/lib/photos";
-import { preview, quote, usd } from "@/lib/rates";
+import { preview, quote, usd, money } from "@/lib/rates";
 import { render, RenderMovie } from "@/lib/render";
 import type { GeneratedStory } from "@/lib/story";
 import {
@@ -228,7 +228,7 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
       const data = await r.json();
       if (!r.ok) throw Error(data.error);
       markFree(false);
-      paid("Astra analysis charged " + data.credits + " credits separately.");
+      paid("Astra analysis charged " + money(data.credits) + " separately.");
       show(
         source.beats.map((b, i) => ({ ...b, direction: data.directions[i] })),
       );
@@ -838,7 +838,7 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
                         }
                         onClick={analyze}
                       >
-                        Analyze with Astra · up to {analysis / 5} credits
+                        Analyze with Astra · up to {usd(analysis)}
                       </button>
                     )}
                   </div>

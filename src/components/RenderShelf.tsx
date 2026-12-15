@@ -151,7 +151,7 @@ export function ExtendMovie({
             onClick={extend}
           >
             Create {m.duration + settings.duration}s version ·{" "}
-            {quote(settings).max / 5} credits · {usd(quote(settings).max)} max
+            up to {usd(quote(settings).max)}
           </button>
         </>
       )}

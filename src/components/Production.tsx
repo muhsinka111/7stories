@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   Check,
   Clapperboard,
@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { render, type RenderMovie } from "@/lib/render";
 import { preview, quote, usd } from "@/lib/rates";
+import { films } from "@/lib/films";
 import "./production.css";
 
 function Wire({ photo }: { photo?: string }) {
@@ -185,8 +186,8 @@ export function AvatarStudio({
       setImage(url);
       say(
         "Portrait ready · " +
-          data.cost +
-          " credits used. Add it as your lead or download a copy.",
+          (data.price || usd(Math.round(data.cost * 5))) +
+          " charged. Add it as your lead or download a copy.",
       );
     } catch (e) {
       say((e as Error).message);
@@ -259,7 +260,7 @@ export function AvatarStudio({
           }
           onClick={create}
         >
-          {image ? "New avatar" : "Create avatar"} · {max / 5} credits max
+          {image ? "New avatar" : "Create avatar"} · up to {usd(max)}
         </button>
         <small>
           Separate from your movie · {usd(max)} maximum, including writing.
@@ -342,6 +343,60 @@ export function SceneList({
     </div>
   );
 }
+// Stills from the 7Stories movie gallery, shown while a new movie renders.
+const stills = films.map((f) => "/films/" + f[0] + ".webp");
+
+/** Curtain opening on a turning 3D film reel, then frames from the movies. */
+export function Premiere({
+  movie,
+  done = 0,
+}: {
+  movie?: RenderMovie;
+  done?: number;
+}) {
+  const [tick, step] = useState(0);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setInterval(() => step((n) => n + 1), 2600);
+    return () => clearInterval(timer);
+  }, []);
+  // Once scenes finish, show their own frames; until then, gallery stills.
+  const own =
+    movie && movie.lengths && done > 0
+      ? Array.from(
+          { length: done },
+          (_, i) =>
+            "/api/movie?id=" +
+            (movie.cost === null && movie.previous ? movie.previous : movie.id) +
+            "&scene=" +
+            i,
+        )
+      : [];
+  const frames = own.length ? own : stills;
+  const shown = frames.length ? frames[tick % frames.length] : undefined;
+  return (
+    <div className="premiere24" aria-hidden="true">
+      <div className="screen24">
+        {shown && <img key={shown} src={shown} alt="" />}
+      </div>
+      <div className="reel24">
+        <div className="spin24r">
+          <i className="face24 front24" />
+          <i className="face24 back24" />
+          {Array.from({ length: 18 }, (_, i) => (
+            <b key={i} style={{ "--i": i } as CSSProperties} />
+          ))}
+        </div>
+        <em />
+      </div>
+      <div className="drape24 left24" />
+      <div className="drape24 right24" />
+      <div className="valance24" />
+      <small>{own.length ? "Your latest scene" : "Now showing"}</small>
+    </div>
+  );
+}
+
 export function Production({
   movie,
   photos = [],
@@ -375,11 +430,9 @@ export function Production({
       : /price|credit|cost|budget/i.test(q)
         ? maximum != null
           ? "Your approved maximum is " +
-            maximum / 5 +
-            " credits (" +
             usd(maximum) +
-            "). Unused credits return after rendering."
-          : "Check Billing & credits for the reserved amount."
+            ". Anything unused returns to your balance after rendering."
+          : "Check Billing for the amount held for this movie."
         : /long|time|when/i.test(q)
           ? "There’s no reliable finish time yet. I’ll update the scene list as each clip arrives."
           : /extend|next|change|edit/i.test(q)
@@ -407,17 +460,7 @@ export function Production({
         <Sparkles size={17} /> Astra · Movie studio <span>Live</span>
       </div>
       <div className="brief24">{brief}</div>
-      <Wire photo={photos[0]} />
-      {photos.length > 0 && (
-        <div className="cast24">
-          {photos.slice(0, 5).map((p, i) => (
-            <img key={i} src={p} alt={"Reference " + (i + 1)} />
-          ))}
-          <small>
-            {photos.length} reference{photos.length === 1 ? "" : "s"}
-          </small>
-        </div>
-      )}
+      <Premiere movie={movie} done={done} />
       <div role="status">
         <h3>{stage}</h3>
         <p>

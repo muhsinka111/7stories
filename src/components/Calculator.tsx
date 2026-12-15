@@ -23,9 +23,8 @@ export default function Calculator() {
           a product close-up. Sound is included.
         </p>
         <p>
-          20 credits = $1. Your first 50 credits cover a five-second HappyWan
-          preview with Astra Direct for 40 credits, leaving 10. Six seconds
-          costs 48 credits.
+          Your first $2.50 is free. It covers a five-second preview for $2.00,
+          leaving $0.50. Six seconds costs $2.40.
         </p>
       </article>
       <div>

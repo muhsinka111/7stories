@@ -1,5 +1,9 @@
 import Cinema from "@/components/Cinema";
 import "./cinema.css";
+import "@fontsource/fraunces/latin-400.css";
+import "@fontsource/fraunces/latin-500.css";
+import "@fontsource/fraunces/latin-400-italic.css";
+import "./antique-landing.css";
 import { base } from "@/lib/site";
 import { collections } from "@/lib/catalog";
 export const metadata = { alternates: { canonical: "/" } };

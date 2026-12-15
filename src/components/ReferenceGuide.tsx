@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { referenceMax } from "@/lib/rates";
+import { referenceMax, money, usd } from "@/lib/rates";
 
 async function sample(source: string) {
   const v = document.createElement("video");
@@ -189,12 +189,12 @@ export default function ReferenceGuide({
                     run(async () => {
                       const data = await (await request({ frames })).json();
                       setDirection(data.prompt);
-                      setMessage("Analyzed · " + data.credits + " credits");
+                      setMessage("Analyzed · " + money(data.credits) + " charged");
                       window.dispatchEvent(new Event("creditsChanged"));
                     })
                   }
                 >
-                  Analyze with Astra · {referenceMax / 5} credits max
+                  Analyze with Astra · up to {usd(referenceMax)}
                 </button>
               )}
             </>

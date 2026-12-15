@@ -32,6 +32,7 @@ import { useBookmarks } from "./useBookmarks";
 import Trailers from "./Trailers";
 import StoryPaths from "./StoryPaths";
 import Legend from "./Legend";
+import { quote, usd, preview as teaser } from "@/lib/rates";
 
 const newCuts = Object.keys(highlights).map((id) =>
   films.findIndex((f) => f[0] === id),
@@ -50,6 +51,36 @@ const features = [
   "tiny",
   "greenlight",
 ].map((id) => films.findIndex((f) => f[0] === id));
+const fromPrice = usd(quote(teaser).max);
+const offers = [
+  {
+    name: "Teaser",
+    note: "A first look at your story",
+    duration: 5,
+    resolution: "480p",
+    film: "crossroads",
+  },
+  {
+    name: "Short film",
+    note: "Room for a full moment, sharper picture",
+    duration: 10,
+    resolution: "720p",
+    film: "showdown",
+    pick: true,
+  },
+  {
+    name: "Premiere cut",
+    note: "Our sharpest picture for the big screen",
+    duration: 10,
+    resolution: "1080p",
+    film: "encore",
+  },
+].map((o) => ({
+  ...o,
+  price: usd(
+    quote({ ...teaser, duration: o.duration, resolution: o.resolution }).max,
+  ),
+}));
 
 function Loop({
   id,
@@ -180,7 +211,7 @@ export default function Cinema() {
         </nav>
         <div className="account">
           {guest === false ? (
-            <a href="/dashboard?tab=billing">Credits</a>
+            <a href="/dashboard?tab=billing">Balance</a>
           ) : (
             <a href="/login">Sign in</a>
           )}
@@ -285,7 +316,9 @@ export default function Cinema() {
                 tiny: "A visitor small enough to fit on a fingertip finds a friend in a quiet kitchen.",
               } as Record<string, string>
             )[current[0]] ??
-              "Make your own movie from a photo, a memory or a few words. Start with a five-second scene for 40 credits."}
+              "Make your own movie from a photo, a memory or a few words. Start with a five-second scene for " +
+                fromPrice +
+                "."}
           </p>
           <div className="pair">
             <button className="primary" onClick={() => start(-1)}>
@@ -297,6 +330,31 @@ export default function Cinema() {
               Watch sample
             </button>
           </div>
+          <form
+            className="ask7"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const idea = String(
+                new FormData(e.currentTarget).get("idea") || "",
+              ).trim();
+              if (idea) sessionStorage.setItem("own28", idea);
+              location.assign(
+                "/dashboard?create=video" + (idea ? "&from=remix" : ""),
+              );
+            }}
+          >
+            <input
+              name="idea"
+              aria-label="Describe your movie"
+              placeholder="Describe your movie in one line…"
+            />
+            <button className="primary">
+              Make it <ArrowRight />
+            </button>
+          </form>
+          <small className="tag7">
+            From {fromPrice} · You see the price before you make it
+          </small>
         </div>
         <div className="featureControls">
           <button
@@ -355,83 +413,53 @@ export default function Cinema() {
           </div>
         </div>
       </section>
-      <section className="pitch25">
-        <div>
-          <small>ASTRA &nbsp; / &nbsp; MOVIE REMIX</small>
+      <section className="order7" id="order">
+        <div className="order7head">
+          <small>✦ The 7Stories box office ✦</small>
           <h2>
-            See a movie you love? <em>Make it yours.</em>
+            Order your movie. <em>Starring your story.</em>
           </h2>
           <p>
-            Remake a scene, restyle it, reimagine the ending or continue the
-            story.
+            Pick a cut, add your photos and story, and we film it for you. Every
+            movie shows its exact price before you make it.
           </p>
         </div>
-        <div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              sessionStorage.setItem(
-                "remixSource",
-                String(new FormData(e.currentTarget).get("link")).trim(),
-              );
-              location.assign("/dashboard?tab=remix&import=link");
-            }}
-          >
-            <input
-              aria-label="Video link"
-              name="link"
-              type="url"
-              required
-              placeholder="Paste a video link"
-            />
-            <button>Open Remix →</button>
-          </form>
-          <p>
-            <a href="/dashboard?tab=remix">Upload a video</a> or preview social
-            links and add scene notes.
-          </p>
-        </div>
-      </section>
-      <section className="collections23" id="collections">
-        <div>
-          <h2>Short film collections</h2>
-          <a href="/movies">
-            All movies <ArrowRight />
-          </a>
-        </div>
-        <div className="shelves23">
-          {collections.map(({ title, ids }, i) => {
-            const cover = ids[[0, 0, 2, 1, 1, 2][i]],
-              f = films.find((f) => f[0] === cover)!;
-            return (
-              <a key={title} href={filmPath(cover, f[1])}>
-                <img
-                  src={"/films/" + cover + ".webp"}
-                  loading="lazy"
-                  alt={descriptions[cover][0]}
-                />
-                <span>
-                  <small>0{i + 1}　 /　 3 SHORTS</small>
-                  <strong>{title}</strong>
-                </span>
-                <Play fill="currentColor" />
+        <div className="offers7">
+          {offers.map((o) => (
+            <article key={o.name} data-pick={o.pick || undefined}>
+              <div className="poster7">
+                <img src={"/films/" + o.film + ".webp"} alt="" loading="lazy" />
+                {o.pick && <span>Most chosen</span>}
+              </div>
+              <h3>{o.name}</h3>
+              <p>{o.note}</p>
+              <ul>
+                <li>{o.duration} seconds</li>
+                <li>{o.resolution}</li>
+                <li>Your photos and story</li>
+              </ul>
+              <div className="price7">
+                <strong>{o.price}</strong>
+                <small>per movie</small>
+              </div>
+              <a
+                className={o.pick ? "primary" : "ghost"}
+                href={
+                  "/dashboard?create=video&duration=" +
+                  o.duration +
+                  "&resolution=" +
+                  o.resolution
+                }
+              >
+                Order this cut <ArrowRight />
               </a>
-            );
-          })}
+            </article>
+          ))}
         </div>
-      </section>
-      <StoryPaths />
-      <section className="history22">
-        <div>
-          <h2>Make a movie from your own history.</h2>
-          <p>
-            Start with a family photo. Tell us who was there, where it happened
-            and the moment you wish you could see again.
-          </p>
-        </div>
-        <a className="primary" href="/dashboard?create=video&brief=memory">
-          Film my story <ArrowRight />
-        </a>
+        <p className="trust7">
+          Price shown before you make it · Anything unused returns to your
+          balance · Longer movies priced by the second
+        </p>
       </section>
       <section id="movies">
         <div className="galleryTop">
@@ -529,6 +557,9 @@ export default function Cinema() {
                 <small>
                   {cat} · {sampleLabel(id)}
                 </small>
+                <button className="buy7" onClick={() => start(i)}>
+                  Make yours · from {fromPrice}
+                </button>
               </article>
             );
           })}
@@ -541,6 +572,84 @@ export default function Cinema() {
         {!list.length && (
           <p>Save a movie with the bookmark icon to find it here.</p>
         )}
+      </section>
+      <section className="pitch25">
+        <div>
+          <small>ASTRA &nbsp; / &nbsp; MOVIE REMIX</small>
+          <h2>
+            See a movie you love? <em>Make it yours.</em>
+          </h2>
+          <p>
+            Remake a scene, restyle it, reimagine the ending or continue the
+            story.
+          </p>
+        </div>
+        <div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              sessionStorage.setItem(
+                "remixSource",
+                String(new FormData(e.currentTarget).get("link")).trim(),
+              );
+              location.assign("/dashboard?tab=remix&import=link");
+            }}
+          >
+            <input
+              aria-label="Video link"
+              name="link"
+              type="url"
+              required
+              placeholder="Paste a video link"
+            />
+            <button>Open Remix →</button>
+          </form>
+          <p>
+            <a href="/dashboard?tab=remix">Upload a video</a> or preview social
+            links and add scene notes.
+          </p>
+        </div>
+      </section>
+      <section className="collections23" id="collections">
+        <div>
+          <h2>Short film collections</h2>
+          <a href="/movies">
+            All movies <ArrowRight />
+          </a>
+        </div>
+        <div className="shelves23">
+          {collections.map(({ title, ids }, i) => {
+            const cover = ids[[0, 0, 2, 1, 1, 2][i]],
+              f = films.find((f) => f[0] === cover)!;
+            return (
+              <a key={title} href={filmPath(cover, f[1])}>
+                <img
+                  src={"/films/" + cover + ".webp"}
+                  loading="lazy"
+                  alt={descriptions[cover][0]}
+                />
+                <span>
+                  <small>0{i + 1}　 /　 3 SHORTS</small>
+                  <strong>{title}</strong>
+                </span>
+                <Play fill="currentColor" />
+              </a>
+            );
+          })}
+        </div>
+      </section>
+      <StoryPaths />
+      <section className="history22">
+        <div>
+          <h2>Make a movie from your own history.</h2>
+          <p>
+            Start with a family photo. Tell us who was there, where it happened
+            and the moment you wish you could see again.
+          </p>
+        </div>
+        <a className="primary" href="/dashboard?create=video&brief=memory">
+          Film my story <ArrowRight />
+        </a>
       </section>
       <section className="show21">
         <h2>Six seconds to introduce your brand</h2>
@@ -583,7 +692,7 @@ export default function Cinema() {
             [
               Clapperboard,
               "Make your movie",
-              "Choose a frame for your screen. HappyWan brings your scene to life in motion.",
+              "Choose a frame for your screen. We bring your scene to life in motion.",
             ],
           ].map(([Icon, title, body], i) => (
             <article key={i}>
@@ -637,10 +746,20 @@ export default function Cinema() {
       </section>
       <Legend paused={paused} />
       <div className="end7">
+        <small>✦ Now showing: your story ✦</small>
         <h2>Your turn to tell a story.</h2>
-        <button className="primary" onClick={() => start(-1)}>
-          Create my own movie <ArrowRight />
-        </button>
+        <p>
+          Movies from {fromPrice}. Every movie shows its price before you make
+          it.
+        </p>
+        <div className="pair">
+          <button className="primary" onClick={() => start(-1)}>
+            Create my own movie <ArrowRight />
+          </button>
+          <a className="ghost" href="#order">
+            See prices
+          </a>
+        </div>
       </div>
       <footer>
         <a href="/dashboard">My studio</a>

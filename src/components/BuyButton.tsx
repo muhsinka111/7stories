@@ -6,14 +6,13 @@ import { useToast } from "@/components/Toast";
 
 export default function BuyButton({
   packageKey,
-  credits,
   usd,
   live = false,
   onOrder,
   variant = "primary",
 }: {
   packageKey: string;
-  credits: number;
+  credits?: number;
   usd: number;
   live?: boolean;
   onOrder?: () => void;
@@ -33,7 +32,7 @@ export default function BuyButton({
       });
       const data = await res.json();
       if (res.status === 401) {
-        toast("Please sign in to buy credits.", "info");
+        toast("Please sign in to add funds.", "info");
         router.push("/dashboard?tab=billing");
         return;
       }
@@ -62,7 +61,7 @@ export default function BuyButton({
     >
       {busy
         ? "Processing…"
-        : `${live ? "Buy" : "Request"} ${credits} credits · $${usd}`}
+        : `${live ? "Add" : "Request"} $${usd} to my balance`}
     </button>
   );
 }

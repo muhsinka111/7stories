@@ -97,3 +97,6 @@ export function fitBudget(settings: Selection, balance: number) {
 export const referenceMax = Math.ceil(
   writing("gpt-4o-mini", 12000, 0, 450) * 800,
 );
+// Balances are stored in 5-cent units; show them to people as dollars.
+export const balanceCents = (units: number) => Math.round(units * 5);
+export const money = (units: number) => usd(balanceCents(units));

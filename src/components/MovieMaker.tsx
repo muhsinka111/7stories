@@ -272,7 +272,7 @@ export default function MovieMaker({
         )}
       </div>
       <p role="status">{busy || note}</p>
-      {note.includes("credits") && <a href="/credits">View credit packs →</a>}
+      {/credits|balance/i.test(note) && <a href="/credits">Add funds →</a>}
       {note.startsWith("Sign in") && <a href="/login">Sign in →</a>}
       {url && (
         <>

@@ -43,7 +43,7 @@ export default function Billing() {
     const status = new URLSearchParams(location.search).get("payment");
     if (status === "cancelled") say("Checkout cancelled.");
     if (status === "returned")
-      say("Credits appear when Stripe confirms payment.");
+      say("Funds appear when Stripe confirms payment.");
     const timer = setInterval(load, 20000);
     return () => clearInterval(timer);
   }, []);
@@ -53,20 +53,19 @@ export default function Billing() {
         filter === "All" || (filter === "Orders" ? r.cents > 0 && r.status !== "adjusted" : r.cents <= 0 && r.status !== "adjusted"),
     ) || [];
   const csv = [
-    "Date,Status,USD,Credits,Reference",
+    "Date,Status,USD,Reference",
     ...rows.map((r) =>
       [
         r.created_at,
         r.status,
         (r.cents / 100).toFixed(2),
-        r.cents / 5,
         r.id,
       ].join(","),
     ),
   ].join("\n");
   return (
     <section className="wallet7">
-      <h1>Billing & credits</h1>
+      <h1>Billing</h1>
       {error ? (
         <p role="alert">
           {error} <a href="/login">Sign in →</a>
@@ -79,24 +78,24 @@ export default function Billing() {
           <p className="capitalize">{data.account.plan} plan</p>
           <div className="balances7">
             <article>
-              <small>Available credits</small>
-              <strong>{data.account.balance.toLocaleString()}</strong>
-              {usd(Math.round(data.account.balance * 5))} available
+              <small>Your balance</small>
+              <strong>{usd(Math.round(data.account.balance * 5))}</strong>
+              Ready to spend on movies
             </article>
             <article>
               <small>Reserved for generation</small>
-              <strong>{data.account.reserved / 5}</strong>Unused credits return
+              <strong>{usd(data.account.reserved)}</strong>Anything unused returns
               automatically
             </article>
             <article>
               <small>Used this month</small>
               <strong>{usd(data.account.spent)}</strong>
-              {data.account.spent / 5} credits
+              Spent on movies and stories
             </article>
           </div>
-          <h2>Add credits</h2>
+          <h2>Add funds</h2>
           <p>
-            20 credits = $1.{" "}
+            Each video shows its price before you make it.{" "}
             {data.checkout
               ? "One-time purchase through Stripe. Smartseek may appear on your statement."
               : "Requests are reviewed manually. No payment is taken here."}
@@ -106,7 +105,7 @@ export default function Billing() {
               <article key={pack.key}>
                 <small>{pack.name}</small>
                 <strong>
-                  {pack.credits.toLocaleString()} <em>credits</em>
+                  {usd(pack.usd * 100)} <em>balance</em>
                 </strong>
                 <BuyButton
                   packageKey={pack.key}
@@ -153,7 +152,6 @@ export default function Billing() {
               <div>
                 {r.cents < 0 ? "−" : r.cents > 0 ? "+" : ""}
                 {usd(Math.abs(r.cents))}
-                <small>{Math.abs(r.cents) / 5} credits</small>
               </div>
             </div>
           ))}

@@ -61,7 +61,7 @@ export async function POST(request: Request) {
 
   if(Buffer.byteLength(system+user)>11800)return NextResponse.json({error:"Please shorten your prompt."},{status:400})
   const rid=await reserve(userAccount.id,3)
-  if(!rid)return NextResponse.json({error:"Insufficient credits."},{status:402})
+  if(!rid)return NextResponse.json({error:"Your balance is too low."},{status:402})
   try {
     const res = await fetch(`${baseURL.replace(/\/$/, "")}/chat/completions`, {
       method: "POST",

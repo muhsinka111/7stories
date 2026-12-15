@@ -21,9 +21,9 @@ export async function GET() {
  case when cost is null then 'reserved' when cost=0 then 'no charge' else 'used' end as status,
  -coalesce(cost,held) as cents from seven.renders where owner_id=$1
  union all
- select id,created_at,credits::text||' credit pack',status,(amount_usd*100)::int from seven.purchases where user_id=$1
+ select id,created_at,'Balance top-up',status,(amount_usd*100)::int from seven.purchases where user_id=$1
  union all
- select id,created_at,'Owner credit adjustment','adjusted',(changes->>'delta')::int*5 from seven.owner_log
+ select id,created_at,'Balance adjustment','adjusted',(changes->>'delta')::int*5 from seven.owner_log
  where target=$1 and (changes->>'delta')::int<>0
  order by created_at desc limit 100`,
     [u.id],

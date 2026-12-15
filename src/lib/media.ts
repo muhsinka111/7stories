@@ -197,7 +197,7 @@ export interface VideoModelOption {
   hint: string;
 }
 export const VIDEO_MODELS: VideoModelOption[] = [
-  { key: "alibaba/happy-wan/reference-to-video", label: "HappyWan", vendor: "Alibaba", hint: "Up to 50 photos" },
+  { key: "alibaba/happy-wan/reference-to-video", label: "7Stories Movie", vendor: "Alibaba", hint: "Up to 50 photos" },
   { key: "sora-2", label: "Sora 2", vendor: "OpenAI", hint: "ChatGPT's video model" },
   { key: "sora-1", label: "Sora 1", vendor: "OpenAI", hint: "OpenAI video" },
   { key: "fal-ai/veo3", label: "Veo 3", vendor: "Google", hint: "Premium cinematic motion" },
@@ -359,12 +359,12 @@ export async function generateStoryAssets(
         method:"POST",headers:{Authorization:"Key "+key,"Content-Type":"application/json"},
         body:JSON.stringify({prompt:motionPrompt,duration:opts.duration===10?10:5,resolution:opts.resolution==="1080p"?"1080p":"720p",aspect_ratio:["16:9","9:16","4:3","1:1"].includes(opts.aspectRatio||"")?opts.aspectRatio:"16:9",audio:false,...(ref.length?{reference_image_urls:ref}:{})})
       })
-      if(!response.ok)throw new Error("HappyWan could not accept the movie request ("+response.status+").")
+      if(!response.ok)throw new Error("The movie service could not accept the request ("+response.status+").")
       const queued=await response.json()
       if(!queued.response_url)throw new Error("No movie result URL received.")
       const result=await pollFal(queued.response_url,key,480000)
-      if(!result?.video?.url)throw new Error("HappyWan returned no video.")
-      assets.push({kind:"video",url:result.video.url,provider:"HappyWan",prompt:motionPrompt})
+      if(!result?.video?.url)throw new Error("The movie service returned no video.")
+      assets.push({kind:"video",url:result.video.url,provider:"7Stories",prompt:motionPrompt})
     }else assets.push(await generateVideo(prompt, opts.videoModel, ref[0], opts.resolution, opts.seed));
   }
   return { assets, providers };

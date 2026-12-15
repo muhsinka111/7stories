@@ -4,7 +4,6 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  Clapperboard,
   Film,
   Play,
   SlidersHorizontal,
@@ -16,7 +15,7 @@ import {
   Camera,
   AudioLines,
 } from "lucide-react";
-import { quote, usd, type Selection } from "@/lib/rates";
+import { quote, usd, balanceCents, type Selection } from "@/lib/rates";
 import { briefs } from "@/lib/briefs";
 import { movies } from "@/lib/moviesCatalog";
 import Quote from "./Quote";
@@ -306,25 +305,19 @@ export function Order({
   reason?: string;
 }) {
   const money = quote(settings),
-    cost = money.max / 5,
     film = money.motion > 0,
-    short = balance != null && balance < cost;
+    short = balance != null && balanceCents(balance) < money.max;
   const label = film
     ? "Generate movie"
     : settings.assetMode === "text"
       ? "Write story"
       : "Create cover";
-  const price =
-    (money.cover || money.script ? "Up to " : "") + cost + " credits";
+  const price = (money.cover || money.script ? "Up to " : "") + usd(money.max);
   return (
     <>
       <div className="pick28">
         {film && (
           <>
-            <button type="button" onClick={open}>
-              <Clapperboard />
-              {settings.videoModel === "happywan" ? "HappyWan" : "Wan Prime"}
-            </button>
             <button type="button" onClick={open}>
               <Clock3 />
               {settings.duration}s
@@ -344,7 +337,8 @@ export function Order({
           <button type="button" onClick={open}>
             <b>{price}</b>
             <small>
-              {usd(money.max)} · {short ? "Low balance" : "Review options"}
+              {film ? "This video" : "This story"} ·{" "}
+              {short ? "Low balance" : "Review options"}
             </small>
           </button>
           <button
@@ -367,7 +361,7 @@ export function Order({
             {short &&
               settings.assetMode === "video" &&
               balance != null &&
-              balance >= 40 && (
+              balanceCents(balance) >= quote({ ...settings, model: "direct", duration: 5, resolution: "480p", videoModel: "happywan" }).max && (
                 <button
                   className="quick28"
                   type="button"
@@ -382,20 +376,30 @@ export function Order({
                     })
                   }
                 >
-                  Switch to 5s · 480p · 40 credits
+                  Switch to 5s · 480p ·{" "}
+                  {usd(
+                    quote({
+                      ...settings,
+                      model: "direct",
+                      duration: 5,
+                      resolution: "480p",
+                      videoModel: "happywan",
+                    }).max,
+                  )}
                 </button>
               )}
             {short ? (
               <div className="row28">
                 <span>
-                  {+(cost - (balance ?? 0)).toFixed(2)} more credits needed
+                  Add {usd(money.max - balanceCents(balance ?? 0))} to make this
+                  video
                 </span>
                 <a
                   href="/dashboard?tab=billing"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Add credits ↗
+                  Add funds ↗
                 </a>
               </div>
             ) : null}

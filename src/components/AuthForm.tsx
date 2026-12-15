@@ -82,7 +82,7 @@ export default function AuthForm({
           ? admin
             ? "Sign in with the owner email and confirm your access by email."
             : "Sign in to your 7Stories studio."
-          : "Verify your email to unlock 50 starter credits and make a 5-second 480p scene for 40 credits with HappyWan Standard and Astra Direct."}
+          : "Verify your email to unlock $2.50 free and make a 5-second 480p movie for $2.00."}
       </p>
 
       {problem && (

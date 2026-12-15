@@ -401,7 +401,7 @@ export function sampleLabel(id: string) {
   if (["spring", "reveal"].includes(id)) return "3D concept";
   if (highlights[id]) return "Film excerpt";
   if (concepts.includes(id)) return "Concept";
-  return "HappyWan";
+  return "Made with 7Stories";
 }
 export const concepts = [
   "spring",

@@ -7,6 +7,8 @@ import RenderShelf from "./RenderShelf";
 
 import { useEffect, useMemo, useState } from "react";
 import { PLOTS } from "@/lib/plots";
+import { money } from "@/lib/rates";
+import "./antique.css";
 import { AUDIENCES } from "@/lib/audiences";
 import type { AudienceKey } from "@/lib/audiences";
 import type { PlotKey } from "@/lib/plots";
@@ -114,7 +116,7 @@ function MediaBlock({ assets, alt }: { assets: MediaAsset[]; alt: string }) {
         ),
       )}
       <p className="text-[11px] text-[--muted]">
-        Generated with {assets.map((a) => a.provider).join(" · ")}
+        Generated with {assets.map((a) => (a.provider === "HappyWan" ? "7Stories" : a.provider)).join(" · ")}
       </p>
     </div>
   );
@@ -228,7 +230,7 @@ export default function Dashboard({admin,notice}:{admin:boolean;notice:string}) 
     view.name === "view" ? library.find((s) => s.id === view.id) : undefined;
 
   return (
-    <div className={view.name==="new"||view.name==="remix"?"work studio28":"work"}>
+    <div className="work studio28 antique28">
       <aside className={mobileNav ? "visibleMenu" : ""}>
         <a href="/" className="brand">
           <img src="/logo.svg" width="160" alt="7Stories" />
@@ -249,7 +251,7 @@ export default function Dashboard({admin,notice}:{admin:boolean;notice:string}) 
             { key: "downloads", icon: Download, title:"Downloads" },
             { key: "saved", icon: Bookmark, title:"Saved ideas" },
             {key:"publish",icon:Share2,title:"Share & publish"},
-            { key: "billing", icon: Wallet, title:"Billing & credits" },
+            { key: "billing", icon: Wallet, title:"Billing" },
             { key: "stats", icon: ChartColumn, title: "Analytics" },
             { key: "account", icon: User, title: "Account & files" },
             { key: "settings", icon: Settings, title: "Settings" },
@@ -286,7 +288,7 @@ export default function Dashboard({admin,notice}:{admin:boolean;notice:string}) 
               ? "Workspace"
               : view.name}</span>
           <a style={{ marginLeft: "auto" }} href="/dashboard?tab=billing">
-            {credits ?? "View"} credits
+            {credits == null ? "Balance" : money(credits)}
           </a>
           {!authed && <a href="/login">Sign in</a>}
         </header>
