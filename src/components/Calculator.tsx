@@ -19,8 +19,10 @@ export default function Calculator() {
         />
         <h2 className="font-semibold text-2xl">What will your movie cost?</h2>
         <p className="my-3">
-          Try a short scene at 480p. Choose HD for a social post or Full HD for
-          a product close-up. Sound is included.
+          Choose a model, a quality and a length to see the price. Movie and
+          Pro make films up to ten minutes; Seedance, Kling, PixVerse, Hailuo
+          and Grok make films up to two minutes. Every style costs the same, and
+          sound is included.
         </p>
         <p>
           Your first $2.50 is free. It covers a five-second preview for $2.00,
