@@ -6,11 +6,30 @@ import { useEffect } from "react";
  * Config-driven analytics. Add one env var to enable:
  *  - NEXT_PUBLIC_PLAUSIBLE_DOMAIN  → Plausible (lighter, cookieless)
  *  - NEXT_PUBLIC_POSTHOG_KEY       → PostHog (product analytics / events)
+ *  - NEXT_PUBLIC_GA_ID             → Google Analytics 4 (measurement ID like G-XXXXXXXXXX; runs alongside the above)
  * Loads nothing until a key is present, so it's safe in all envs.
  */
 export default function Analytics() {
   useEffect(() => {
     if (typeof window === "undefined") return;
+
+    const gaId = (process.env.NEXT_PUBLIC_GA_ID || "").trim();
+    if (/^G-[A-Z0-9]+$/.test(gaId)) {
+      const g = document.createElement("script");
+      g.async = true;
+      g.src = "https://www.googletagmanager.com/gtag/js?id=" + gaId;
+      document.head.appendChild(g);
+      const w = window as unknown as { dataLayer: unknown[] };
+      w.dataLayer = w.dataLayer || [];
+      // gtag requires the arguments object itself on the dataLayer
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const gtag = function (..._args: unknown[]) {
+        // eslint-disable-next-line prefer-rest-params
+        w.dataLayer.push(arguments);
+      };
+      gtag("js", new Date());
+      gtag("config", gaId);
+    }
 
     const plausible = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN;
     const posthogKey = process.env.NEXT_PUBLIC_POSTHOG_KEY;

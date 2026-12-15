@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { GeistSans as geistSans } from "geist/font/sans";
 import { GeistMono as geistMono } from "geist/font/mono";
 import "./globals.css";
@@ -9,8 +9,30 @@ import { base } from "@/lib/site";
 const title = "AI Movie Maker From Photos & Short Film Ideas | 7Stories";
 const description =
   "Turn photos and family memories into short movies with AI. Watch examples, try a scene prompt and see your price in US dollars before you create.";
+const ogImage = {
+  url: "/og-image.png",
+  width: 1200,
+  height: 630,
+  alt: "7Stories - turn photos and memories into short movies with AI",
+};
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#1d1611",
+};
 export const metadata: Metadata = {
   metadataBase: new URL(base),
+  applicationName: "7Stories",
+  manifest: "/site.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
   title,
   description,
   openGraph: {
@@ -19,18 +41,13 @@ export const metadata: Metadata = {
     title,
     description,
     locale: "en_US",
-    images: [
-      {
-        url: "/films/crossroads.webp",
-        alt: "Two cars meet at a desert traffic light in Desert Detour",
-      },
-    ],
+    images: [ogImage],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: ["/films/crossroads.webp"],
+    images: [ogImage],
   },
   robots: {
     index: true,
@@ -67,7 +84,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   "@type": "Organization",
                   name: "7Stories",
                   url: base,
-                  logo: base + "/logo.svg",
+                  logo: base + "/icon-512.png",
                 },
               ],
             }),

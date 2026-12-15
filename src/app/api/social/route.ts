@@ -80,7 +80,7 @@ export async function POST(req: Request) {
   if (!process.env.ZERNIO_API_KEY)
     return fail("Direct publishing is unavailable.", 503);
   const origin =
-    process.env.SITE_URL || "https://7stories-production.up.railway.app";
+    process.env.SITE_URL || "https://www.7stories.com";
   if (req.headers.get("origin") !== new URL(origin).origin)
     return fail("Invalid origin.", 403);
   if (!(await allowRequest("social:" + u.id, 30)))

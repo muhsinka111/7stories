@@ -49,3 +49,8 @@ git push -u origin main
 
 ## Connect a custom domain
 Railway → your service → **Settings → Networking** → add `7stories.com` as a custom domain. Point the DNS `CNAME` to the Railway domain Railway shows you.
+
+## SEO and analytics
+- Canonical origin is https://www.7stories.com (default in src/lib/site.ts; override with PUBLIC_SITE_URL at build time).
+- Google Analytics 4: set the Railway variable NEXT_PUBLIC_GA_ID to the measurement ID (G-XXXXXXXXXX) and redeploy. It is baked in at build time (declared as ARG in the Dockerfile). Nothing loads while it is unset.
+- Icons, web manifest and the 1200x630 share image live in public/ (favicon.ico, favicon.svg, apple-touch-icon.png, icon-192/512.png, icon-maskable-512.png, site.webmanifest, og-image.png).

@@ -40,7 +40,7 @@ export async function POST(req: Request) {
   try {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
     const base =
-      process.env.SITE_URL || "https://7stories-production.up.railway.app";
+      process.env.SITE_URL || "https://www.7stories.com";
     const session = await stripe.checkout.sessions.create(
       {
         mode: "payment",
