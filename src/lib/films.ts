@@ -488,3 +488,11 @@ export function storyCategory(id?: string): import("./categories").CategoryKey {
   if (id && !categories[id] && highlights[id]) return "books";
   return categories[id || ""] || "family";
 }
+// Opens the movie maker with a sample film or a brief already filled in.
+export function makeLike(id: string) {
+  return (
+    "/dashboard?create=video&" +
+    (films.some((f) => f[0] === id) ? "sample=" : "brief=") +
+    id
+  );
+}

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import { films, seconds } from "@/lib/films";
+import { films, seconds, makeLike } from "@/lib/films";
 import Astra, { current, type Plan } from "./Astra";
 import { ScriptLink } from "./Downloads";
 import { useBookmarks } from "./useBookmarks";
@@ -292,7 +292,7 @@ export default function RenderShelf({
                 </small>
                 <h2>{title}</h2>
                 <div className="toolbar7">
-                  <a href={"/dashboard?tab=remix&source=" + id}>
+                  <a href={makeLike(id)}>
                     Use idea ↗
                   </a>
                   <button disabled={disabled} onClick={() => bookmark(id)}>
@@ -334,7 +334,7 @@ export default function RenderShelf({
           <h2 className="text-xl font-semibold">Start from a scene</h2>
           <div className="shelf7">
             {films.slice(5).map(([id, name, cat]) => (
-              <a key={id} href={"/dashboard?tab=remix&source=" + id}>
+              <a key={id} href={makeLike(id)}>
                 <img alt="" src={"/films/" + id + ".webp"} />
                 <b>{name}</b>
                 <small>

@@ -33,7 +33,6 @@ import {
   ChartColumn,
   Compass,
   ArrowUpRight,
-  Image as Picture,
   Video,
   BookOpen,
 } from "lucide-react";
@@ -240,7 +239,6 @@ export default function Dashboard({admin,notice}:{admin:boolean;notice:string}) 
           New movie
         </a>
         {admin&&<a href="/admin"><Settings/>Owner console</a>}
-        <a href="/dashboard?tab=remix"><Clapperboard/>Movie Remix</a>
         <a href="/">
           <Compass />
           Explore
@@ -302,8 +300,6 @@ export default function Dashboard({admin,notice}:{admin:boolean;notice:string}) 
               <section className="launch">
                 {[
                   ["video", "Create my own movie", Video, "sleigh"],
-                  ["image", "Create image", Picture, "0"],
-                  ["text", "Write a story", BookOpen, "1"],
                 ].map(([type, title, Icon, id]) => (
                   <a
                     key={String(type)}

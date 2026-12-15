@@ -1,6 +1,6 @@
 import { base } from "./site";
 import { collections, descriptions, filmPath } from "./catalog";
-import { films, seconds } from "./films";
+import { films, seconds, makeLike } from "./films";
 import { briefs } from "./briefs";
 
 const examples = briefs
@@ -37,7 +37,7 @@ export const movies = ids.map((id) => {
     date,
     seconds: seconds(id),
     url: base + path,
-    create: "/dashboard?tab=remix&source=" + id,
+    create: makeLike(id),
   };
 });
 export type Movie = (typeof movies)[number];

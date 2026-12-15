@@ -188,9 +188,9 @@ export default function StoryGenerator({
       .catch(() => {});
     if (q.get("payment") === "cancelled")
       toast("Checkout cancelled. Nothing was charged.", "info");
-    if (mode === "image" || mode === "video" || mode === "text") {
-      setOutput(mode);
-      setLlmModel(mode === "video" ? "direct" : "gpt-4o-mini");
+    if (mode) {
+      setOutput("video");
+      setLlmModel("direct");
     }
 
     if (q.get("from") === "remix") {
@@ -614,12 +614,6 @@ export default function StoryGenerator({
   const input = useRef<HTMLTextAreaElement>(null);
   const film = output === "video" || output === "both";
   const locked = loading || planning || avatarBusy || enhancing || preparing;
-  const choices = [
-    ["video", "Movie"],
-    ["text", "Story"],
-    ["image", "Cover"],
-    ["both", "Movie + cover"],
-  ] as const;
   const close = () => setPanel("");
   const open = (title: string) => () => setPanel(title);
   const ask = () => {
@@ -669,21 +663,6 @@ export default function StoryGenerator({
           Save draft
         </button>
       </Slate>
-      <nav className="tabs28">
-        {choices.map(([key, label]) => (
-          <button
-            key={key}
-            aria-pressed={output === key}
-            onClick={() => {
-              setOutput(key);
-              setLlmModel(key === "video" ? "direct" : "gpt-4o-mini");
-            }}
-          >
-            {label}
-          </button>
-        ))}
-        <a href="/dashboard?tab=remix">Remix</a>
-      </nav>
       {sample && (
         <button
           className="save28"
@@ -1342,9 +1321,6 @@ export default function StoryGenerator({
       {sheet(
         "Video reference",
         <>
-          <a href="/dashboard?tab=remix">
-            Open Movie Remix for a timed storyboard →
-          </a>
           <ReferenceGuide
             disabled={locked}
             append={(text) =>

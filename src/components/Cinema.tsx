@@ -27,6 +27,7 @@ import {
   genres,
   highlights,
   sampleLabel,
+  makeLike,
 } from "@/lib/films";
 import { useBookmarks } from "./useBookmarks";
 import Trailers from "./Trailers";
@@ -52,35 +53,20 @@ const features = [
   "greenlight",
 ].map((id) => films.findIndex((f) => f[0] === id));
 const fromPrice = usd(quote(teaser).max);
-const offers = [
-  {
-    name: "Teaser",
-    note: "A first look at your story",
-    duration: 5,
-    resolution: "480p",
-    film: "crossroads",
-  },
-  {
-    name: "Short film",
-    note: "Room for a full moment, sharper picture",
-    duration: 10,
-    resolution: "720p",
-    film: "showdown",
-    pick: true,
-  },
-  {
-    name: "Premiere cut",
-    note: "Our sharpest picture for the big screen",
-    duration: 10,
-    resolution: "1080p",
-    film: "encore",
-  },
-].map((o) => ({
-  ...o,
-  price: usd(
-    quote({ ...teaser, duration: o.duration, resolution: o.resolution }).max,
-  ),
-}));
+// Most eye-catching clips first; they play muted right after the headline.
+const reel = [
+  "showdown",
+  "premiere",
+  "sleigh",
+  "rap",
+  "getawaycar",
+  "dragon",
+  "poolside",
+  "vows",
+  "quake",
+]
+  .map((id) => films.findIndex((f) => f[0] === id))
+  .filter((i) => i >= 0);
 
 function Loop({
   id,
@@ -142,9 +128,7 @@ export default function Cinema() {
   function start(i: number) {
     preview.current?.close();
     location.assign(
-      i >= 0
-        ? "/dashboard?tab=remix&source=" + films[i][0]
-        : "/dashboard?create=video",
+      i >= 0 ? makeLike(films[i][0]) : "/dashboard?create=video",
     );
   }
   function open(i: number) {
@@ -413,52 +397,48 @@ export default function Cinema() {
           </div>
         </div>
       </section>
-      <section className="order7" id="order">
+      <section className="order7 reel7" id="order">
         <div className="order7head">
-          <small>✦ The 7Stories box office ✦</small>
+          <small>✦ Now showing ✦</small>
           <h2>
-            Order your movie. <em>Starring your story.</em>
+            Made with 7Stories. <em>Your story is next.</em>
           </h2>
           <p>
-            Pick a cut, add your photos and story, and we film it for you. Every
-            movie shows its exact price before you make it.
+            Each of these began as a few words or a photo. Pick one you love
+            and make your own version.
           </p>
         </div>
-        <div className="offers7">
-          {offers.map((o) => (
-            <article key={o.name} data-pick={o.pick || undefined}>
-              <div className="poster7">
-                <img src={"/films/" + o.film + ".webp"} alt="" loading="lazy" />
-                {o.pick && <span>Most chosen</span>}
-              </div>
-              <h3>{o.name}</h3>
-              <p>{o.note}</p>
-              <ul>
-                <li>{o.duration} seconds</li>
-                <li>{o.resolution}</li>
-                <li>Your photos and story</li>
-              </ul>
-              <div className="price7">
-                <strong>{o.price}</strong>
-                <small>per movie</small>
-              </div>
-              <a
-                className={o.pick ? "primary" : "ghost"}
-                href={
-                  "/dashboard?create=video&duration=" +
-                  o.duration +
-                  "&resolution=" +
-                  o.resolution
-                }
+        <div className="reel7grid">
+          {reel.map((i, k) => (
+            <article key={films[i][0]} data-lead={k === 0 || undefined}>
+              <button
+                className="clip7"
+                aria-label={"Play " + films[i][1]}
+                onClick={() => open(i)}
               >
-                Order this cut <ArrowRight />
-              </a>
+                <Loop id={films[i][0]} stop={stop} />
+              </button>
+              <div className="reel7cap">
+                <h3>{films[i][1]}</h3>
+                <button onClick={() => start(i)}>
+                  Make my version <ArrowUpRight />
+                </button>
+              </div>
             </article>
           ))}
         </div>
+        <div className="pair reel7cta">
+          <button className="primary" onClick={() => start(-1)}>
+            <Images />
+            Create my own movie
+          </button>
+          <a className="ghost" href="/credits">
+            See prices
+          </a>
+        </div>
         <p className="trust7">
-          Price shown before you make it · Anything unused returns to your
-          balance · Longer movies priced by the second
+          From {fromPrice} · Price shown before you make it · Longer movies
+          priced by the second
         </p>
       </section>
       <section id="movies">
@@ -667,7 +647,7 @@ export default function Cinema() {
                 />
                 <h3>{b.name}</h3>
                 <p>{"tag" in b ? b.tag : ""}</p>
-                <a href={"/dashboard?tab=remix&source=" + b.id}>
+                <a href={makeLike(b.id)}>
                   Start with this brief ↗
                 </a>
               </article>
@@ -808,12 +788,6 @@ export default function Cinema() {
                   seconds
                 </small>
               </div>
-              <a
-                className="ghost"
-                href={"/dashboard?create=text&sample=" + films[watch][0]}
-              >
-                Write a story
-              </a>
               <button className="primary" onClick={() => start(watch)}>
                 Make my version
                 <ArrowUpRight />

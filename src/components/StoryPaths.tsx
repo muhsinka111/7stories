@@ -1,7 +1,7 @@
 "use client";
 import { descriptions } from "@/lib/catalog";
-import { useState } from "react";
-import { Clapperboard, PenLine, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { makeLike } from "@/lib/films";
 import { CATEGORIES } from "@/lib/categories";
 const paths = [
   ["family", "Family magic", "sleigh"],
@@ -14,31 +14,16 @@ const paths = [
   ["product", "Product stories", "reveal"],
 ];
 export default function StoryPaths() {
-  const [movie, set] = useState(true);
   return (
     <section className="paths7" aria-label="Start a new project">
       <div>
         <h2>What will you make?</h2>
-        <div>
-          <button aria-pressed={movie} onClick={() => set(true)}>
-            <Clapperboard />
-            Make a movie
-          </button>
-          <button aria-pressed={!movie} onClick={() => set(false)}>
-            <PenLine />
-            Write a story
-          </button>
-        </div>
       </div>
       <div className="pathsRail">
-        {paths.map(([category, title, id]) => (
+        {paths.map(([, title, id]) => (
           <a
             key={id}
-            href={
-              movie
-                ? "/dashboard?tab=remix&source=" + id
-                : "/dashboard?create=text&category=" + category
-            }
+            href={makeLike(id)}
           >
             <img src={"/films/" + id + ".webp"} alt={descriptions[id][0]} />
             <b>{title}</b>
@@ -53,9 +38,7 @@ export default function StoryPaths() {
           value=""
           onChange={(e) =>
             location.assign(
-              "/dashboard?create=" +
-                (movie ? "video" : "text") +
-                "&category=" +
+              "/dashboard?create=video&category=" +
                 e.target.value,
             )
           }
