@@ -1,4 +1,5 @@
 "use client";
+import { showreel } from "@/lib/studioSamples";
 import { useEffect, useRef, useState } from "react";
 import {
   Check,
@@ -343,17 +344,7 @@ export function SceneList({
   );
 }
 // The best clips from the 7Stories gallery play until the first scene is ready.
-const showreel = [
-  "showdown",
-  "premiere",
-  "sleigh",
-  "rap",
-  "getawaycar",
-  "dragon",
-  "poolside",
-  "vows",
-  "quake",
-];
+
 
 /** An old television, turning in 3D, switches on in black and white and plays the movie in color as it renders. */
 export function Premiere({
@@ -381,7 +372,7 @@ export function Premiere({
   const own = !!movie && done > 0 && !broken;
   const src = own
     ? "/api/movie?id=" + movie!.id + "&parts=" + done
-    : "/films/" + showreel[clip % showreel.length] + ".mp4";
+    : showreel[clip % showreel.length];
   return (
     <div className="premiere24" aria-hidden="true">
       <div className="tv24">

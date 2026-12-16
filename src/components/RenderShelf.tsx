@@ -1,4 +1,5 @@
 "use client";
+import { sampleVideo, samplePoster } from "@/lib/studioSamples";
 import { useEffect, useState, useRef } from "react";
 import { films, seconds, makeLike } from "@/lib/films";
 import Astra, { current, type Plan } from "./Astra";
@@ -282,8 +283,8 @@ export default function RenderShelf({
             .map(([id, title, cat]) => (
               <article key={id}>
                 <video
-                  src={"/films/" + id + ".mp4"}
-                  poster={"/films/" + id + ".webp"}
+                  src={sampleVideo(id)}
+                  poster={samplePoster(id)}
                   controls
                   playsInline
                   preload="none"
@@ -336,7 +337,7 @@ export default function RenderShelf({
           <div className="shelf7">
             {films.slice(5).map(([id, name, cat]) => (
               <a key={id} href={makeLike(id)}>
-                <img alt="" src={"/films/" + id + ".webp"} />
+                <img alt="" src={samplePoster(id)} />
                 <b>{name}</b>
                 <small>
                   {cat} · {seconds(id)}s ↗

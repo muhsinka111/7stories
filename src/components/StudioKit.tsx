@@ -1,4 +1,5 @@
 "use client";
+import { sampleVideo, samplePoster } from "@/lib/studioSamples";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight,
@@ -185,13 +186,13 @@ export function Showcase({
     options.find((b) => b.id === id)?.name ||
     movies.find((m) => m.id === id)?.title ||
     "Movie preview";
-  const url = (watch === "source" && src) || "/films/" + id + ".mp4";
+  const url = (watch === "source" && src) || sampleVideo(id);
   return (
     <div className="show28">
       {src && (
         <button className="source28" onClick={() => set("source")}>
           {sample ? (
-            <img src={"/films/" + sample + ".webp"} alt="" />
+            <img src={samplePoster(sample)} alt="" />
           ) : (
             <Play />
           )}
@@ -233,7 +234,7 @@ export function Showcase({
             aria-label={"Preview " + b.name}
             onClick={() => set(b.id)}
           >
-            <img src={"/films/" + b.id + ".webp"} loading="lazy" alt="" />
+            <img src={samplePoster(b.id)} loading="lazy" alt="" />
             {sample === b.id ? <Check /> : <Play fill="white" />}
             <span>
               {remix

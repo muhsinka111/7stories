@@ -1,4 +1,5 @@
 "use client";
+import { sampleVideo, samplePoster } from "@/lib/studioSamples";
 
 import { useAstraPick } from "./useAstraPick";
 import ReferenceGuide from "./ReferenceGuide";
@@ -1322,7 +1323,7 @@ export default function StoryGenerator({
                 aria-pressed={style === key}
                 onClick={() => setStyle(key)}
               >
-                <img src={"/films/" + id + ".webp"} alt="" />
+                <img src={samplePoster(id)} alt="" />
                 <span>{label}</span>
               </button>
             ))}

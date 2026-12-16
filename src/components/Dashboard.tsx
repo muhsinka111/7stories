@@ -1,4 +1,5 @@
 "use client";
+import { sampleVideo, samplePoster } from "@/lib/studioSamples";
 import PublishStudio from "./PublishStudio";import {Share2} from "lucide-react"
 import Billing from "./Billing"
 import Downloads from "./Downloads"
@@ -306,9 +307,9 @@ export default function Dashboard({admin,notice}:{admin:boolean;notice:string}) 
                     href={"/dashboard?create=" + type}
                     style={{
                       backgroundImage:
-                        "linear-gradient(0deg,#000c,transparent),url(/films/" +
-                        id +
-                        ".webp)",
+                        "linear-gradient(0deg,#000c,transparent),url(" +
+                        samplePoster(String(id)) +
+                        ")",
                     }}
                   >
                     <Icon />

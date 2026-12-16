@@ -1,4 +1,5 @@
 "use client";
+import { sampleVideo, samplePoster } from "@/lib/studioSamples";
 import { useState, useRef, useEffect, useEffectEvent } from "react";
 import { movies } from "@/lib/moviesCatalog";
 import {
@@ -197,7 +198,7 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
   const loadReference = useEffectEvent(() => {
     const params = new URLSearchParams(location.search),
       sample = movies.find((m) => m.id === params.get("source"));
-    if (sample) void open("/films/" + sample.id + ".mp4", sample.id);
+    if (sample) void open(sampleVideo(sample.id), sample.id);
     else if (params.get("import") === "link") {
       const input = sessionStorage.getItem("remixSource");
       if (input) {
@@ -641,7 +642,7 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
             value={id}
             onChange={(e) =>
               e.target.value
-                ? open("/films/" + e.target.value + ".mp4", e.target.value)
+                ? open(sampleVideo(e.target.value), e.target.value)
                 : reset()
             }
           >

@@ -2,6 +2,7 @@ import { base } from "./site";
 import { collections, descriptions, filmPath } from "./catalog";
 import { films, seconds, makeLike } from "./films";
 import { briefs } from "./briefs";
+import { sampleVideo, samplePoster } from "./studioSamples";
 
 const examples = briefs
   .filter((b) => !films.some((f) => f[0] === b.id))
@@ -20,8 +21,8 @@ export const movies = ids.map((id) => {
   const [description, date] = descriptions[id];
   const path = filmPath(id, title);
   const collection = collections.find((c) => c.ids.includes(id));
-  const video = base + "/films/" + id + ".mp4",
-    poster = base + "/films/" + id + ".webp";
+  const video = base + sampleVideo(id),
+    poster = base + samplePoster(id);
   const name = title + " | " + genre + " Short Film";
   return {
     id,
