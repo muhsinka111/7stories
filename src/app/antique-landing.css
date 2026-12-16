@@ -283,3 +283,75 @@
   .premiere .ask7 { margin-right: 5vw; }
   .premiere .ask7 .primary { padding: 0 14px; }
 }
+
+/* model tags and the models section */
+.model7 {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.reel7cap .model7 { margin-top: 4px; }
+.movieGrid .model7 { display: block; margin-top: -2px; }
+.lineup7 { scroll-margin-top: 80px; }
+.lineup7grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.lineup7grid article {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #17120d;
+  border: 1px solid var(--hair);
+  transition: transform 0.3s, border-color 0.3s;
+}
+.lineup7grid article:first-child { border-color: #e8b766aa; }
+.lineup7grid article:hover { transform: translateY(-3px); border-color: #e8b766aa; }
+.lineup7grid .clip7 { position: relative; aspect-ratio: 16/9; height: auto; overflow: hidden; }
+.lineup7grid .clip7 video { position: absolute; inset: 0; }
+.lineup7grid article > div { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; flex: 1; }
+.lineup7grid small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: #cdb894;
+}
+.lineup7grid small b {
+  padding: 2px 8px;
+  border-radius: 30px;
+  background: var(--gold);
+  color: #1b1208;
+  font-weight: 500;
+}
+.lineup7grid h3 { font-size: 22px; line-height: 1.1; }
+.lineup7grid p { font-size: 14px; color: #d9c7a6; flex: 1; }
+.lineup7grid a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 7px 13px;
+  border-radius: 30px;
+  font-size: 13px;
+  border: 1px solid var(--gold2);
+  color: var(--ink);
+  text-decoration: none;
+}
+.lineup7grid a:hover { background: var(--gold); color: #1b1208; }
+.lineup7grid a svg { width: 14px; height: 14px; }
+@media (max-width: 900px) {
+  .lineup7grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .lineup7grid { grid-template-columns: 1fr; }
+}

@@ -11,7 +11,13 @@ export const promptGuide: Record<string, string> = {
   kling:
     "Lead with the subject and its action, then the camera move (push in, orbit, dolly, tracking, macro), lens and depth of field, lighting and surface detail. Ask for realistic physics and textures. Describe the sound.",
   pixverse:
-    "Keep it under 90 words. Describe the characters, their clear action and the setting in the animation look, with one simple camera move and bright, readable shapes.",
+    "Keep it under 90 words. Start with the look (anime, 3D animated, claymation or comic). Describe the characters, their clear action and the setting, with one simple camera move and bright, readable shapes. Name the sound or music.",
+  omni:
+    "Write it like a film director's shot note: who is in frame and how they look, what they do, the setting, the camera framing and move, the lighting and lens. Put dialogue in quotes with who says it and how, and describe ambient sound and music.",
+  ltx:
+    "Write one flowing paragraph in the present tense: the main action first, then movement and gestures, the look of characters and objects, the background, the camera angle and move, lighting and color. Be literal and precise, and describe the sound.",
+  vidu:
+    "Write two to four short sentences: the subject with a fixed description of its look, its action, the setting, then one camera move. Keep characters described the same way every time. Name the sound.",
   hailuo:
     "Describe the subject, action and setting, then the camera with bracketed moves such as [Push in], [Pan left], [Tracking shot], then lighting and mood.",
   grok: "Write two or three clear sentences: subject and action, setting and light, camera move. Describe the sound.",

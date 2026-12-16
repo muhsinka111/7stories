@@ -1,5 +1,6 @@
 "use client";
 
+import { useAstraPick } from "./useAstraPick";
 import ReferenceGuide from "./ReferenceGuide";
 import { briefs } from "@/lib/briefs";
 import Downloads from "./Downloads";
@@ -382,11 +383,17 @@ export default function StoryGenerator({
   // audio. A model the person chose in the review always wins.
   const astraModel = (text: string, length: number) =>
     astraPick(text, length, !!(refImages.length || tracks.length));
+  const astra = useAstraPick(
+    facts,
+    duration,
+    !!(refImages.length || tracks.length),
+    !picked && (output === "video" || output === "both"),
+  );
   const chosen = picked
     ? Object.hasOwn(videoModels, videoModel)
       ? videoModel
       : "happywan"
-    : astraModel(facts, duration);
+    : astra.model;
   // A length or quality the chosen model can't make falls back to the nearest it can.
   const settings = withModel(
     {
@@ -647,6 +654,18 @@ export default function StoryGenerator({
     [tip, setTip] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
   const film = output === "video" || output === "both";
+  // Tell the customer when Astra's reading of the brief changes the model.
+  const [told, setTold] = useState("");
+  if (film && !picked && astra.reason && told !== astra.model + astra.reason) {
+    setTold(astra.model + astra.reason);
+    setTip(
+      "Astra picked " +
+        videoModels[astra.model].label +
+        ": " +
+        astra.reason.replace(/\.?$/, ".") +
+        " Change it in the review.",
+    );
+  }
   const locked = loading || planning || avatarBusy || enhancing || preparing;
   const close = () => setPanel("");
   const open = (title: string) => () => setPanel(title);
@@ -868,6 +887,7 @@ export default function StoryGenerator({
             </div>
             <Order
               settings={settings}
+              astra={astra.model}
               balance={credits}
               change={(s) => {
                 setDuration(s.duration);
@@ -910,7 +930,8 @@ export default function StoryGenerator({
               {sample &&
                 output === "video" &&
                 duration !== seconds(sample) &&
-                seconds(sample) <= videoModels[settings.videoModel].max && (
+                seconds(sample) <= videoModels[settings.videoModel].max &&
+                seconds(sample) >= videoModels[settings.videoModel].min && (
                 <button
                   type="button"
                   disabled={loading || planning}

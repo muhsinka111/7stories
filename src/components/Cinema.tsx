@@ -28,12 +28,14 @@ import {
   highlights,
   sampleLabel,
   makeLike,
+  filmModel,
+  madeWithMovie,
 } from "@/lib/films";
 import { useBookmarks } from "./useBookmarks";
 import Trailers from "./Trailers";
 import StoryPaths from "./StoryPaths";
 import Legend from "./Legend";
-import { quote, usd, preview as teaser } from "@/lib/rates";
+import { quote, usd, preview as teaser, qualities, videoModels } from "@/lib/rates";
 
 const newCuts = Object.keys(highlights).map((id) =>
   films.findIndex((f) => f[0] === id),
@@ -53,6 +55,34 @@ const features = [
   "greenlight",
 ].map((id) => films.findIndex((f) => f[0] === id));
 const fromPrice = usd(quote(teaser).max);
+// The lowest price for a short movie with a model, at its lowest quality.
+function priceFrom(key: string, seconds = 5) {
+  const m = videoModels[key];
+  return usd(
+    quote({
+      ...teaser,
+      videoModel: key,
+      resolution: qualities[m.rates.findIndex((r) => r != null)],
+      duration: Math.max(seconds, m.min),
+    }).max,
+  );
+}
+// Which model made a sample, or makes its look best.
+const modelTag = (id: string) =>
+  (madeWithMovie.includes(id) ? "Made with " : "Best with ") +
+  videoModels[filmModel(id)].label;
+// The studio's models on the landing page, each with a sample in its style.
+const lineup: { keys: string[]; clip: string }[] = [
+  { keys: ["happywan", "happywan-prime"], clip: "vows" },
+  { keys: ["omni"], clip: "premiere" },
+  { keys: ["seedance"], clip: "showdown" },
+  { keys: ["kling"], clip: "quake" },
+  { keys: ["pixverse"], clip: "espresso" },
+  { keys: ["hailuo"], clip: "morning" },
+  { keys: ["grok"], clip: "reveal" },
+  { keys: ["ltx"], clip: "4" },
+  { keys: ["vidu"], clip: "2" },
+];
 // Most eye-catching clips first; they play muted right after the headline.
 const reel = [
   "showdown",
@@ -419,7 +449,10 @@ export default function Cinema() {
                 <Loop id={films[i][0]} stop={stop} />
               </button>
               <div className="reel7cap">
-                <h3>{films[i][1]}</h3>
+                <div>
+                  <h3>{films[i][1]}</h3>
+                  <small className="model7">{modelTag(films[i][0])}</small>
+                </div>
                 <button onClick={() => start(i)}>
                   Make my version <ArrowUpRight />
                 </button>
@@ -440,6 +473,47 @@ export default function Cinema() {
           From {fromPrice} · Price shown before you make it · Longer movies
           priced by the second
         </p>
+      </section>
+      <section className="lineup7" id="models">
+        <div className="order7head">
+          <small>✦ The studio&apos;s cameras ✦</small>
+          <h2>
+            Ten models, one studio. <em>Astra picks the right one.</em>
+          </h2>
+          <p>
+            HappyWan makes most movies. Astra switches to a specialist only
+            when your story needs it. You can always choose yourself.
+          </p>
+        </div>
+        <div className="lineup7grid">
+          {lineup.map(({ keys, clip }) => {
+            const m = videoModels[keys[0]],
+              i = films.findIndex((f) => f[0] === clip);
+            return (
+              <article key={keys[0]}>
+                <button
+                  className="clip7"
+                  aria-label={"Play a " + m.label + " style sample"}
+                  onClick={() => open(i)}
+                >
+                  <Loop id={clip} stop={stop} />
+                </button>
+                <div>
+                  <small>
+                    {m.maker ?? m.note.split(" · ")[0]}
+                    {keys[0] === "happywan" && <b>Default</b>}
+                  </small>
+                  <h3>{keys.map((k) => videoModels[k].label).join(" · ")}</h3>
+                  <p>{m.best}</p>
+                  <a href={"/dashboard?create=video&videoModel=" + keys[0]}>
+                    Make with {m.label} · 10s from {priceFrom(keys[0], 10)}{" "}
+                    <ArrowUpRight />
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </section>
       <section id="movies">
         <div className="galleryTop">
@@ -537,8 +611,9 @@ export default function Cinema() {
                 <small>
                   {cat} · {sampleLabel(id)}
                 </small>
+                <small className="model7">{modelTag(id)}</small>
                 <button className="buy7" onClick={() => start(i)}>
-                  Make yours · from {fromPrice}
+                  Make yours · from {priceFrom(filmModel(id))}
                 </button>
               </article>
             );
@@ -785,7 +860,7 @@ export default function Cinema() {
                 <p className="ideaBrief">{films[watch][3]}</p>
                 <small>
                   {sampleLabel(films[watch][0])} · {seconds(films[watch][0])}{" "}
-                  seconds
+                  seconds · {modelTag(films[watch][0])}
                 </small>
               </div>
               <button className="primary" onClick={() => start(watch)}>

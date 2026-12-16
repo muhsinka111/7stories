@@ -488,11 +488,66 @@ export function storyCategory(id?: string): import("./categories").CategoryKey {
   if (id && !categories[id] && highlights[id]) return "books";
   return categories[id || ""] || "family";
 }
+// The model that makes each sample's look best, from watching every clip.
+// Unlisted samples use Movie (HappyWan).
+export const filmModels: Record<string, string> = {
+  quake: "kling",
+  flight: "seedance",
+  mic: "omni",
+  rap: "seedance",
+  premiere: "omni",
+  morning: "hailuo",
+  sleepyhead: "hailuo",
+  footsteps: "hailuo",
+  taste: "hailuo",
+  pancakes: "hailuo",
+  winter: "hailuo",
+  double: "pixverse",
+  peek: "pixverse",
+  player: "pixverse",
+  cleanup: "pixverse",
+  espresso: "pixverse",
+  dash: "pixverse",
+  caught: "pixverse",
+  "0": "ltx",
+  "4": "ltx",
+  "5": "ltx",
+  spring: "ltx",
+  "1": "vidu",
+  "2": "vidu",
+  "3": "grok",
+  reveal: "grok",
+  reboot: "seedance",
+  linked: "seedance",
+  glow: "seedance",
+  gridlock: "seedance",
+  showdown: "seedance",
+  controlroom: "seedance",
+  poolside: "seedance",
+  getawaycar: "seedance",
+  helmet: "kling",
+  wish: "kling",
+  tiny: "kling",
+  seaside: "kling",
+  mitten: "kling",
+  shadow: "kling",
+  closed: "kling",
+  masquerade: "kling",
+  encore: "kling",
+  reunion: "omni",
+  getaway: "omni",
+  keepsake: "omni",
+  crossroads: "omni",
+  summer: "omni",
+  picnic: "omni",
+};
+// Samples 7stories rendered itself with Movie (HappyWan).
+export const madeWithMovie = ["sleigh", "vows", "coast", "dawn", "dragon"];
+export const filmModel = (id: string) => filmModels[id] ?? "happywan";
 // Opens the movie maker with a sample film or a brief already filled in.
+// A sample opens with the model that suits its look.
 export function makeLike(id: string) {
-  return (
-    "/dashboard?create=video&" +
-    (films.some((f) => f[0] === id) ? "sample=" : "brief=") +
-    id
-  );
+  return films.some((f) => f[0] === id)
+    ? "/dashboard?create=video&sample=" + id + "&videoModel=" + filmModel(id)
+    : "/dashboard?create=video&brief=" + id;
 }
