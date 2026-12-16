@@ -220,3 +220,26 @@ where f.slug=m.old_slug and not exists (select 1 from seven.showcase_films x whe
 insert into seven.showcase_seeded(slug) values
   ('the-launch-trailer'),('the-launch-trailer-short-1'),('the-launch-trailer-short-2'),('the-launch-trailer-short-3'),('three-two-one-action-short-1'),('three-two-one-action-short-2'),('three-two-one-action-short-3'),('the-gingerbread-run'),('the-gingerbread-run-short-1'),('the-chamber-short-1'),('the-chamber-short-2'),('the-chamber-short-3'),('the-chamber-short-4'),('this-is-craaaazy')
 on conflict do nothing;
+
+-- Free script & prompt generator: saved prompts and daily usage limits.
+create table if not exists seven.saved_prompts(
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null,
+  title text not null,
+  logline text not null default '',
+  script text not null default '',
+  prompt text not null,
+  idea text not null default '',
+  settings jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+create index if not exists saved_prompts_owner on seven.saved_prompts(owner_id, created_at desc);
+create or replace function seven.allow_daily(bucket text, ceiling integer)
+returns boolean language sql security definer set search_path='' as $$
+ insert into seven.usage_windows as w values(bucket,now(),1)
+ on conflict(scope) do update set
+ hits=case when w.started_at<now()-interval '24 hours' then 1 else w.hits+1 end,
+ started_at=case when w.started_at<now()-interval '24 hours' then now() else w.started_at end
+ returning hits<=ceiling;
+$$;
+revoke all on function seven.allow_daily(text,integer) from public;

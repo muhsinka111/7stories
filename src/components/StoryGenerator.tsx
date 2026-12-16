@@ -6,6 +6,7 @@ import ReferenceGuide from "./ReferenceGuide";
 import { briefs } from "@/lib/briefs";
 import Downloads from "./Downloads";
 import Astra, { current, type Plan } from "./Astra";
+import StudioPrompts from "./StudioPrompts";
 import { storyboard, type Track } from "@/lib/astra";
 import {
   Showcase,
@@ -767,6 +768,21 @@ export default function StoryGenerator({
               </h2>
               <small>DIRECTOR</small>
             </div>
+            {film && (
+              <StudioPrompts
+                onUse={(h) => {
+                  setFacts(h.prompt);
+                  savePlan(undefined);
+                  if (h.title) setCompany(h.title.slice(0, 80));
+                  if (h.duration && h.duration >= 2 && h.duration <= 600)
+                    setDuration(Math.round(h.duration));
+                  if (h.aspect && ["16:9", "9:16", "1:1", "4:3"].includes(h.aspect))
+                    setAspectRatio(h.aspect);
+                  if (h.language) setLanguage(h.language);
+                  setLlmModel("direct");
+                }}
+              />
+            )}
             <p>
               {tip ||
                 enhanceMsg ||

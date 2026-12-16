@@ -10,6 +10,7 @@ export function SiteHeader() {
       </a>
       <nav className="sxNav">
         <a href="/#rows">Films</a>
+        <a href="/script-generator">Free script generator</a>
         <a href="/#how">How it works</a>
         <a href="/tutorials/first-movie">Tutorial</a>
         <a href="/credits">Pricing</a>
@@ -49,6 +50,7 @@ export function SiteFooter() {
         </nav>
         <nav>
           <b>Learn</b>
+          <a href="/script-generator">Free script &amp; prompt generator</a>
           <a href="/tutorials/first-movie">Your first movie</a>
           <a href="/tutorials">Tutorials</a>
           <a href="/docs">Docs</a>

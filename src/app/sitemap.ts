@@ -27,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/terms",
     "/privacy",
     "/movies",
+    "/script-generator",
   ];
   return [
     ...paths.map((path) => ({
