@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/movies";
 import { allowRequest, getSupabaseAdmin } from "@/lib/supabase";
-import { setSessionCookie } from "@/lib/session";
+import { setLoginSession } from "@/lib/session";
 
 export async function POST(request: Request) {
   let body: any;
@@ -14,6 +14,7 @@ export async function POST(request: Request) {
     .trim()
     .toLowerCase();
   const password = String(body?.password ?? "");
+  const remember = body?.remember !== false;
 
   if (!email || email.length > 254 || !password || password.length > 256)
     return NextResponse.json(
@@ -42,6 +43,6 @@ export async function POST(request: Request) {
       { error: "Account access is paused. Contact info@7stories.com." },
       { status: 403 },
     );
-  await setSessionCookie(data.session.access_token, data.session.expires_in);
+  await setLoginSession(data.session, remember);
   return NextResponse.json({ ok: true, user: data.user });
 }

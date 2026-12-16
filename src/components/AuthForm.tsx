@@ -23,6 +23,7 @@ export default function AuthForm({
     register && open ? "register" : "login",
   );
   const [visible, reveal] = useState(false);
+  const [remember, setRemember] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -38,7 +39,7 @@ export default function AuthForm({
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, remember }),
       });
       const data = await res.json();
       setBusy(false);
@@ -175,9 +176,21 @@ export default function AuthForm({
           download past movies. New projects require a verified email.
         </p>
       )}
-      <form onSubmit={submit} className="space-y-4">
+      <form
+        onSubmit={submit}
+        method="post"
+        action={mode === "login" ? "/login" : "/login?mode=register"}
+        name={mode === "login" ? "login" : "signup"}
+        className="space-y-4"
+      >
         <input
-          autoComplete="email"
+          id="email"
+          name="email"
+          autoComplete={mode === "login" ? "username email" : "email"}
+          inputMode="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           aria-label="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -187,6 +200,8 @@ export default function AuthForm({
           className="w-full px-4 py-3"
         />
         <input
+          id="password"
+          name="password"
           aria-label="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -208,7 +223,17 @@ export default function AuthForm({
           />
           Show password
         </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            name="remember"
+            checked={remember}
+            onChange={(e) => setRemember(e.target.checked)}
+          />
+          Remember me
+        </label>
         <button
+          type="submit"
           disabled={busy}
           className="btn btn-primary w-full justify-center disabled:opacity-60"
         >

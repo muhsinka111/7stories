@@ -554,3 +554,5 @@ body {
 }
 .authPage a.text-\[--accent\], .authPage button.text-\[--accent\] { color: #f6db9d; }
 .authPage input:focus { border-color: #e6c27a; box-shadow: 0 0 0 3px rgba(230, 194, 122, 0.18); }
+
+.authPage input[type="checkbox"] { accent-color: #e6c27a; width: 16px; height: 16px; }

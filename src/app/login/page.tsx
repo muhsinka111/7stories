@@ -4,6 +4,9 @@ import { studioSettings } from "@/lib/owner";
 import Link from "next/link";
 import { enabled as providers } from "@/lib/signin";
 import AuthForm from "@/components/AuthForm";
+import { redirect } from "next/navigation";
+import { getSessionToken } from "@/lib/session";
+import { getUserFromToken } from "@/lib/supabase";
 
 export const metadata = {
   robots: { index: false, follow: false },
@@ -17,6 +20,23 @@ export default async function LoginPage({
   searchParams: Promise<{ mode?: string; next?: string; error?: string }>;
 }) {
   const params = await searchParams;
+  // Already signed in: skip the sign-in page.
+  if (hasSupabase() && !params.error) {
+    const user = await getUserFromToken(await getSessionToken()).catch(
+      () => null,
+    );
+    if (user) {
+      const next = params.next || "";
+      redirect(
+        next === "/admin" ||
+          next === "/dashboard" ||
+          next.startsWith("/dashboard?") ||
+          /^\/(projects|script-generator)(\/[0-9a-f-]{36})?(\?[\w=&%-]*)?$/i.test(next)
+          ? next
+          : "/dashboard",
+      );
+    }
+  }
   const admin = params.next === "/admin";
   const open =
     admin || !hasSupabase() || (await studioSettings()).registrations;

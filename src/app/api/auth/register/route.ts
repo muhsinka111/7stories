@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { studioSettings, isOwner } from "@/lib/owner";
 import { allowRequest, getSupabaseAdmin } from "@/lib/supabase";
-import { setSessionCookie } from "@/lib/session";
+import { setLoginSession } from "@/lib/session";
 
 export async function POST(request: Request) {
   let body: any;
@@ -14,6 +14,7 @@ export async function POST(request: Request) {
     .trim()
     .toLowerCase();
   const password = String(body?.password ?? "");
+  const remember = body?.remember !== false;
   if (
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
     email.length > 254 ||
@@ -43,7 +44,7 @@ export async function POST(request: Request) {
   }
   // signUp may return a session immediately, or only after email confirmation.
   if (data.session) {
-    await setSessionCookie(data.session.access_token, data.session.expires_in);
+    await setLoginSession(data.session, remember);
   }
   return NextResponse.json({
     ok: true,
