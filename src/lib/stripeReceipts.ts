@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { pool } from "./movies";
-import type { CreditPack } from "./credits";
+import { packCredits, type CreditPack } from "./credits";
 
 function digest(email: string) {
   return createHash("sha256").update(email.trim().toLowerCase()).digest("hex");
@@ -14,7 +14,7 @@ export async function recordReceipt(
   await pool.query(
     `insert into seven.stripe_receipts(checkout_id,email_hash,package_key,credits,amount_usd)
  values($1,$2,$3,$4,$5) on conflict(checkout_id) do nothing`,
-    [session, digest(email), pack.key, pack.credits, pack.usd],
+    [session, digest(email), pack.key, packCredits(pack), pack.usd],
   );
   await applyReceipts(email);
 }

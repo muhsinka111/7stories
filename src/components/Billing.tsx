@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { CREDIT_PACKS } from "@/lib/credits";
+import { CREDIT_PACKS, packCredits, packMinutes } from "@/lib/credits";
 import { usd } from "@/lib/rates";
 import BuyButton from "./BuyButton";
 type Entry = {
@@ -103,10 +103,16 @@ export default function Billing() {
           <div className="balances7 packs7">
             {CREDIT_PACKS.map((pack) => (
               <article key={pack.key}>
-                <small>{pack.name}</small>
+                <small>{pack.name}{pack.bonusCredits ? " · includes " + pack.bonusMinutes720 + " bonus minutes" : ""}</small>
                 <strong>
-                  {usd(pack.usd * 100)} <em>balance</em>
+                  {usd(pack.usd * 100)} <em>{pack.bonusCredits ? "pack" : "balance"}</em>
                 </strong>
+                {pack.usd >= 500 && (
+                  <span>
+                    {usd(packCredits(pack) * 5)} balance{" "}
+                    · about {packMinutes(pack, 24)} min at 480p · {packMinutes(pack, 48)} min at 720p · {packMinutes(pack, 96)} min at 1080p
+                  </span>
+                )}
                 <BuyButton
                   packageKey={pack.key}
                   credits={pack.credits}

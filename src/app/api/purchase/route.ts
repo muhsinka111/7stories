@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { getCreditPack } from "@/lib/credits";
+import { getCreditPack, packCredits } from "@/lib/credits";
 import { pool } from "@/lib/movies";
 import { getSessionToken } from "@/lib/session";
 import { allowRequest, getVerifiedUser } from "@/lib/supabase";
@@ -53,7 +53,7 @@ export async function POST(req: Request) {
     rows: [order],
   } = await pool.query(
     "insert into seven.purchases(user_id,package_key,credits,amount_usd,status) values($1,$2,$3,$4,$5) returning id",
-    [user.id, pack.key, pack.credits, pack.usd, live ? "checkout" : "pending"],
+    [user.id, pack.key, packCredits(pack), pack.usd, live ? "checkout" : "pending"],
   );
   if (!live)
     return Response.json({
