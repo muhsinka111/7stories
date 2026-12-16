@@ -819,6 +819,7 @@ export default function StoryGenerator({
                 ref={input}
                 aria-label="Message Astra"
                 rows={4}
+                className={linkDone ? "ytFilled28" : undefined}
                 value={facts}
                 onChange={(e) => direction(e.target.value)}
                 disabled={locked}

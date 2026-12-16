@@ -901,3 +901,4 @@ body:has(.sheet28[open]) {
 .maker28 .ytChip28 button:disabled { opacity: 0.6; cursor: default; }
 .maker28 .ytChip28 button svg { width: 14px; height: 14px; }
 .maker28 .ytNote28 { margin: 8px 0 0; overflow-wrap: anywhere; }
+.maker28 .message28 textarea.ytFilled28, .maker28 .message28 textarea.ytFilled28:focus { height: auto; min-height: 240px; field-sizing: content; max-height: 60vh; overflow-y: auto; }
