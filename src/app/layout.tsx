@@ -6,19 +6,19 @@ import Analytics from "@/components/Analytics";
 import { ToastProvider } from "@/components/Toast";
 
 import { base } from "@/lib/site";
-const title = "HappyWan Movie Maker: Create Movies & Stories | 7Stories";
+const title = "7Stories: Turn Any Idea Into a Movie | AI Movie & Story Maker";
 const description =
-  "Make movies and stories with HappyWan: 45-second single-take scenes, up to 70 photo and video references and dialogue in dozens of languages. 7Stories is an authorized HappyWan reseller. See your price in US dollars before you create.";
+  "7Stories turns your idea into a cinematic movie with sound: 45-second single-take scenes, your own cast from photos, and dialogue in dozens of languages. Buy minutes and see your price before you create.";
 const ogImage = {
   url: "/og-image.png",
   width: 1200,
   height: 630,
-  alt: "7Stories - make movies and stories with HappyWan",
+  alt: "7Stories - turn any idea into a movie",
 };
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#1d1611",
+  themeColor: "#0b0906",
 };
 export const metadata: Metadata = {
   metadataBase: new URL(base),

@@ -25,11 +25,11 @@ export default function Models() {
       <Meta
         kicker="Reference"
         title="AI models"
-        lede="Every 7Stories movie is filmed with HappyWan. Here’s what each option does and costs."
+        lede="Every 7Stories movie is filmed by the same studio engine. Here’s what each option does and costs."
       />
       <H2>Video engines</H2>
       <P>
-        7Stories makes every movie with HappyWan. Choose HappyWan, or HappyWan
+        7Stories makes every movie with one engine. Choose 7Stories Movie, or 7Stories
         Pro for faster rendering. Both make films up to ten minutes and use your
         photos, audio and starting frames. The table compares the movie portion
         of a five-second render.

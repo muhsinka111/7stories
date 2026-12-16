@@ -590,7 +590,7 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
                   <p>
                     {next
                       ? "Uses the final frame as the starting point."
-                      : "Wan uses your scene directions and any cast photos. Timing and likeness may vary."}
+                      : "7Stories uses your scene directions and any cast photos. Timing and likeness may vary."}
                   </p>
                 </>
               )}
@@ -764,7 +764,7 @@ export default function RemixStudio({ credits }: { credits: number | null }) {
           </label>
           {next ? (
             <p>
-              Wan starts a new clip from the final frame. Cast photos are paused
+              7Stories starts a new clip from the final frame. Cast photos are paused
               for this mode.
             </p>
           ) : (

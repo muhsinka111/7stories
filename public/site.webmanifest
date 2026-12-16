@@ -1,7 +1,7 @@
 {
   "name": "7Stories",
   "short_name": "7Stories",
-  "description": "Make movies and stories with HappyWan.",
+  "description": "Make movies and stories with 7Stories.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

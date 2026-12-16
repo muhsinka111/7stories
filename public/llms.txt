@@ -1,10 +1,10 @@
 # 7Stories
 
-7Stories is a movie and story studio powered by HappyWan, Alibaba's video model; 7Stories is an independent authorized reseller. Watch full films and short cuts made with HappyWan. Verified accounts can turn photos and story prompts into new movies with HappyWan.
+7Stories is a movie and story studio: turn any idea into a cinematic movie with sound and buy minutes to create. Watch full films and short cuts made on 7Stories. Verified accounts can turn photos and story prompts into new movies with 7Stories.
 
-- [HappyWan films and short cuts](/movies)
+- [7Stories films and short cuts](/movies)
 - [Story templates](/templates)
 - [US dollar pricing and credit calculator](/credits)
-- [HappyWan video models and script options](/docs/models)
+- [Movie options and script settings](/docs/models)
 - [Getting started](/docs/getting-started)
 - [Frequently asked questions](/faq)

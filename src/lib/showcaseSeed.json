@@ -1,509 +1,660 @@
 [
  {
-  "slug": "introducing-happywan",
-  "title": "Introducing HappyWan — Full film",
-  "genre": "Showcase",
-  "collection": "Meet HappyWan",
-  "description": "The launch film for HappyWan: 45-second complete stories in a single pass, up to 70 omni-modal references, precise editing and true-to-life visuals in many styles.",
+  "slug": "the-launch-trailer",
+  "title": "The Launch Trailer",
+  "genre": "Ads",
+  "collection": "Trailers & Ads",
+  "description": "A hooded hero, a city under siege and a battlefield in motion. A 45-second cinematic trailer that shows how far a single idea can go when it is told as a complete story.",
   "source_url": "https://x.com/HappyWanAI/status/2129968179116113926",
   "media_url": "https://video.twimg.com/amplify_video/2129967251503935488/vid/avc1/1920x1080/pBD4TOqK-L_0nT8x.mp4",
   "start": 0,
   "seconds": null,
   "kind": "full",
-  "sort": 1009
+  "sort": 1009,
+  "tags": [
+   "Ads",
+   "Sci-Fi",
+   "Action"
+  ]
  },
  {
-  "slug": "introducing-happywan-short-1",
-  "title": "Introducing HappyWan — 15s cut",
-  "genre": "Showcase",
-  "collection": "Meet HappyWan",
-  "description": "The launch film for HappyWan: 45-second complete stories in a single pass, up to 70 omni-modal references, precise editing and true-to-life visuals in many styles.",
+  "slug": "the-launch-trailer-short-1",
+  "title": "The Launch Trailer · 15s cut",
+  "genre": "Ads",
+  "collection": "Trailers & Ads",
+  "description": "A hooded hero, a city under siege and a battlefield in motion. A 45-second cinematic trailer that shows how far a single idea can go when it is told as a complete story.",
   "source_url": "https://x.com/HappyWanAI/status/2129968179116113926",
   "media_url": "https://video.twimg.com/amplify_video/2129967251503935488/vid/avc1/1920x1080/pBD4TOqK-L_0nT8x.mp4",
   "start": 20.2,
   "seconds": 15,
   "kind": "short",
-  "sort": 1008
+  "sort": 1008,
+  "tags": [
+   "Ads",
+   "Sci-Fi",
+   "Action"
+  ]
  },
  {
-  "slug": "introducing-happywan-short-2",
-  "title": "Introducing HappyWan — 30s cut",
-  "genre": "Showcase",
-  "collection": "Meet HappyWan",
-  "description": "The launch film for HappyWan: 45-second complete stories in a single pass, up to 70 omni-modal references, precise editing and true-to-life visuals in many styles.",
+  "slug": "the-launch-trailer-short-2",
+  "title": "The Launch Trailer · 30s cut",
+  "genre": "Ads",
+  "collection": "Trailers & Ads",
+  "description": "A hooded hero, a city under siege and a battlefield in motion. A 45-second cinematic trailer that shows how far a single idea can go when it is told as a complete story.",
   "source_url": "https://x.com/HappyWanAI/status/2129968179116113926",
   "media_url": "https://video.twimg.com/amplify_video/2129967251503935488/vid/avc1/1920x1080/pBD4TOqK-L_0nT8x.mp4",
   "start": 55.1,
   "seconds": 30,
   "kind": "short",
-  "sort": 1007
+  "sort": 1007,
+  "tags": [
+   "Ads",
+   "Sci-Fi",
+   "Action"
+  ]
  },
  {
-  "slug": "introducing-happywan-short-3",
-  "title": "Introducing HappyWan — 10s cut",
-  "genre": "Showcase",
-  "collection": "Meet HappyWan",
-  "description": "The launch film for HappyWan: 45-second complete stories in a single pass, up to 70 omni-modal references, precise editing and true-to-life visuals in many styles.",
+  "slug": "the-launch-trailer-short-3",
+  "title": "The Launch Trailer · 10s cut",
+  "genre": "Ads",
+  "collection": "Trailers & Ads",
+  "description": "A hooded hero, a city under siege and a battlefield in motion. A 45-second cinematic trailer that shows how far a single idea can go when it is told as a complete story.",
   "source_url": "https://x.com/HappyWanAI/status/2129968179116113926",
   "media_url": "https://video.twimg.com/amplify_video/2129967251503935488/vid/avc1/1920x1080/pBD4TOqK-L_0nT8x.mp4",
   "start": 127,
   "seconds": 10,
   "kind": "short",
-  "sort": 1006
+  "sort": 1006,
+  "tags": [
+   "Ads",
+   "Sci-Fi",
+   "Action"
+  ]
  },
  {
   "slug": "the-great-heist",
-  "title": "The Great Heist — Full film",
-  "genre": "Crime",
+  "title": "The Great Heist",
+  "genre": "Action",
   "collection": "The Great Heist",
-  "description": "It started with a loaf of bread. Years later, the plan is finally in motion. The lights go out. The tables turn. Created by @2xlabs with HappyWan.",
+  "description": "It started with a loaf of bread. Years later, the plan is finally in motion. The lights go out. The tables turn. Created by 2xlabs.",
   "source_url": "https://x.com/HappyWanAI/status/2130855820636324249",
   "media_url": "https://video.twimg.com/amplify_video/2130855647344525312/vid/avc1/1920x1080/yIVeTk42Zj-gi6ad.mp4",
   "start": 0,
   "seconds": null,
   "kind": "full",
-  "sort": 909
+  "sort": 909,
+  "tags": [
+   "Action",
+   "Drama"
+  ]
  },
  {
   "slug": "the-great-heist-short-1",
-  "title": "The Great Heist — 15s cut",
-  "genre": "Crime",
+  "title": "The Great Heist · 15s cut",
+  "genre": "Action",
   "collection": "The Great Heist",
-  "description": "It started with a loaf of bread. Years later, the plan is finally in motion. The lights go out. The tables turn. Created by @2xlabs with HappyWan.",
+  "description": "It started with a loaf of bread. Years later, the plan is finally in motion. The lights go out. The tables turn. Created by 2xlabs.",
   "source_url": "https://x.com/HappyWanAI/status/2130855820636324249",
   "media_url": "https://video.twimg.com/amplify_video/2130855647344525312/vid/avc1/1920x1080/yIVeTk42Zj-gi6ad.mp4",
   "start": 12.7,
   "seconds": 15,
   "kind": "short",
-  "sort": 908
+  "sort": 908,
+  "tags": [
+   "Action",
+   "Drama"
+  ]
  },
  {
   "slug": "the-great-heist-short-2",
-  "title": "The Great Heist — 30s cut",
-  "genre": "Crime",
+  "title": "The Great Heist · 30s cut",
+  "genre": "Action",
   "collection": "The Great Heist",
-  "description": "It started with a loaf of bread. Years later, the plan is finally in motion. The lights go out. The tables turn. Created by @2xlabs with HappyWan.",
+  "description": "It started with a loaf of bread. Years later, the plan is finally in motion. The lights go out. The tables turn. Created by 2xlabs.",
   "source_url": "https://x.com/HappyWanAI/status/2130855820636324249",
   "media_url": "https://video.twimg.com/amplify_video/2130855647344525312/vid/avc1/1920x1080/yIVeTk42Zj-gi6ad.mp4",
   "start": 45.8,
   "seconds": 30,
   "kind": "short",
-  "sort": 907
+  "sort": 907,
+  "tags": [
+   "Action",
+   "Drama"
+  ]
  },
  {
   "slug": "the-great-heist-short-3",
-  "title": "The Great Heist — 20s cut",
-  "genre": "Crime",
+  "title": "The Great Heist · 20s cut",
+  "genre": "Action",
   "collection": "The Great Heist",
-  "description": "It started with a loaf of bread. Years later, the plan is finally in motion. The lights go out. The tables turn. Created by @2xlabs with HappyWan.",
+  "description": "It started with a loaf of bread. Years later, the plan is finally in motion. The lights go out. The tables turn. Created by 2xlabs.",
   "source_url": "https://x.com/HappyWanAI/status/2130855820636324249",
   "media_url": "https://video.twimg.com/amplify_video/2130855647344525312/vid/avc1/1920x1080/yIVeTk42Zj-gi6ad.mp4",
   "start": 105.8,
   "seconds": 20,
   "kind": "short",
-  "sort": 906
+  "sort": 906,
+  "tags": [
+   "Action",
+   "Drama"
+  ]
  },
  {
   "slug": "change-the-channel",
-  "title": "Change the Channel — Full film",
-  "genre": "Comedy",
+  "title": "Change the Channel",
+  "genre": "Sci-Fi",
   "collection": "Change the Channel",
-  "description": "What if you had a remote that could change the channel on reality? With HappyWan, the impossible is part of the fun. Video by Babluer.",
+  "description": "What if you had a remote that could change the channel on reality? One click and the impossible becomes part of the fun. Video by Babluer.",
   "source_url": "https://x.com/HappyWanAI/status/2131720722083144084",
   "media_url": "https://video.twimg.com/amplify_video/2131346103325081600/vid/avc1/1920x1080/ri16mmsaxdwx_9TG.mp4",
   "start": 0,
   "seconds": null,
   "kind": "full",
-  "sort": 859
+  "sort": 859,
+  "tags": [
+   "Sci-Fi",
+   "Comedy"
+  ]
  },
  {
   "slug": "change-the-channel-short-1",
-  "title": "Change the Channel — 15s cut",
-  "genre": "Comedy",
+  "title": "Change the Channel · 15s cut",
+  "genre": "Sci-Fi",
   "collection": "Change the Channel",
-  "description": "What if you had a remote that could change the channel on reality? With HappyWan, the impossible is part of the fun. Video by Babluer.",
+  "description": "What if you had a remote that could change the channel on reality? One click and the impossible becomes part of the fun. Video by Babluer.",
   "source_url": "https://x.com/HappyWanAI/status/2131720722083144084",
   "media_url": "https://video.twimg.com/amplify_video/2131346103325081600/vid/avc1/1920x1080/ri16mmsaxdwx_9TG.mp4",
   "start": 11.4,
   "seconds": 15,
   "kind": "short",
-  "sort": 858
+  "sort": 858,
+  "tags": [
+   "Sci-Fi",
+   "Comedy"
+  ]
  },
  {
   "slug": "change-the-channel-short-2",
-  "title": "Change the Channel — 20s cut",
-  "genre": "Comedy",
+  "title": "Change the Channel · 20s cut",
+  "genre": "Sci-Fi",
   "collection": "Change the Channel",
-  "description": "What if you had a remote that could change the channel on reality? With HappyWan, the impossible is part of the fun. Video by Babluer.",
+  "description": "What if you had a remote that could change the channel on reality? One click and the impossible becomes part of the fun. Video by Babluer.",
   "source_url": "https://x.com/HappyWanAI/status/2131720722083144084",
   "media_url": "https://video.twimg.com/amplify_video/2131346103325081600/vid/avc1/1920x1080/ri16mmsaxdwx_9TG.mp4",
   "start": 25.1,
   "seconds": 20,
   "kind": "short",
-  "sort": 857
+  "sort": 857,
+  "tags": [
+   "Sci-Fi",
+   "Comedy"
+  ]
  },
  {
-  "slug": "three-two-wan-action-short-1",
-  "title": "Three, Two, Wan… Action! — 30s cut",
+  "slug": "three-two-one-action-short-1",
+  "title": "Three, Two, One… Action! · 30s cut",
   "genre": "Action",
-  "collection": "Three, Two, Wan… Action!",
-  "description": "One showdown in three long takes. HappyWan can generate a single 45-second take with up to 70 reference inputs. Created by @hq4ai.",
+  "collection": "Three, Two, One… Action!",
+  "description": "One showdown in three long takes: a master, an apprentice and a battlefield that never stops moving. Created by hq4ai.",
   "source_url": "https://x.com/HappyWanAI/status/2130190150215012578",
   "media_url": "https://video.twimg.com/amplify_video/2130189836669845504/vid/avc1/2560x1080/ocKCcKbi250zT2a0.mp4",
   "start": 10.1,
   "seconds": 30,
   "kind": "short",
-  "sort": 808
+  "sort": 808,
+  "tags": [
+   "Action"
+  ]
  },
  {
-  "slug": "three-two-wan-action-short-2",
-  "title": "Three, Two, Wan… Action! — 20s cut",
+  "slug": "three-two-one-action-short-2",
+  "title": "Three, Two, One… Action! · 20s cut",
   "genre": "Action",
-  "collection": "Three, Two, Wan… Action!",
-  "description": "One showdown in three long takes. HappyWan can generate a single 45-second take with up to 70 reference inputs. Created by @hq4ai.",
+  "collection": "Three, Two, One… Action!",
+  "description": "One showdown in three long takes: a master, an apprentice and a battlefield that never stops moving. Created by hq4ai.",
   "source_url": "https://x.com/HappyWanAI/status/2130190150215012578",
   "media_url": "https://video.twimg.com/amplify_video/2130189836669845504/vid/avc1/2560x1080/ocKCcKbi250zT2a0.mp4",
   "start": 52,
   "seconds": 20,
   "kind": "short",
-  "sort": 807
+  "sort": 807,
+  "tags": [
+   "Action"
+  ]
  },
  {
-  "slug": "three-two-wan-action-short-3",
-  "title": "Three, Two, Wan… Action! — 30s cut",
+  "slug": "three-two-one-action-short-3",
+  "title": "Three, Two, One… Action! · 30s cut",
   "genre": "Action",
-  "collection": "Three, Two, Wan… Action!",
-  "description": "One showdown in three long takes. HappyWan can generate a single 45-second take with up to 70 reference inputs. Created by @hq4ai.",
+  "collection": "Three, Two, One… Action!",
+  "description": "One showdown in three long takes: a master, an apprentice and a battlefield that never stops moving. Created by hq4ai.",
   "source_url": "https://x.com/HappyWanAI/status/2130190150215012578",
   "media_url": "https://video.twimg.com/amplify_video/2130189836669845504/vid/avc1/2560x1080/ocKCcKbi250zT2a0.mp4",
   "start": 109,
   "seconds": 30,
   "kind": "short",
-  "sort": 806
+  "sort": 806,
+  "tags": [
+   "Action"
+  ]
  },
  {
-  "slug": "45-seconds-70-references",
-  "title": "45 Seconds, 70 References — Full film",
-  "genre": "Showcase",
-  "collection": "Meet HappyWan",
-  "description": "45 seconds, up to 70 references in one go. A single-pass HappyWan story made by creator Zamiangtam.",
+  "slug": "the-gingerbread-run",
+  "title": "The Gingerbread Run",
+  "genre": "Fantasy",
+  "collection": "Trailers & Ads",
+  "description": "A giant gingerbread man, a city at night and a chase nobody saw coming. A complete 45-second story told in one pass. By creator Zamiangtam.",
   "source_url": "https://x.com/HappyWanAI/status/2131274374007407083",
   "media_url": "https://video.twimg.com/amplify_video/2131273935815860224/vid/avc1/1440x1080/sYGmxj3L9aUHwZjq.mp4",
   "start": 0,
   "seconds": null,
   "kind": "full",
-  "sort": 759
+  "sort": 759,
+  "tags": [
+   "Fantasy",
+   "Ads",
+   "Comedy"
+  ]
  },
  {
-  "slug": "45-seconds-70-references-short-1",
-  "title": "45 Seconds, 70 References — 15s cut",
-  "genre": "Showcase",
-  "collection": "Meet HappyWan",
-  "description": "45 seconds, up to 70 references in one go. A single-pass HappyWan story made by creator Zamiangtam.",
+  "slug": "the-gingerbread-run-short-1",
+  "title": "The Gingerbread Run · 15s cut",
+  "genre": "Fantasy",
+  "collection": "Trailers & Ads",
+  "description": "A giant gingerbread man, a city at night and a chase nobody saw coming. A complete 45-second story told in one pass. By creator Zamiangtam.",
   "source_url": "https://x.com/HappyWanAI/status/2131274374007407083",
   "media_url": "https://video.twimg.com/amplify_video/2131273935815860224/vid/avc1/1440x1080/sYGmxj3L9aUHwZjq.mp4",
   "start": 14,
   "seconds": 15,
   "kind": "short",
-  "sort": 758
+  "sort": 758,
+  "tags": [
+   "Fantasy",
+   "Ads",
+   "Comedy"
+  ]
  },
  {
   "slug": "the-girl-detectives-short-1",
-  "title": "The Girl Detectives — 20s cut",
-  "genre": "Musical",
+  "title": "The Girl Detectives · 20s cut",
+  "genre": "Fantasy",
   "collection": "The Girl Detectives",
-  "description": "A hunter, a vampire and a werewolf stumble into a mystery and team up to solve it. A fantasy musical from HappyWan creator Spongecake.",
+  "description": "A hunter, a vampire and a werewolf stumble into a mystery and team up to solve it. A fantasy musical by creator Spongecake.",
   "source_url": "https://x.com/HappyWanAI/status/2132807100560728517",
   "media_url": "https://video.twimg.com/amplify_video/2132805405864755200/vid/avc1/1920x1080/srx1i7QVnmcM0zpq.mp4",
   "start": 0.8,
   "seconds": 20,
   "kind": "short",
-  "sort": 708
+  "sort": 708,
+  "tags": [
+   "Fantasy",
+   "Comedy"
+  ]
  },
  {
   "slug": "the-girl-detectives-short-2",
-  "title": "The Girl Detectives — 15s cut",
-  "genre": "Musical",
+  "title": "The Girl Detectives · 15s cut",
+  "genre": "Fantasy",
   "collection": "The Girl Detectives",
-  "description": "A hunter, a vampire and a werewolf stumble into a mystery and team up to solve it. A fantasy musical from HappyWan creator Spongecake.",
+  "description": "A hunter, a vampire and a werewolf stumble into a mystery and team up to solve it. A fantasy musical by creator Spongecake.",
   "source_url": "https://x.com/HappyWanAI/status/2132807100560728517",
   "media_url": "https://video.twimg.com/amplify_video/2132805405864755200/vid/avc1/1920x1080/srx1i7QVnmcM0zpq.mp4",
   "start": 27.4,
   "seconds": 15,
   "kind": "short",
-  "sort": 707
+  "sort": 707,
+  "tags": [
+   "Fantasy",
+   "Comedy"
+  ]
  },
  {
   "slug": "the-girl-detectives-short-3",
-  "title": "The Girl Detectives — 30s cut",
-  "genre": "Musical",
+  "title": "The Girl Detectives · 30s cut",
+  "genre": "Fantasy",
   "collection": "The Girl Detectives",
-  "description": "A hunter, a vampire and a werewolf stumble into a mystery and team up to solve it. A fantasy musical from HappyWan creator Spongecake.",
+  "description": "A hunter, a vampire and a werewolf stumble into a mystery and team up to solve it. A fantasy musical by creator Spongecake.",
   "source_url": "https://x.com/HappyWanAI/status/2132807100560728517",
   "media_url": "https://video.twimg.com/amplify_video/2132805405864755200/vid/avc1/1920x1080/srx1i7QVnmcM0zpq.mp4",
   "start": 44.5,
   "seconds": 30,
   "kind": "short",
-  "sort": 706
+  "sort": 706,
+  "tags": [
+   "Fantasy",
+   "Comedy"
+  ]
  },
  {
   "slug": "the-100m-acorn-short-1",
-  "title": "The $100M Acorn — 30s cut",
-  "genre": "Animation",
+  "title": "The $100M Acorn · 30s cut",
+  "genre": "Comedy",
   "collection": "The $100M Acorn",
-  "description": "You can't put a price on what you love. But what if someone offered you $100 million? The chipmunk says, “Still not trading it!” Video by HappyWan creator Stargazer.",
+  "description": "You can’t put a price on what you love. But what if someone offered you $100 million? The chipmunk says, “Still not trading it!” Video by creator Stargazer.",
   "source_url": "https://x.com/HappyWanAI/status/2132426558984147298",
   "media_url": "https://video.twimg.com/amplify_video/2132424861641478145/vid/avc1/1920x1080/0Tc4-LRjJNsSDAYL.mp4",
   "start": 10.9,
   "seconds": 30,
   "kind": "short",
-  "sort": 658
+  "sort": 658,
+  "tags": [
+   "Comedy"
+  ]
  },
  {
   "slug": "the-100m-acorn-short-2",
-  "title": "The $100M Acorn — 20s cut",
-  "genre": "Animation",
+  "title": "The $100M Acorn · 20s cut",
+  "genre": "Comedy",
   "collection": "The $100M Acorn",
-  "description": "You can't put a price on what you love. But what if someone offered you $100 million? The chipmunk says, “Still not trading it!” Video by HappyWan creator Stargazer.",
+  "description": "You can’t put a price on what you love. But what if someone offered you $100 million? The chipmunk says, “Still not trading it!” Video by creator Stargazer.",
   "source_url": "https://x.com/HappyWanAI/status/2132426558984147298",
   "media_url": "https://video.twimg.com/amplify_video/2132424861641478145/vid/avc1/1920x1080/0Tc4-LRjJNsSDAYL.mp4",
   "start": 64.1,
   "seconds": 20,
   "kind": "short",
-  "sort": 657
+  "sort": 657,
+  "tags": [
+   "Comedy"
+  ]
  },
  {
   "slug": "the-100m-acorn-short-3",
-  "title": "The $100M Acorn — 30s cut",
-  "genre": "Animation",
+  "title": "The $100M Acorn · 30s cut",
+  "genre": "Comedy",
   "collection": "The $100M Acorn",
-  "description": "You can't put a price on what you love. But what if someone offered you $100 million? The chipmunk says, “Still not trading it!” Video by HappyWan creator Stargazer.",
+  "description": "You can’t put a price on what you love. But what if someone offered you $100 million? The chipmunk says, “Still not trading it!” Video by creator Stargazer.",
   "source_url": "https://x.com/HappyWanAI/status/2132426558984147298",
   "media_url": "https://video.twimg.com/amplify_video/2132424861641478145/vid/avc1/1920x1080/0Tc4-LRjJNsSDAYL.mp4",
   "start": 123.7,
   "seconds": 30,
   "kind": "short",
-  "sort": 656
+  "sort": 656,
+  "tags": [
+   "Comedy"
+  ]
  },
  {
   "slug": "the-100m-acorn-short-4",
-  "title": "The $100M Acorn — 60s cut",
-  "genre": "Animation",
+  "title": "The $100M Acorn · 60s cut",
+  "genre": "Comedy",
   "collection": "The $100M Acorn",
-  "description": "You can't put a price on what you love. But what if someone offered you $100 million? The chipmunk says, “Still not trading it!” Video by HappyWan creator Stargazer.",
+  "description": "You can’t put a price on what you love. But what if someone offered you $100 million? The chipmunk says, “Still not trading it!” Video by creator Stargazer.",
   "source_url": "https://x.com/HappyWanAI/status/2132426558984147298",
   "media_url": "https://video.twimg.com/amplify_video/2132424861641478145/vid/avc1/1920x1080/0Tc4-LRjJNsSDAYL.mp4",
   "start": 207.7,
   "seconds": 60,
   "kind": "short",
-  "sort": 655
+  "sort": 655,
+  "tags": [
+   "Comedy"
+  ]
  },
  {
   "slug": "the-100m-acorn-short-5",
-  "title": "The $100M Acorn — 15s cut",
-  "genre": "Animation",
+  "title": "The $100M Acorn · 15s cut",
+  "genre": "Comedy",
   "collection": "The $100M Acorn",
-  "description": "You can't put a price on what you love. But what if someone offered you $100 million? The chipmunk says, “Still not trading it!” Video by HappyWan creator Stargazer.",
+  "description": "You can’t put a price on what you love. But what if someone offered you $100 million? The chipmunk says, “Still not trading it!” Video by creator Stargazer.",
   "source_url": "https://x.com/HappyWanAI/status/2132426558984147298",
   "media_url": "https://video.twimg.com/amplify_video/2132424861641478145/vid/avc1/1920x1080/0Tc4-LRjJNsSDAYL.mp4",
   "start": 265.4,
   "seconds": 15,
   "kind": "short",
-  "sort": 654
+  "sort": 654,
+  "tags": [
+   "Comedy"
+  ]
  },
  {
-  "slug": "chamber-wan-short-1",
-  "title": "Chamber Wan — 20s cut",
+  "slug": "the-chamber-short-1",
+  "title": "The Chamber · 20s cut",
   "genre": "Fantasy",
-  "collection": "Chamber Wan",
+  "collection": "The Chamber",
   "description": "After reshaping objects, crossing worlds and losing to a teacup, she realizes she has nothing to prove and returns to the tower for one final showdown.",
   "source_url": "https://x.com/HappyWanAI/status/2130920328696373566",
   "media_url": "https://video.twimg.com/amplify_video/2130906679407734784/vid/avc1/1920x1080/HZzfe2_dX6HFPRL0.mp4",
   "start": 19.5,
   "seconds": 20,
   "kind": "short",
-  "sort": 608
+  "sort": 608,
+  "tags": [
+   "Fantasy",
+   "Action"
+  ]
  },
  {
-  "slug": "chamber-wan-short-2",
-  "title": "Chamber Wan — 30s cut",
+  "slug": "the-chamber-short-2",
+  "title": "The Chamber · 30s cut",
   "genre": "Fantasy",
-  "collection": "Chamber Wan",
+  "collection": "The Chamber",
   "description": "After reshaping objects, crossing worlds and losing to a teacup, she realizes she has nothing to prove and returns to the tower for one final showdown.",
   "source_url": "https://x.com/HappyWanAI/status/2130920328696373566",
   "media_url": "https://video.twimg.com/amplify_video/2130906679407734784/vid/avc1/1920x1080/HZzfe2_dX6HFPRL0.mp4",
   "start": 57,
   "seconds": 30,
   "kind": "short",
-  "sort": 607
+  "sort": 607,
+  "tags": [
+   "Fantasy",
+   "Action"
+  ]
  },
  {
-  "slug": "chamber-wan-short-3",
-  "title": "Chamber Wan — 15s cut",
+  "slug": "the-chamber-short-3",
+  "title": "The Chamber · 15s cut",
   "genre": "Fantasy",
-  "collection": "Chamber Wan",
+  "collection": "The Chamber",
   "description": "After reshaping objects, crossing worlds and losing to a teacup, she realizes she has nothing to prove and returns to the tower for one final showdown.",
   "source_url": "https://x.com/HappyWanAI/status/2130920328696373566",
   "media_url": "https://video.twimg.com/amplify_video/2130906679407734784/vid/avc1/1920x1080/HZzfe2_dX6HFPRL0.mp4",
   "start": 100.1,
   "seconds": 15,
   "kind": "short",
-  "sort": 606
+  "sort": 606,
+  "tags": [
+   "Fantasy",
+   "Action"
+  ]
  },
  {
-  "slug": "chamber-wan-short-4",
-  "title": "Chamber Wan — 60s cut",
+  "slug": "the-chamber-short-4",
+  "title": "The Chamber · 60s cut",
   "genre": "Fantasy",
-  "collection": "Chamber Wan",
+  "collection": "The Chamber",
   "description": "After reshaping objects, crossing worlds and losing to a teacup, she realizes she has nothing to prove and returns to the tower for one final showdown.",
   "source_url": "https://x.com/HappyWanAI/status/2130920328696373566",
   "media_url": "https://video.twimg.com/amplify_video/2130906679407734784/vid/avc1/1920x1080/HZzfe2_dX6HFPRL0.mp4",
   "start": 189.8,
   "seconds": 60,
   "kind": "short",
-  "sort": 605
+  "sort": 605,
+  "tags": [
+   "Fantasy",
+   "Action"
+  ]
  },
  {
   "slug": "the-dor-brothers-showcase",
-  "title": "The Dor Brothers Showcase — Full film",
-  "genre": "Showcase",
+  "title": "The Dor Brothers Showcase",
+  "genre": "Drama",
   "collection": "Creator Showcase",
-  "description": "A showcase film created for HappyWan by The Dor Brothers. Shared by @HappyWanAI.",
+  "description": "A cinematic showcase by the filmmaking duo The Dor Brothers: faces, hands and quiet moments that feel shot on film.",
   "source_url": "https://x.com/thedorbrothers/status/2130358716155527638",
   "media_url": "https://video.twimg.com/amplify_video/2130354802311749633/vid/avc1/1920x1080/CrOYDSNUd87nw-3a.mp4",
   "start": 0,
   "seconds": null,
   "kind": "full",
-  "sort": 869
+  "sort": 869,
+  "tags": [
+   "Drama",
+   "Ads"
+  ]
  },
  {
   "slug": "the-dor-brothers-showcase-short-1",
-  "title": "The Dor Brothers Showcase — 30s cut",
-  "genre": "Showcase",
+  "title": "The Dor Brothers Showcase · 30s cut",
+  "genre": "Drama",
   "collection": "Creator Showcase",
-  "description": "A showcase film created for HappyWan by The Dor Brothers. Shared by @HappyWanAI.",
+  "description": "A cinematic showcase by the filmmaking duo The Dor Brothers: faces, hands and quiet moments that feel shot on film.",
   "source_url": "https://x.com/thedorbrothers/status/2130358716155527638",
   "media_url": "https://video.twimg.com/amplify_video/2130354802311749633/vid/avc1/1920x1080/CrOYDSNUd87nw-3a.mp4",
   "start": 24.3,
   "seconds": 30,
   "kind": "short",
-  "sort": 868
+  "sort": 868,
+  "tags": [
+   "Drama",
+   "Ads"
+  ]
  },
  {
   "slug": "the-dor-brothers-showcase-short-2",
-  "title": "The Dor Brothers Showcase — 20s cut",
-  "genre": "Showcase",
+  "title": "The Dor Brothers Showcase · 20s cut",
+  "genre": "Drama",
   "collection": "Creator Showcase",
-  "description": "A showcase film created for HappyWan by The Dor Brothers. Shared by @HappyWanAI.",
+  "description": "A cinematic showcase by the filmmaking duo The Dor Brothers: faces, hands and quiet moments that feel shot on film.",
   "source_url": "https://x.com/thedorbrothers/status/2130358716155527638",
   "media_url": "https://video.twimg.com/amplify_video/2130354802311749633/vid/avc1/1920x1080/CrOYDSNUd87nw-3a.mp4",
   "start": 121.6,
   "seconds": 20,
   "kind": "short",
-  "sort": 867
+  "sort": 867,
+  "tags": [
+   "Drama",
+   "Ads"
+  ]
  },
  {
   "slug": "a-45-second-story-in-one-shot",
   "title": "A 45-Second Story in One Shot",
   "genre": "Drama",
   "collection": "Creator Showcase",
-  "description": "HappyWan made this 45-second story in one shot. By creator EHuanglu, shared by @HappyWanAI.",
+  "description": "A palace, a meeting and a whole story in one unbroken 45-second shot. By creator EHuanglu.",
   "source_url": "https://x.com/EHuanglu/status/2130356918325739646",
   "media_url": "https://video.twimg.com/amplify_video/2130342009223380994/vid/avc1/1920x1080/iN0UctL4gcxkuvSj.mp4",
   "start": 0,
   "seconds": null,
   "kind": "full",
-  "sort": 789
+  "sort": 789,
+  "tags": [
+   "Drama"
+  ]
  },
  {
   "slug": "this-is-not-ps5-gameplay",
   "title": "This Is Not PS5 Gameplay",
   "genre": "Action",
   "collection": "Creator Showcase",
-  "description": "Game-like action made with HappyWan, not a console. By creator woleswoosh, shared by @HappyWanAI.",
+  "description": "A dragon, a warrior and game-like action that never came from a console. By creator woleswoosh.",
   "source_url": "https://x.com/woleswoosh/status/2130023570181091764",
   "media_url": "https://video.twimg.com/amplify_video/2130023504779395072/vid/avc1/1920x1080/Nq0mMutHaMxfow4Y.mp4",
   "start": 0,
   "seconds": null,
   "kind": "full",
-  "sort": 779
+  "sort": 779,
+  "tags": [
+   "Action",
+   "Fantasy"
+  ]
  },
  {
-  "slug": "happywan-is-craaaazy",
-  "title": "HappyWan Is Craaaazy",
-  "genre": "Showcase",
+  "slug": "this-is-craaaazy",
+  "title": "This Is Craaaazy",
+  "genre": "Comedy",
   "collection": "Creator Showcase",
-  "description": "A 44-second creator reel made with HappyWan. By AngryTomtweets, shared by @HappyWanAI.",
+  "description": "An inflatable dinosaur, a runaway chicken and an office that will never be the same. A 44-second reel by AngryTomtweets.",
   "source_url": "https://x.com/AngryTomtweets/status/2130089945427775753",
   "media_url": "https://video.twimg.com/amplify_video/2130084026547331072/vid/avc1/1678x720/gF2PRw0VQHQs27Hz.mp4",
   "start": 0,
   "seconds": null,
   "kind": "full",
-  "sort": 769
+  "sort": 769,
+  "tags": [
+   "Comedy"
+  ]
  },
  {
   "slug": "dream-or-dare-inspo-recap",
-  "title": "Dream or Dare — Community Recap",
+  "title": "Dream or Dare",
   "genre": "Fantasy",
   "collection": "Early Experiments",
-  "description": "A recap of community submissions for Inspo Vol. 4: Dream or Dare, from the HappyHorse model that came before HappyWan. Shared by @HappyWanAI.",
+  "description": "A recap of community dreams and dares, from velvet curtains to impossible worlds.",
   "source_url": "https://x.com/HappyWanAI/status/2120422986058727453",
   "media_url": "https://video.twimg.com/amplify_video/2120422646261465088/vid/avc1/1280x720/4R4yefxb7ThF0NVV.mp4",
   "start": 0,
   "seconds": null,
   "kind": "full",
-  "sort": 569
+  "sort": 569,
+  "tags": [
+   "Fantasy",
+   "Sci-Fi"
+  ]
  },
  {
   "slug": "the-mysterious-silhouette",
   "title": "The Mysterious Silhouette",
-  "genre": "Mystery",
+  "genre": "Drama",
   "collection": "Early Experiments",
-  "description": "The case of the mysterious silhouette in the window. An early vertical short shared by @HappyWanAI.",
+  "description": "The case of the mysterious silhouette in the window. A vertical short with a twist.",
   "source_url": "https://x.com/HappyWanAI/status/2119369341619585097",
   "media_url": "https://video.twimg.com/amplify_video/2118674874982084608/vid/avc1/1080x1920/HH_cCXSvSp7brJCF.mp4",
   "start": 0,
   "seconds": null,
   "kind": "full",
-  "sort": 559
+  "sort": 559,
+  "tags": [
+   "Drama",
+   "Comedy"
+  ]
  },
  {
   "slug": "mushroom-man-strikes-again",
   "title": "Mushroom Man Strikes Again",
   "genre": "Comedy",
   "collection": "Early Experiments",
-  "description": "A fun text-to-video prompt by creator manualdeia, made with the HappyHorse model that came before HappyWan. Shared by @HappyWanAI.",
+  "description": "He is back, and the city is not ready. A fun short by creator manualdeia.",
   "source_url": "https://x.com/manualdeia/status/2125051366230163762",
   "media_url": "https://video.twimg.com/amplify_video/2125051204937891840/vid/avc1/1280x720/qq3-6qltHZTFN9jA.mp4?tag=14",
   "start": 0,
   "seconds": null,
   "kind": "full",
-  "sort": 549
+  "sort": 549,
+  "tags": [
+   "Comedy",
+   "Action"
+  ]
  },
  {
   "slug": "gta-6-frogs",
   "title": "GTA 6 Frogs",
-  "genre": "Action",
+  "genre": "Comedy",
   "collection": "Early Experiments",
-  "description": "Frogs in a video-game world by GreenFrogLabs, made with the HappyHorse model that came before HappyWan. Shared by @HappyWanAI.",
+  "description": "Frogs take over a video-game city. By GreenFrogLabs.",
   "source_url": "https://x.com/GreenFrogLabs/status/2123283631384735782",
   "media_url": "https://video.twimg.com/amplify_video/2123283555509743616/vid/avc1/1920x1080/YFHA2Z0ikO1pON70.mp4",
   "start": 0,
   "seconds": null,
   "kind": "full",
-  "sort": 539
+  "sort": 539,
+  "tags": [
+   "Comedy",
+   "Action"
+  ]
  },
  {
   "slug": "the-reality-of-a-breath",
   "title": "The Reality of a Breath",
   "genre": "Drama",
   "collection": "Early Experiments",
-  "description": "A realistic close-up by creator brainbuster_st, made with the HappyHorse model that came before HappyWan. Shared by @HappyWanAI.",
+  "description": "A realistic close-up that holds a single breath. By creator brainbuster_st.",
   "source_url": "https://x.com/brainbuster_st/status/2126688205026316655",
   "media_url": "https://video.twimg.com/amplify_video/2126688182511243264/vid/avc1/1280x720/1-sZH4zr2AltrZzc.mp4",
   "start": 0,
   "seconds": null,
   "kind": "full",
-  "sort": 529
+  "sort": 529,
+  "tags": [
+   "Drama"
+  ]
  }
 ]

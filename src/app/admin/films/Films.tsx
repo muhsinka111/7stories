@@ -116,7 +116,7 @@ export default function Films() {
         <a href="/admin">← Owner console</a>
         <a href="/movies">View films</a>
       </header>
-      <small>7STORIES &nbsp; / &nbsp; HAPPYWAN FILMS</small>
+      <small>7STORIES &nbsp; / &nbsp; SHOWCASE FILMS</small>
       <h1>Add a film</h1>
       {!storage && <p role="alert">Storage is not configured on the server.</p>}
       <form onSubmit={submit} className="films26">

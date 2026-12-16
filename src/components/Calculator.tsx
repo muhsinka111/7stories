@@ -15,11 +15,11 @@ export default function Calculator() {
         <img
           className="rounded-2xl w-full aspect-video object-cover mb-5"
           src="/og-image.png"
-          alt="7Stories, powered by HappyWan"
+          alt="7Stories"
         />
         <h2 className="font-semibold text-2xl">What will your movie cost?</h2>
         <p className="my-3">
-          Choose HappyWan or HappyWan Pro, a quality and a length to see the
+          Choose 7Stories Movie or 7Stories Pro, a quality and a length to see the
           price. Both make films up to ten minutes. Every style costs the same,
           and sound is included.
         </p>

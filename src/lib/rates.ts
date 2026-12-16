@@ -24,8 +24,8 @@ export type VideoModel = {
 };
 export const videoModels: Record<string, VideoModel> = {
   happywan: {
-    label: "HappyWan",
-    maker: "HappyWan",
+    label: "7Stories Movie",
+    maker: "7Stories",
     note: "Standard",
     best: "Every kind of story, photos, voices and long films",
     rates: [0.05, 0.1, 0.2],
@@ -33,10 +33,10 @@ export const videoModels: Record<string, VideoModel> = {
     max: 600,
   },
   "happywan-prime": {
-    label: "HappyWan Pro",
-    maker: "HappyWan",
+    label: "7Stories Pro",
+    maker: "7Stories",
     note: "Faster rendering",
-    best: "The same as HappyWan, rendered faster",
+    best: "The same movie quality, rendered faster",
     rates: [0.068, 0.14, 0.28],
     min: 2,
     max: 600,

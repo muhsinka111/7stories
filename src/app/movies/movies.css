@@ -22,7 +22,7 @@
 }
 .create23 {
   display: inline-flex;
-  background: #ceff56;
+  background: #e6c27a;
   padding: 12px 21px;
   border-radius: 40px;
   font-weight: 650;
@@ -50,7 +50,7 @@
 .reels23 small {
   display: block;
   font-size: 12px;
-  color: #ceff56;
+  color: #e6c27a;
   text-transform: uppercase;
   letter-spacing: 1.3px;
 }

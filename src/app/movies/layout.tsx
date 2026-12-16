@@ -1,8 +1,7 @@
-import { SiteHeader, SiteFooter } from "@/components/HappyWanHome";
-import "@/components/happywan.css";
+import { SiteHeader, SiteFooter } from "@/components/SiteChrome";
 export default function MovieLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="hwPage">
+    <main className="sxPage">
       <SiteHeader />
       {children}
       <SiteFooter />

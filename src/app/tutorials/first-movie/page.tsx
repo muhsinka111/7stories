@@ -5,9 +5,9 @@ import { showcaseMovies, type SiteMovie } from "@/lib/showcase";
 export const revalidate = 300;
 export const metadata: Metadata = {
   alternates: { canonical: "/tutorials/first-movie" },
-  title: "How to Make Your First Movie with HappyWan | 7Stories",
+  title: "How to Make Your First Movie | 7Stories",
   description:
-    "A step-by-step guide to your first HappyWan movie: pick an idea, write a short story prompt, add photos, choose a length, generate, extend and share.",
+    "A step-by-step guide to your first 7Stories movie: pick an idea, write a short story prompt, add photos, choose a length, generate, extend and share.",
 };
 
 const rel = (u: string) => new URL(u).pathname;
@@ -19,7 +19,7 @@ function Clip({ m, caption }: { m?: SiteMovie; caption: string }) {
         controls
         playsInline
         preload="none"
-        poster={rel(m.poster)}
+        poster={m.thumb}
         src={rel(m.video)}
         className="w-full rounded-2xl bg-black aspect-video object-cover"
       />
@@ -69,12 +69,12 @@ const steps: { title: string; emoji: string; body: React.ReactNode; clip?: strin
     emoji: "🖼️",
     body: (
       <P>
-        HappyWan accepts up to 70 references in one scene, including up to 50 photos. Put your main
+        7Stories accepts up to 70 references in one scene, including up to 50 photos. Put your main
         character first, then add other people, pets, places or products. Clear, well-lit faces
         give the most recognizable results. References are optional: words alone work too.
       </P>
     ),
-    clip: "45-seconds-70-references",
+    clip: "the-gingerbread-run",
     caption: "45 seconds and dozens of references in a single pass.",
   },
   {
@@ -83,19 +83,19 @@ const steps: { title: string; emoji: string; body: React.ReactNode; clip?: strin
     body: (
       <P>
         Start with a short preview (5 to 15 seconds at 480p) to check the look, then make the
-        final cut longer or sharper. HappyWan films a complete scene of up to 45 seconds in one take,
+        final cut longer or sharper. 7Stories films a complete scene of up to 45 seconds in one take,
         and longer movies are joined from several scenes, up to 10 minutes. You see the price in
         minutes and dollars before you create.
       </P>
     ),
   },
   {
-    title: "Generate with HappyWan",
+    title: "Generate your movie",
     emoji: "🎬",
     body: (
       <P>
         Press create. Your movie renders in the background, usually in a few minutes, and appears in
-        My studio. Choose HappyWan Pro if you want it rendered faster.
+        My studio. Choose 7Stories Pro if you want it rendered faster.
       </P>
     ),
     clip: "a-45-second-story-in-one-shot",
@@ -134,10 +134,10 @@ export default async function FirstMovie() {
       <Meta
         kicker="Start here"
         title="How to make your first movie 🍿🎥"
-        lede="Seven steps from an idea to a finished HappyWan movie. Buy minutes, write your story, and let HappyWan film it."
+        lede="Seven steps from an idea to a finished 7Stories movie. Buy minutes, write your story, and let 7Stories film it."
       />
       <Callout title="One product, one model">
-        One model, one studio: every 7Stories movie is made with HappyWan. You buy minutes of movie
+        One studio, one product. You buy minutes of movie
         time and spend them on the scenes you create.
       </Callout>
       {steps.map((s, i) => (

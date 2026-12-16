@@ -57,3 +57,14 @@ export async function removeFile(key?: string | null) {
     new DeleteObjectCommand({ Bucket: process.env.S3_BUCKET, Key: key }),
   );
 }
+// Streams an object (or one byte range of it) so small media can be served from the site's own origin.
+export async function getObject(key: string, range?: string | null) {
+  const r = await s3().send(
+    new GetObjectCommand({
+      Bucket: process.env.S3_BUCKET,
+      Key: key,
+      ...(range ? { Range: range } : {}),
+    }),
+  );
+  return r;
+}

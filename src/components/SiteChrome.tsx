@@ -1,0 +1,70 @@
+import "@fontsource/fraunces/600.css";
+import "@fontsource/fraunces/700.css";
+import "./seven.css";
+
+export function SiteHeader() {
+  return (
+    <header className="sxTop">
+      <a className="sxBrand" href="/" aria-label="7Stories home">
+        <img src="/logo.svg" width="132" height="34" alt="7Stories" />
+      </a>
+      <nav className="sxNav">
+        <a href="/#rows">Films</a>
+        <a href="/#how">How it works</a>
+        <a href="/tutorials/first-movie">Tutorial</a>
+        <a href="/credits">Pricing</a>
+        <a href="/#story">Our story</a>
+      </nav>
+      <div className="sxTopActions">
+        <a className="sxLink" href="/dashboard">My studio</a>
+        <a className="sxBtn sxBtnSm" href="/dashboard?create=video">Make a movie</a>
+      </div>
+    </header>
+  );
+}
+export function SiteFooter() {
+  return (
+    <footer className="sxFoot">
+      <div className="sxFootTop">
+        <div className="sxFootBrand">
+          <img src="/logo.svg" width="150" height="39" alt="7Stories" />
+          <p>Turn any idea into a cinematic movie. One studio, one simple product: buy minutes, make movies.</p>
+          <a className="sxBtn" href="/dashboard?create=video">Make a movie</a>
+        </div>
+        <nav>
+          <b>Studio</b>
+          <a href="/dashboard?create=video">Make a movie</a>
+          <a href="/credits">Buy minutes</a>
+          <a href="/dashboard">My studio</a>
+          <a href="/login">Log in</a>
+          <a href="/signup">Create account</a>
+        </nav>
+        <nav>
+          <b>Watch</b>
+          <a href="/movies">All films</a>
+          <a href="/#row-action">Action</a>
+          <a href="/#row-drama">Drama</a>
+          <a href="/#row-fantasy">Fantasy</a>
+          <a href="/#row-comedy">Comedy</a>
+        </nav>
+        <nav>
+          <b>Learn</b>
+          <a href="/tutorials/first-movie">Your first movie</a>
+          <a href="/tutorials">Tutorials</a>
+          <a href="/docs">Docs</a>
+          <a href="/faq">FAQ</a>
+        </nav>
+        <nav>
+          <b>Company</b>
+          <a href="/#story">Our story</a>
+          <a href="/terms">Terms</a>
+          <a href="/privacy">Privacy</a>
+        </nav>
+      </div>
+      <div className="sxFootBottom">
+        <span>© {new Date().getFullYear()} 7Stories. All rights reserved.</span>
+        <span>Films shown were made by the credited creators.</span>
+      </div>
+    </footer>
+  );
+}

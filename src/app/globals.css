@@ -8,7 +8,7 @@
   --border-strong: rgba(255, 255, 255, 0.14);
   --ink: #f4f4f7;
   --muted: #8b8b98;
-  --accent: #8b7cff; /* violet */
+  --accent: #e6c27a; /* logo gold */
   --accent-2: #e06bff; /* fuchsia */
   --accent-3: #5b8cff; /* ink blue */
   --ok: #3ddc97;
@@ -74,7 +74,7 @@ body {
 }
 
 .glow {
-  box-shadow: 0 0 46px -14px rgba(139, 124, 255, 0.45);
+  box-shadow: 0 0 46px -14px rgba(230, 194, 122, 0.45);
 }
 
 .btn {
@@ -176,7 +176,7 @@ body {
   color: #f87171;
 }
 .toast-info {
-  border-color: rgba(139, 124, 255, 0.4);
+  border-color: rgba(230, 194, 122, 0.4);
 }
 .toast-info span:first-child {
   color: var(--accent);
@@ -209,25 +209,28 @@ input {
 textarea:focus,
 input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(139, 124, 255, 0.18);
+  box-shadow: 0 0 0 3px rgba(230, 194, 122, 0.18);
 }
 :root {
-  --accent: #ceff56;
-  --accent-2: #abcf58;
-  --panel: #151618;
-  --bg: #090a0b;
-  --muted: #a4a6aa;
+  --accent: #e6c27a;
+  --accent-2: #b8843f;
+  --gold-grad: linear-gradient(135deg, #fbe8b8 0%, #e9c27a 42%, #c38f4a 78%, #a8743a 100%);
+  --panel: #15120d;
+  --bg: #0b0906;
+  --muted: #aba08c;
 }
 body {
   font-family: var(--font-geist-sans), sans-serif;
   background: var(--bg);
 }
 .btn-primary {
-  background: var(--accent);
-  color: #0d1105;
+  background: var(--gold-grad);
+  color: #1c1309;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 .btn-primary:hover {
-  box-shadow: 0 4px 22px #ceff5620;
+  box-shadow: 0 6px 24px -6px rgba(233, 194, 122, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 .work {
   display: grid;
@@ -362,7 +365,7 @@ body {
 .work form .border-2 {
   border-color: var(--accent);
   box-shadow: none;
-  background: #ceff5610;
+  background: #e6c27a10;
 }
 .work form label {
   color: #bec0c5;
@@ -437,10 +440,10 @@ body {
 .price7 label{display:grid;gap:5px;flex:1;min-width:0}
 .price7 select{width:100%;padding:10px;border-radius:9px;color:white;background:#202124;border:1px solid #ffffff20}
 .price7 .engines7 button{display:grid;text-align:left;gap:3px;padding:12px;color:#ccc;flex:1;min-width:0;border:1px solid #ffffff30;border-radius:12px}
-.price7 .engines7 button[aria-pressed=true]{background:#ceff5612;color:#ceff56;border-color:#ceff56}
+.price7 .engines7 button[aria-pressed=true]{background:#e6c27a12;color:#e6c27a;border-color:#e6c27a}
 .price7 .engines7 span{font-size:11px}
 .price7 .total7{padding-top:12px;border-top:1px solid #ffffff30;flex-wrap:wrap;color:white}
-.price7 b{color:#ceff56}
+.price7 b{color:#e6c27a}
 .price7 small{font-size:12px;color:#aaa}
 .shelf7{display:flex;gap:14px;overflow:auto;margin:14px 0 34px;scrollbar-width:thin}
 .shelf7 a{flex:0 0 180px;display:grid;gap:5px;padding-bottom:12px}
@@ -449,11 +452,11 @@ body {
 @media(max-width:460px){.price7{padding:12px}.price7 .engines7 button{padding:8px;font-size:12px}.price7 .engines7 b{word-break:normal}.work form .price7 *{overflow-wrap:normal}}
 .preset7{flex-wrap:wrap}
 .price7 .preset7 button{background:#24252b;padding:6px 10px;border-radius:18px;font-size:12px}
-.price7 .preset7 button:hover{color:#ceff56}
+.price7 .preset7 button:hover{color:#e6c27a}
 .render7{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);padding:18px;gap:24px;border-radius:18px;background:#161719;margin:15px 0 28px}
 .render7 h3{font-size:23px;font-weight:650}
 .render7 video,.waiting7{width:100%;border-radius:14px;max-height:480px}
-.waiting7{display:grid;place-items:center;aspect-ratio:16/9;background:#242629;color:#ceff56}
+.waiting7{display:grid;place-items:center;aspect-ratio:16/9;background:#242629;color:#e6c27a}
 .render7 small,.render7 p{color:#b7bac2}
 .render7 details{margin:16px 0}
 .render7 summary{cursor:pointer}
@@ -501,10 +504,10 @@ body {
 .pick7>div{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
 .pick7 button{font-size:12px;border:1px solid #ffffff22;color:#e3e4e2;text-align:left;border-radius:14px;padding:8px 12px}
 .pick7 button:hover{border-color:var(--accent)}
-.stage21{font-weight:650;font-size:19px;letter-spacing:-.02em;color:#ceff56}
+.stage21{font-weight:650;font-size:19px;letter-spacing:-.02em;color:#e6c27a}
 .brief21{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .brief21 button{display:flex;flex-direction:column;border-radius:12px;border:1px solid #ffffff20;text-align:left;overflow:hidden;background:#ffffff05}
-.brief21 button:is(:hover,[aria-pressed=true]){border-color:#ceff56;color:#ceff56}
+.brief21 button:is(:hover,[aria-pressed=true]){border-color:#e6c27a;color:#e6c27a}
 .brief21 img{width:100%;aspect-ratio:1.7;object-fit:cover}
 .brief21 span{padding:8px;font-size:12px;font-weight:600}
 .fold21{border:1px solid #ffffff25;border-radius:14px;padding:16px}
@@ -515,8 +518,8 @@ body {
 .price7 .preset7{flex-wrap:wrap;justify-content:flex-start}
 @media(max-width:500px){.brief21{grid-template-columns:repeat(2,minmax(0,1fr))}.price7 .quality21 button{padding:6px}}
 .budget22{padding:14px;border:1px solid #ffffff24;border-radius:12px;line-height:1.7}
-.budget22 a{color:#ceff56;text-decoration:underline}
-.budget22 button{margin-top:10px;color:#141514;background:#ceff56;border-radius:10px;font-weight:600;padding:9px;width:100%}
+.budget22 a{color:#e6c27a;text-decoration:underline}
+.budget22 button{margin-top:10px;color:#141514;background:#e6c27a;border-radius:10px;font-weight:600;padding:9px;width:100%}
 .price7 .models7{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
 .price7 .lineup21{display:grid;gap:6px;margin-bottom:6px}
 .price7 .group21{font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
@@ -529,3 +532,25 @@ body {
 .price7 .models7 .tags21 i{opacity:1}
 .price7 .models7 .best21{font-size:12.5px;line-height:1.35;opacity:.95}
 .price7 .models7 .best21+span{opacity:.6}
+
+/* Sign-in and sign-up: logo gold on near-black. */
+.authPage {
+  background:
+    radial-gradient(70% 45% at 50% 0%, rgba(233, 194, 122, 0.16), transparent 70%),
+    #0b0906;
+}
+.authPage .card {
+  background: linear-gradient(180deg, rgba(246, 219, 157, 0.06), rgba(246, 219, 157, 0.015));
+  border-color: rgba(246, 219, 157, 0.2);
+  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9);
+}
+.authPage h1 {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 700;
+  background: linear-gradient(135deg, #fbe8b8 0%, #e9c27a 45%, #b8843f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.authPage a.text-\[--accent\], .authPage button.text-\[--accent\] { color: #f6db9d; }
+.authPage input:focus { border-color: #e6c27a; box-shadow: 0 0 0 3px rgba(230, 194, 122, 0.18); }

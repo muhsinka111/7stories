@@ -194,3 +194,29 @@ alter table seven.showcase_films add column if not exists kind text not null def
 alter table seven.showcase_films add column if not exists sort integer not null default 0;
 alter table seven.showcase_films add column if not exists media_url text;
 create table if not exists seven.showcase_seeded(slug text primary key, created_at timestamptz not null default now());
+
+-- 7Stories redesign: card previews, categories, brand-neutral slugs.
+alter table seven.showcase_films add column if not exists preview_key text;
+alter table seven.showcase_films add column if not exists thumb_key text;
+alter table seven.showcase_films add column if not exists tags text;
+update seven.showcase_films f set slug=m.new_slug, updated_at=now()
+from (values
+  ('introducing-happywan','the-launch-trailer'),
+  ('introducing-happywan-short-1','the-launch-trailer-short-1'),
+  ('introducing-happywan-short-2','the-launch-trailer-short-2'),
+  ('introducing-happywan-short-3','the-launch-trailer-short-3'),
+  ('three-two-wan-action-short-1','three-two-one-action-short-1'),
+  ('three-two-wan-action-short-2','three-two-one-action-short-2'),
+  ('three-two-wan-action-short-3','three-two-one-action-short-3'),
+  ('45-seconds-70-references','the-gingerbread-run'),
+  ('45-seconds-70-references-short-1','the-gingerbread-run-short-1'),
+  ('chamber-wan-short-1','the-chamber-short-1'),
+  ('chamber-wan-short-2','the-chamber-short-2'),
+  ('chamber-wan-short-3','the-chamber-short-3'),
+  ('chamber-wan-short-4','the-chamber-short-4'),
+  ('happywan-is-craaaazy','this-is-craaaazy')
+) as m(old_slug,new_slug)
+where f.slug=m.old_slug and not exists (select 1 from seven.showcase_films x where x.slug=m.new_slug);
+insert into seven.showcase_seeded(slug) values
+  ('the-launch-trailer'),('the-launch-trailer-short-1'),('the-launch-trailer-short-2'),('the-launch-trailer-short-3'),('three-two-one-action-short-1'),('three-two-one-action-short-2'),('three-two-one-action-short-3'),('the-gingerbread-run'),('the-gingerbread-run-short-1'),('the-chamber-short-1'),('the-chamber-short-2'),('the-chamber-short-3'),('the-chamber-short-4'),('this-is-craaaazy')
+on conflict do nothing;

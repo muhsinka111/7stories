@@ -238,7 +238,7 @@ export default function Admin() {
         >
           Refresh
         </button>
-        <a href="/admin/films">HappyWan films →</a>
+        <a href="/admin/films">Showcase films →</a>
       </nav>
       {note && <p role="status">{note}</p>}
       {!data ? (

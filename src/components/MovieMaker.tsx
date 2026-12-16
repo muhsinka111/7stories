@@ -245,7 +245,7 @@ export default function MovieMaker({
       <p>
         Use photos you have permission to share. Put your main subject first.{" "}
         {ready
-          ? "Generating sends your photos to Alibaba Cloud."
+          ? "Generating sends your photos to our video-generation partner."
           : "Live generation is awaiting setup. You can save a draft now."}
       </p>
       <div className="choices">

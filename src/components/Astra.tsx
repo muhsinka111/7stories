@@ -214,7 +214,7 @@ export default function Astra({
             · {tracks.length}/10 clips, 2–45s each, 15 MB each,{" "}
             {tracks.reduce((n, t) => n + t.seconds, 0).toFixed(1)}/45s total.
             Use only voices you have permission to share. Audio guides the
-            opening shot and is sent to Wan when you generate. Reattach audio
+            opening shot and is used when you generate. Reattach audio
             after opening a saved draft.
           </small>
           {tracks.map((t, i) => (

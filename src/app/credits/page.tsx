@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates:{canonical:"/credits"},
   title: "Pricing | 7Stories",
   description:
-    "Buy minutes of HappyWan movie time. See the price of each movie before you make it.",
+    "Buy minutes of 7Stories movie time. See the price of each movie before you make it.",
 };
 
 export default function CreditsPage() {
@@ -25,10 +25,10 @@ export default function CreditsPage() {
           Pricing
         </p>
         <h1 className="text-3xl md:text-5xl font-black tracking-tight mb-3">
-          Buy HappyWan minutes
+          Buy 7Stories minutes
         </h1>
         <p className="text-[--muted] max-w-xl mb-12">
-          One product, one model: you buy minutes of HappyWan movie time and
+          One product: you buy minutes of 7Stories movie time and
           spend them on the movies and stories you make. Every video shows its
           price before you create it. New accounts start with $2.50 free, and
           anything unused stays in your balance.
@@ -56,7 +56,7 @@ export default function CreditsPage() {
               <p className="text-sm text-[--muted] mb-6 mt-1">
                 About{" "}
                 {Math.floor((((pack.credits * 5) / quote(preview).max) * 5) / 6) / 10}{" "}
-                minutes of HappyWan movie at 480p (
+                minutes of 7Stories movie at 480p (
                 {Math.floor((pack.credits * 5) / quote(preview).max)} five-second
                 movies).
               </p>

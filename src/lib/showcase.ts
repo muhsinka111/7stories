@@ -1,4 +1,4 @@
-// HappyWan showcase films: listing for the site and the import pipeline.
+// Showcase films: listing for the site and the import pipeline.
 import { promisify } from "node:util";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -12,7 +12,8 @@ import { pool } from "./movies";
 import type { Movie } from "./moviesCatalog";
 import { base } from "./site";
 import { putFile, removeFile, storageReady } from "./storage";
-import seed from "./happywanSeed.json";
+import seed from "./showcaseSeed.json";
+import staticMedia from "./showcaseStatic.json";
 
 const run = promisify(execFile);
 
@@ -28,6 +29,9 @@ export type ShowcaseRow = {
   media_url: string | null;
   video_key: string | null;
   poster_key: string | null;
+  preview_key: string | null;
+  thumb_key: string | null;
+  tags: string | null;
   seconds: number;
   width: number | null;
   height: number | null;
@@ -46,7 +50,12 @@ export type SiteMovie = Omit<Movie, "collection"> & {
   kind: string;
   sourceUrl?: string;
   portrait: boolean;
+  tags: string[];
+  // Small jpg poster and a short muted preview clip for cards; the full file is only for the watch page.
+  thumb: string;
+  preview?: string;
 };
+const staticSet = new Set<string>(staticMedia as string[]);
 
 export const slugify = (title: string) =>
   title
@@ -82,7 +91,7 @@ function toMovie(r: ShowcaseRow): SiteMovie {
     collection: r.collection ? { title: r.collection, ids: [] } : undefined,
     video: base + "/api/showcase/" + r.slug + "/video",
     poster: base + "/api/showcase/" + r.slug + "/poster",
-    name: r.title + " | HappyWan " + r.genre + " Film",
+    name: r.title + " | 7Stories " + r.genre + " film",
     description,
     date: new Date(r.created_at).toISOString().slice(0, 10),
     seconds: r.seconds,
@@ -91,6 +100,15 @@ function toMovie(r: ShowcaseRow): SiteMovie {
     kind: r.kind,
     sourceUrl: r.source_url || undefined,
     portrait: !!(r.width && r.height && r.height > r.width),
+    tags: (r.tags || r.genre).split(",").map((t) => t.trim()).filter(Boolean),
+    thumb: staticSet.has(r.slug)
+      ? "/showcase/" + r.slug + ".jpg"
+      : "/api/showcase/" + r.slug + (r.thumb_key ? "/thumb" : "/poster"),
+    preview: staticSet.has(r.slug)
+      ? "/showcase/" + r.slug + ".mp4"
+      : r.preview_key
+        ? "/api/showcase/" + r.slug + "/preview"
+        : undefined,
   };
 }
 
@@ -119,10 +137,40 @@ export async function showcaseMovies(): Promise<SiteMovie[]> {
 export function byCollection(list: SiteMovie[]) {
   const groups = new Map<string, SiteMovie[]>();
   for (const m of list) {
-    const key = m.collection?.title || "More HappyWan films";
+    const key = m.collection?.title || "More films";
     groups.set(key, [...(groups.get(key) ?? []), m]);
   }
   return [...groups.entries()].map(([title, items]) => ({ title, items }));
+}
+
+// Netflix-style rows: one per category, then short cuts and full films.
+export const CATEGORIES = ["Action", "Drama", "Sci-Fi", "Fantasy", "Comedy", "Ads"] as const;
+const rowTitle: Record<string, string> = { Ads: "Ads & Commercials" };
+// Interleave stories so a row doesn't show four cuts of the same film side by side.
+function mix(list: SiteMovie[]) {
+  const groups = byCollection(list).map((g) => [...g.items]);
+  const out: SiteMovie[] = [];
+  while (groups.some((g) => g.length))
+    for (const g of groups) if (g.length) out.push(g.shift()!);
+  return out;
+}
+export function categoryRows(list: SiteMovie[]) {
+  const rows = CATEGORIES.map((c) => ({
+    id: c.toLowerCase().replace(/[^a-z]/g, ""),
+    title: rowTitle[c] ?? c,
+    items: mix(list.filter((m) => m.tags.includes(c))),
+  }));
+  rows.push({
+    id: "shorts",
+    title: "Shorts · 10–30s",
+    items: mix(list.filter((m) => m.kind !== "full" && m.seconds <= 32)),
+  });
+  rows.push({
+    id: "full",
+    title: "Full films",
+    items: list.filter((m) => m.kind === "full"),
+  });
+  return rows.filter((r) => r.items.length);
 }
 
 // ---------- import pipeline ----------
@@ -236,7 +284,19 @@ export async function transcode(
     "-vf", "scale='min(1280,iw)':-2",
     "-c:v", "libwebp", "-quality", "80", poster,
   ]);
-  return info;
+  // 640px, 6s, silent, faststart preview for autoplaying cards, and a small jpg poster.
+  const preview = out.replace(/\.mp4$/, "-preview.mp4"),
+    thumb = out.replace(/\.mp4$/, "-thumb.jpg");
+  await run("ffmpeg", [
+    "-y", "-loglevel", "error",
+    "-ss", String(info.duration > 20 ? Math.round(info.duration * 0.18) : 1),
+    "-i", out, "-t", "6", "-an",
+    "-vf", "fps=24,scale='if(gt(iw,ih),640,-2)':'if(gt(iw,ih),-2,640)',format=yuv420p",
+    "-c:v", "libx264", "-preset", "veryfast", "-crf", "30", "-profile:v", "main",
+    "-movflags", "+faststart", preview,
+  ]);
+  await run("ffmpeg", ["-y", "-loglevel", "error", "-ss", "1", "-i", preview, "-frames:v", "1", "-q:v", "5", thumb]);
+  return { ...info, preview, thumb };
 }
 
 let queue: Promise<unknown> = Promise.resolve(),
@@ -285,6 +345,14 @@ async function importFilm(id: string, source: { link?: string; file?: string }) 
       posterKey = "showcase/" + row.slug + "-" + stamp + ".webp";
     const size = await putFile(videoKey, out, "video/mp4");
     await putFile(posterKey, poster, "image/webp");
+    const previewKey = "showcase/" + row.slug + "-" + stamp + "-preview.mp4",
+      thumbKey = "showcase/" + row.slug + "-" + stamp + "-thumb.jpg";
+    await putFile(previewKey, info.preview, "video/mp4");
+    await putFile(thumbKey, info.thumb, "image/jpeg");
+    await pool.query(
+      "update seven.showcase_films set preview_key=$2,thumb_key=$3 where id=$1",
+      [id, previewKey, thumbKey],
+    );
     await pool.query(
       "update seven.showcase_films set status='ready',error=null,video_key=$2,poster_key=$3,video_url=$4,poster_url=$5,seconds=$6,width=$7,height=$8,size_bytes=$9,published=publish_when_ready,updated_at=now() where id=$1",
       [
@@ -311,13 +379,15 @@ async function importFilm(id: string, source: { link?: string; file?: string }) 
 
 export async function deleteFilm(id: string) {
   const { rows } = await pool.query<ShowcaseRow>(
-    "delete from seven.showcase_films where id=$1 returning video_key,poster_key,slug",
+    "delete from seven.showcase_films where id=$1 returning video_key,poster_key,preview_key,thumb_key,slug",
     [id],
   );
   if (!rows.length) return null;
   await Promise.all([
     removeFile(rows[0].video_key).catch(() => {}),
     removeFile(rows[0].poster_key).catch(() => {}),
+    removeFile(rows[0].preview_key).catch(() => {}),
+    removeFile(rows[0].thumb_key).catch(() => {}),
   ]);
   return rows[0].slug;
 }
@@ -340,6 +410,7 @@ type Seed = {
   title: string;
   genre: string;
   collection: string;
+  tags: string[];
   description: string;
   source_url: string;
   media_url: string;
@@ -348,7 +419,7 @@ type Seed = {
   kind: string;
   sort: number;
 };
-// At startup: add the HappyWan launch catalog once, and resume imports a restart cut short.
+// At startup: add the launch catalog once, keep its titles and categories in sync, and resume imports a restart cut short.
 export async function startShowcase() {
   if (!process.env.DATABASE_PRIVATE_URL || !storageReady()) return;
   await pool.query(
@@ -359,10 +430,16 @@ export async function startShowcase() {
       "insert into seven.showcase_seeded(slug) values($1) on conflict do nothing",
       [s.slug],
     );
-    if (!rowCount) continue;
+    if (!rowCount) {
+      await pool.query(
+        "update seven.showcase_films set title=$2,genre=$3,tags=$4,description=$5,collection=$6 where slug=$1",
+        [s.slug, s.title, s.genre, s.tags.join(","), s.description, s.collection],
+      );
+      continue;
+    }
     await pool.query(
-      "insert into seven.showcase_films(slug,title,genre,description,collection,source_url,media_url,cut_start,cut_seconds,kind,sort,publish_when_ready,status) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,true,'queued') on conflict(slug) do nothing",
-      [s.slug, s.title, s.genre, s.description, s.collection, s.source_url, s.media_url, s.start, s.seconds, s.kind, s.sort],
+      "insert into seven.showcase_films(slug,title,genre,description,collection,source_url,media_url,cut_start,cut_seconds,kind,sort,tags,publish_when_ready,status) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,true,'queued') on conflict(slug) do nothing",
+      [s.slug, s.title, s.genre, s.description, s.collection, s.source_url, s.media_url, s.start, s.seconds, s.kind, s.sort, s.tags.join(",")],
     );
   }
   const { rows } = await pool.query<ShowcaseRow>(
