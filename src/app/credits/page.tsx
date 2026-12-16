@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates:{canonical:"/credits"},
   title: "Pricing | 7Stories",
   description:
-    "See the price of each AI movie before you make it, and add funds to your 7Stories balance.",
+    "Buy minutes of HappyWan movie time. See the price of each movie before you make it.",
 };
 
 export default function CreditsPage() {
@@ -25,11 +25,13 @@ export default function CreditsPage() {
           Pricing
         </p>
         <h1 className="text-3xl md:text-5xl font-black tracking-tight mb-3">
-          Pay for the scenes you make
+          Buy HappyWan minutes
         </h1>
         <p className="text-[--muted] max-w-xl mb-12">
-          Every video shows its price before you make it. New accounts start
-          with $2.50 free. Anything unused returns to your balance.
+          One product, one model: you buy minutes of HappyWan movie time and
+          spend them on the movies and stories you make. Every video shows its
+          price before you create it. New accounts start with $2.50 free, and
+          anything unused stays in your balance.
         </p>
         <Calculator /> {/* A-la-carte packs */}
         <h2 className="text-sm uppercase tracking-widest text-[--muted] mb-4">
@@ -52,8 +54,11 @@ export default function CreditsPage() {
                 </span>
               </div>
               <p className="text-sm text-[--muted] mb-6 mt-1">
-                {Math.floor((pack.credits * 5) / quote(preview).max)} complete
-                5-second movies at 480p.
+                About{" "}
+                {Math.floor((((pack.credits * 5) / quote(preview).max) * 5) / 6) / 10}{" "}
+                minutes of HappyWan movie at 480p (
+                {Math.floor((pack.credits * 5) / quote(preview).max)} five-second
+                movies).
               </p>
               <div className="mt-auto">
                 <BuyButton

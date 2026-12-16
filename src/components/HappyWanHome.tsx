@@ -33,8 +33,8 @@ export function SiteHeader() {
         <a href="/#films">Films</a>
         <a href="/#shorts">New cuts</a>
         <a href="/#collections">Collections</a>
-        <a href="/#how">How it works</a>
-        <a href="/credits">Pricing</a>
+        <a href="/tutorials/first-movie">Tutorials</a>
+        <a href="/credits">Buy minutes</a>
         <a href="/dashboard">My studio</a>
       </nav>
       <a className="hwCta" href="/dashboard?create=video">
@@ -49,11 +49,12 @@ export function SiteFooter() {
       <p>
         7Stories is an independent, authorized reseller of HappyWan movie generation.
         HappyWan is a video model developed by Alibaba; 7Stories is not operated by Alibaba.
-        Films shown were made with HappyWan by the credited creators and shared by @HappyWanAI.
+        Films shown were shared by @HappyWanAI and made by the credited creators; a few early clips use HappyHorse, the model that came before HappyWan.
       </p>
       <nav>
         <a href="/movies">All films</a>
-        <a href="/credits">Pricing</a>
+        <a href="/credits">Buy minutes</a>
+        <a href="/tutorials/first-movie">Tutorials</a>
         <a href="/docs">Docs</a>
         <a href="/faq">FAQ</a>
         <a href="/terms">Terms</a>
@@ -94,8 +95,8 @@ export default function HappyWanHome({ films }: { films: SiteMovie[] }) {
             <a className="hwCta" href="/dashboard?create=video">
               Create with HappyWan
             </a>
-            <a className="hwGhost" href="#films">
-              Watch the films
+            <a className="hwGhost" href="/tutorials/first-movie">
+              How to make your first movie 🍿
             </a>
           </div>
           <ul className="hwFacts">
@@ -153,12 +154,20 @@ export default function HappyWanHome({ films }: { films: SiteMovie[] }) {
           </li>
           <li>
             <b>HappyWan films it</b>
-            See the price first, then download your movie in up to 1080p.
+            Spend the minutes you bought, then download your movie in up to 1080p.
           </li>
         </ol>
-        <a className="hwCta" href="/dashboard?create=video">
-          Start my movie
-        </a>
+        <div className="hwActions">
+          <a className="hwCta" href="/dashboard?create=video">
+            Start my movie
+          </a>
+          <a className="hwGhost" href="/tutorials/first-movie">
+            Read the step-by-step tutorial 🎥
+          </a>
+          <a className="hwGhost" href="/credits">
+            Buy HappyWan minutes
+          </a>
+        </div>
       </section>
       <SiteFooter />
     </main>

@@ -2,6 +2,7 @@ import Link from "next/link";
 
 const TUTS = [
   { href: "/tutorials", label: "Tutorials home", exact: true },
+  { href: "/tutorials/first-movie", label: "🍿 Your first movie" },
   { href: "/tutorials/best-ai-images", label: "Best AI images" },
   { href: "/tutorials/best-ai-videos", label: "Best AI videos" },
   { href: "/tutorials/consistent-characters", label: "Consistent characters" },

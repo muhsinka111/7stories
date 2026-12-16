@@ -13,9 +13,10 @@ export default function TutorialsHome() {
       <Meta
         kicker="Learn"
         title="Tutorials"
-        lede="Practical, step-by-step guides to making genuinely great images and films with 7stories."
+        lede="Step-by-step guides to making movies and stories with HappyWan on 7Stories."
       />
       <CardGrid>
+        <DocCard href="/tutorials/first-movie" tag="Start here" title="How to make your first movie 🍿🎥" desc="Idea, story prompt, photos, length, generate with HappyWan, extend, download and share." />
         <DocCard href="/tutorials/best-ai-images" tag="Images" title="How to make the best AI images" desc="Prompts, styles, reference photos, and model picks for stunning images." />
         <DocCard href="/tutorials/best-ai-videos" tag="Video" title="How to make the best AI videos" desc="Cinematic films: image-to-video, motion, resolution, and the right engine." />
         <DocCard href="/tutorials/consistent-characters" tag="Pro" title="Consistent characters across scenes" desc="Use a photo and simple scene directions to keep a character recognizable." />

@@ -67,7 +67,7 @@ export default async function Watch(props: Props) {
             <a href={m.create} className="hwCta">Make my movie with HappyWan ↗</a>
             {m.sourceUrl && (
               <a className="hwSource" href={m.sourceUrl} target="_blank" rel="noopener">
-                Original post by @HappyWanAI on X
+                Original post on X
               </a>
             )}
           </div>
