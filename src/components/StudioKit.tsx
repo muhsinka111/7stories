@@ -293,7 +293,9 @@ export function Order({
   reason,
   onPay,
   paying = false,
+  astra,
 }: {
+  astra?: string;
   settings: Selection;
   change: (s: Selection) => void;
   balance?: number | null;
@@ -468,6 +470,7 @@ export function Order({
           balance={balance}
           disabled={disabled}
           directOnly={directOnly}
+          astra={astra}
         />
       </Sheet>
     </>

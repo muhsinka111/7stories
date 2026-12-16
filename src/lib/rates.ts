@@ -14,6 +14,12 @@ export type VideoModel = {
   max: number;
   // Longest clip the model makes at once. Longer movies join several clips.
   clip?: number;
+  // Shortest clip it makes, and whether clip lengths must be even. Shorter or
+  // odd shots are rendered (and billed) a little longer.
+  shotMin?: number;
+  even?: boolean;
+  // What the model is best at, for the picker and the landing page.
+  best?: string;
   fal?: string;
 };
 export const videoModels: Record<string, VideoModel> = {
@@ -21,6 +27,7 @@ export const videoModels: Record<string, VideoModel> = {
     label: "Movie",
     maker: "HappyWan",
     note: "Standard",
+    best: "Every kind of story, photos, voices and long films",
     rates: [0.05, 0.1, 0.2],
     min: 2,
     max: 600,
@@ -29,6 +36,7 @@ export const videoModels: Record<string, VideoModel> = {
     label: "Pro",
     maker: "HappyWan",
     note: "Faster rendering",
+    best: "The same as Movie, rendered faster",
     rates: [0.068, 0.14, 0.28],
     min: 2,
     max: 600,
@@ -36,33 +44,52 @@ export const videoModels: Record<string, VideoModel> = {
   seedance: {
     label: "Seedance 2.0",
     note: "ByteDance · 15s shots",
+    best: "Multi-shot cinematic action and music videos",
     rates: [0.14, 0.3034, 0.682],
     min: 4,
     max: 120,
     clip: 15,
+    shotMin: 4,
     fal: "bytedance/seedance-2.0/text-to-video",
   },
   kling: {
     label: "Kling 3",
     note: "Kuaishou · 15s shots",
+    best: "Realistic motion, physics and 3D anatomy",
     rates: [0.126, 0.126, 0.126],
     min: 3,
     max: 120,
     clip: 15,
+    shotMin: 3,
     fal: "fal-ai/kling-video/v3/standard/text-to-video",
   },
-  pixverse: {
-    label: "PixVerse V6",
-    note: "Anime and stylized · 15s shots",
-    rates: [0.045, 0.06, 0.115],
-    min: 2,
+  omni: {
+    label: "Gemini Omni",
+    maker: "Google",
+    note: "Realism with sound · 15s shots",
+    best: "Lifelike people, dialogue and natural sound",
+    rates: [null, 0.0819, 0.1229],
+    min: 3,
     max: 120,
     clip: 15,
-    fal: "fal-ai/pixverse/v6/text-to-video",
+    shotMin: 3,
+    fal: "google/gemini-omni-flash/v1.2/text-to-video",
+  },
+  pixverse: {
+    label: "PixVerse V7",
+    note: "PixVerse · stylized · 60s shots",
+    best: "Anime, 3D animation and stylized looks",
+    rates: [0.03552, 0.07104, 0.14208],
+    min: 3,
+    max: 120,
+    clip: 60,
+    shotMin: 3,
+    fal: "pixverse/v7/text-to-video",
   },
   hailuo: {
     label: "Hailuo H3",
     note: "MiniMax · cartoons · 10s shots",
+    best: "Family cartoons and Pixar-style animation",
     rates: [0.05, 0.08, 0.16],
     min: 2,
     max: 120,
@@ -72,11 +99,34 @@ export const videoModels: Record<string, VideoModel> = {
   grok: {
     label: "Grok Imagine",
     note: "xAI · 10s shots",
+    best: "Quick, punchy social clips",
     rates: [0.05, 0.07, null],
     min: 2,
     max: 120,
     clip: 10,
     fal: "xai/grok-imagine-video/text-to-video",
+  },
+  ltx: {
+    label: "LTX-2.3 Fast",
+    note: "Lightricks · Full HD value · 20s shots",
+    best: "Low-cost Full HD scenes, products and portraits",
+    rates: [null, null, 0.06],
+    min: 6,
+    max: 120,
+    clip: 20,
+    shotMin: 6,
+    even: true,
+    fal: "fal-ai/ltx-2.3/text-to-video/fast",
+  },
+  vidu: {
+    label: "Vidu Q3 Turbo",
+    note: "Shengshu · budget · 16s shots",
+    best: "Budget clips with steady characters",
+    rates: [0.035, 0.077, 0.077],
+    min: 2,
+    max: 120,
+    clip: 16,
+    fal: "fal-ai/vidu/q3/text-to-video/turbo",
   },
 };
 export const videoRates = Object.fromEntries(
@@ -90,17 +140,24 @@ export function namedModel(text: string) {
     [/\bpix ?verse\b/i, "pixverse"],
     [/\b(hailuo|minimax)\b/i, "hailuo"],
     [/\bgrok\b/i, "grok"],
+    [/\b(gemini( omni)?|veo)\b/i, "omni"],
+    [/\b(ltx|lightricks)\b/i, "ltx"],
+    [/\bvidu\b/i, "vidu"],
     [/\bhappy ?wan (pro|prime)\b/i, "happywan-prime"],
     [/\bhappy ?wan\b/i, "happywan"],
   ];
   return names.find(([re]) => re.test(text))?.[1];
 }
 // HappyWan is the default. Without a named model, Astra moves off it only for
-// looks HappyWan doesn't make as well: realistic 3D anatomy and cartoons.
-  // In tests Hailuo drew a clean 2D cartoon from words alone.
+// looks HappyWan doesn't make as well: realistic 3D anatomy, anime and cartoons.
+// In tests Hailuo drew a clean 2D cartoon from words alone. /api/astra reads
+// the brief more closely for signed-in customers.
 export function suggestModel(text: string) {
   // Realistic 3D medical and science explainers, such as a look inside the body.
   if (explainer(text)) return "kling";
+  // Anime and other drawn looks suit PixVerse; other cartoons suit Hailuo.
+  if (/\b(anime|manga|ghibli|claymation|comic book)\b/i.test(text))
+    return "pixverse";
   if (animated(text)) return "hailuo";
   return undefined;
 }
@@ -128,9 +185,32 @@ export const explainer = (text: string) =>
 // Lengths of the clips a fal model makes for a movie of this length.
 export function clips(total: number, model: string) {
   const m = videoModels[model];
+  // Models that only make even lengths get even shots, split in 2s steps.
+  if (m.even && m.clip) {
+    const units = Math.ceil(total / 2),
+      n = Math.ceil((units * 2) / m.clip),
+      base = Math.floor(units / n);
+    return Array.from(
+      { length: n },
+      (_, i) => (base + (i < units - base * n ? 1 : 0)) * 2,
+    );
+  }
   const n = Math.ceil(total / (m.clip ?? total));
   const base = Math.floor(total / n);
   return Array.from({ length: n }, (_, i) => base + (i < total - base * n ? 1 : 0));
+}
+// The length a model actually renders for a shot of this length.
+export function shotLength(seconds: number, model: string) {
+  const m = videoModels[model];
+  const n = Math.max(m.shotMin ?? 1, seconds);
+  return m.even ? n + (n % 2) : n;
+}
+// Seconds a model renders and bills for a movie of this length.
+export function billedSeconds(total: number, model: string) {
+  if (!videoModels[model]?.fal) return total;
+  return splitTime(total)
+    .flatMap((n) => clips(n, model))
+    .reduce((a, n) => a + shotLength(n, model), 0);
 }
 // Words in a brief that ask for an animated look.
 export const animated = (text: string) =>
@@ -179,7 +259,7 @@ export function quote(s: Selection) {
         s.duration > engine.max))
   )
     throw Error("Unsupported selection");
-  const motion = video ? rate! * s.duration : 0;
+  const motion = video ? rate! * billedSeconds(s.duration, s.videoModel) : 0;
   const script =
     s.model === "direct"
       ? 0
@@ -200,10 +280,12 @@ export function quote(s: Selection) {
 export function withModel(settings: Selection, key: string): Selection {
   const m = videoModels[key];
   const duration = Math.max(m.min, Math.min(m.max, settings.duration));
-  const resolution =
-    m.rates[qualities.indexOf(settings.resolution)] != null
-      ? settings.resolution
-      : "720p";
+  // Keep the quality if the model offers it, else the next one up it offers.
+  const at = Math.max(0, qualities.indexOf(settings.resolution)),
+    up = m.rates.findIndex((r, i) => i >= at && r != null),
+    resolution = qualities[
+      up >= 0 ? up : m.rates.findLastIndex((r) => r != null)
+    ];
   return { ...settings, videoModel: key, duration, resolution };
 }
 export function splitTime(total: number) {

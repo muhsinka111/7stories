@@ -1,4 +1,4 @@
-import { videoModels } from "./rates";
+import { shotLength, videoModels } from "./rates";
 
 // fal.ai queue: submit, then poll the status URL and read the response URL.
 // https://docs.fal.ai/model-apis/model-endpoints/queue
@@ -32,11 +32,15 @@ export function falInput(
   let prompt = o.prompt;
   while (Buffer.byteLength(prompt) > 2000) prompt = prompt.slice(0, -50);
   const square = (r: string[]) => (r.includes(o.aspect) ? o.aspect : "16:9");
+  // Shorter shots than a model makes are rendered at its shortest length.
+  const duration = shotLength(o.duration, model);
+  // 16:9 or 9:16 only: tall frames stay tall.
+  const wide = ["9:16", "3:4"].includes(o.aspect) ? "9:16" : "16:9";
   switch (model) {
     case "seedance":
       return {
         prompt,
-        duration: String(o.duration),
+        duration: String(duration),
         resolution: o.resolution,
         aspect_ratio: square(["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"]),
         generate_audio: true,
@@ -44,36 +48,59 @@ export function falInput(
     case "kling":
       return {
         prompt,
-        duration: String(o.duration),
+        duration: String(duration),
         aspect_ratio: square(["16:9", "9:16", "1:1"]),
         generate_audio: true,
       };
     case "pixverse": {
+      // V7 has no style setting, so name the look at the start of the prompt.
       const look = (o.style || "") + " " + o.prompt;
       const style = /anime/i.test(look)
-        ? "anime"
+        ? "Anime style. "
         : /claymation/i.test(look)
-          ? "clay"
+          ? "Claymation style. "
           : /3d|pixar|storybook/i.test(look)
-            ? "3d_animation"
+            ? "3D animated film style. "
             : /comic/i.test(look)
-              ? "comic"
+              ? "Comic book style. "
               : /cartoon|animat|toon|\b2d\b/i.test(look)
-                ? "anime"
-                : undefined;
+                ? "2D cartoon style. "
+                : "";
       return {
-        prompt,
-        duration: o.duration,
-        resolution: o.resolution === "480p" ? "540p" : o.resolution,
-        aspect_ratio: square(["16:9", "4:3", "1:1", "3:4", "9:16"]),
+        prompt: style && !prompt.startsWith(style) ? (style + prompt).slice(0, 2000) : prompt,
+        duration,
+        resolution: o.resolution,
+        aspect_ratio: square(["16:9", "4:3", "3:2", "21:9", "1:1", "9:16", "3:4", "2:3"]),
         generate_audio_switch: true,
-        ...(style ? { style } : {}),
       };
     }
+    case "omni":
+      return {
+        prompt,
+        duration,
+        resolution: o.resolution === "1080p" ? "1080p" : "720p",
+        aspect_ratio: wide,
+      };
+    case "ltx":
+      return {
+        prompt,
+        duration,
+        resolution: "1080p",
+        aspect_ratio: wide,
+        generate_audio: true,
+      };
+    case "vidu":
+      return {
+        prompt,
+        duration,
+        resolution: o.resolution === "480p" ? "540p" : o.resolution,
+        aspect_ratio: square(["16:9", "9:16", "4:3", "3:4", "1:1"]),
+        audio: true,
+      };
     case "hailuo":
       return {
         prompt,
-        duration: o.duration,
+        duration,
         resolution: { "480p": "480P", "720p": "768P" }[o.resolution] ?? "1080P",
         aspect_ratio: square(["16:9", "4:3", "1:1", "3:4", "9:16"]),
         prompt_expansion_mode: "balanced",
@@ -81,7 +108,7 @@ export function falInput(
     case "grok":
       return {
         prompt,
-        duration: o.duration,
+        duration,
         resolution: o.resolution,
         aspect_ratio: square(["16:9", "4:3", "1:1", "3:4", "9:16"]),
       };
