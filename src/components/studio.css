@@ -889,3 +889,6 @@ body:has(.sheet28[open]) {
 .maker28 .message28 textarea { font-size: 16px; }
 .maker28 .message28.scripted28 textarea, .maker28 .message28 textarea:focus { height: auto; min-height: 150px; }
 .maker28 .message28.scripted28 textarea { min-height: 340px; }
+.maker28 .lengths28 button { min-width: 52px; }
+.maker28 .scriptLink28 { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 12px; color: #cdbf9f; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.maker28 .filmLinkResult28 { margin: 12px 0; }

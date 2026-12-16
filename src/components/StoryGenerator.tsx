@@ -7,8 +7,6 @@ import { briefs } from "@/lib/briefs";
 import Downloads from "./Downloads";
 import Astra, { current, type Plan } from "./Astra";
 import StudioPrompts from "./StudioPrompts";
-import { movieScript } from "@/lib/scriptText";
-const DURATIONS_FREE = [5, 10, 15, 30, 45, 60, 90, 120, 180, 300, 600];
 import { storyboard, type Track } from "@/lib/astra";
 import {
   Showcase,
@@ -97,7 +95,7 @@ export default function StoryGenerator({
   const [language, setLanguage] = useState("English");
   const [aspectRatio, setAspectRatio] = useState("16:9");
   const [resolution, setResolution] = useState("480p");
-  const [duration, setDuration] = useState(5);
+  const [duration, setDuration] = useState(15);
   const [preparing, setPreparing] = useState(false);
   const [platform, setPlatform] = useState("custom");
   const PLATFORMS = [
@@ -113,8 +111,15 @@ export default function StoryGenerator({
   }
   const [enhancing, setEnhancing] = useState(false);
   const [enhanceMsg, setEnhanceMsg] = useState<string | null>(null);
-  const [scriptIdea, setScriptIdea] = useState("");
-  const [writing, setWriting] = useState(false);
+  const [hasMovie, setHasMovie] = useState(false);
+  useEffect(() => {
+    fetch("/api/generate", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.pending?.length) setHasMovie(true);
+      })
+      .catch(() => {});
+  }, []);
   const [company, setCompany] = useState("");
   const [tracks, setTracks] = useState<Track[]>([]),
     [plan, savePlan] = useState<Plan>(),
@@ -580,39 +585,6 @@ export default function StoryGenerator({
     });
   }
 
-  // Free: turns the idea in the box into a full movie script, right in the same box.
-  async function writeScript() {
-    const idea = facts.trim();
-    if (idea.length < 3) {
-      setEnhanceMsg("Write a short idea in the box, then tap Write my script.");
-      return;
-    }
-    setWriting(true);
-    setEnhanceMsg(null);
-    try {
-      const near = DURATIONS_FREE.reduce((a, b) => (Math.abs(b - duration) < Math.abs(a - duration) ? b : a), 15);
-      const res = await fetch("/api/prompts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idea, settings: { duration: near, aspect: aspectRatio, language } }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.prompt) {
-        setEnhanceMsg(data.message || "Could not write the script. Please try again.");
-        return;
-      }
-      setScriptIdea(idea);
-      direction(movieScript(data));
-      if (data.title && !company) setCompany(String(data.title).slice(0, 80));
-      setLlmModel("direct");
-      setEnhanceMsg("Your script is ready. Edit it if you like, then tap Generate movie.");
-    } catch {
-      setEnhanceMsg("Could not write the script. Please try again.");
-    } finally {
-      setWriting(false);
-    }
-  }
-
   async function enhance() {
     if (!facts.trim()) {
       setEnhanceMsg("Write a short idea in the box, then enhance it.");
@@ -797,11 +769,11 @@ export default function StoryGenerator({
         <div className="composer28">
           <div className="chat28">
             {(tip || enhanceMsg) && <p className="tip28">{tip || enhanceMsg}</p>}
-            <div className={"message28" + (film && scriptIdea ? " scripted28" : "")}>
+            <div className="message28">
               <textarea
                 ref={input}
                 aria-label="Message Astra"
-                rows={film && scriptIdea ? 14 : 4}
+                rows={4}
                 value={facts}
                 onChange={(e) => direction(e.target.value)}
                 disabled={locked}
@@ -822,23 +794,16 @@ export default function StoryGenerator({
                     {refImages.length || ""}
                   </button>
                 )}
-                {film ? (
-                  <button type="button" className="write28" onClick={writeScript} disabled={locked || writing}>
-                    <Sparkles />
-                    {writing ? "Writing your script…" : "✨ Write my script (free)"}
-                  </button>
-                ) : (
-                  <button onClick={enhance} disabled={locked}>
-                    <Sparkles />
-                    Enhance · 3¢ max
-                  </button>
-                )}
-                {!film && <button
+                <button onClick={enhance} disabled={locked}>
+                  <Sparkles />
+                  Enhance · 3¢ max
+                </button>
+                <button
                   className="send28"
                   aria-label="Send to Astra"
                   onClick={() => {
                     if (!facts.trim()) return ask();
-                    if (false) {
+                    if (output === "video") {
                       if (
                         llmModel === "direct" &&
                         !current(plan, facts, duration)
@@ -854,7 +819,7 @@ export default function StoryGenerator({
                   }}
                 >
                   <ArrowUp />
-                </button>}
+                </button>
               </div>
             </div>
             {refImages.length > 0 && film && (
@@ -863,26 +828,6 @@ export default function StoryGenerator({
                   <img key={i} src={src} alt={"Reference " + (i + 1)} />
                 ))}
               </div>
-            )}
-            {film && scriptIdea && scriptIdea !== facts.trim() && (
-              <button type="button" className="undo28" onClick={() => { direction(scriptIdea); setScriptIdea(""); setEnhanceMsg(null); }}>
-                ↩ Back to my idea
-              </button>
-            )}
-              {film && (
-              <StudioPrompts
-                onUse={(h) => {
-                  setFacts(h.prompt);
-                  savePlan(undefined);
-                  if (h.title) setCompany(h.title.slice(0, 80));
-                  if (h.duration && h.duration >= 2 && h.duration <= 600)
-                    setDuration(Math.round(h.duration));
-                  if (h.aspect && ["16:9", "9:16", "1:1", "4:3"].includes(h.aspect))
-                    setAspectRatio(h.aspect);
-                  if (h.language) setLanguage(h.language);
-                  setLlmModel("direct");
-                }}
-              />
             )}
             <details className="more28">
               <summary>More options</summary>
@@ -924,7 +869,25 @@ export default function StoryGenerator({
                   {picked ? "" : " · Astra"}
                 </button>
               )}
-                          </div>
+              {film && (
+              <StudioPrompts
+                onUse={(h) => {
+                  setFacts(h.prompt);
+                  savePlan(undefined);
+                  if (h.title) setCompany(h.title.slice(0, 80));
+                  if (h.duration && h.duration >= 2 && h.duration <= 600)
+                    setDuration(Math.round(h.duration));
+                  if (h.aspect && ["16:9", "9:16", "1:1", "4:3"].includes(h.aspect))
+                    setAspectRatio(h.aspect);
+                  if (h.language) setLanguage(h.language);
+                  setLlmModel("direct");
+                }}
+              />
+            )}
+                {film && (
+                  <a className="scriptLink28" href="/script-generator">Script generator</a>
+                )}
+              </div>
             </details>
             {film && (
               <div className="aspect28" role="group" aria-label="Aspect ratio">
@@ -935,6 +898,21 @@ export default function StoryGenerator({
               </div>
             )}
             {film && (
+              <div className="aspect28 lengths28" role="group" aria-label="Movie length">
+                <span>Length</span>
+                {[10, 15, 30, 45, 60, 120, 300, 600]
+                  .filter((n) => n <= (videoModels[settings.videoModel]?.max ?? 600) && n >= (videoModels[settings.videoModel]?.min ?? 2))
+                  .map((n) => (
+                    <button type="button" key={n} aria-pressed={n === duration} disabled={locked} onClick={() => setDuration(n)}>
+                      {n < 60 ? n + "s" : n / 60 + " min"}
+                    </button>
+                  ))}
+                <button type="button" aria-pressed={![10, 15, 30, 45, 60, 120, 300, 600].includes(duration)} disabled={locked} onClick={open("Review")}>
+                  Custom
+                </button>
+              </div>
+            )}
+            {film && (hasMovie || !!movie) && (
               <a className="filmLink28" href="/script-generator?mode=film">
                 <Clapperboard />
                 <span><b>Make a longer film</b><small>Up to 60 min in 6 sessions</small></span>
@@ -1530,6 +1508,11 @@ export default function StoryGenerator({
                   playsInline
                   className="w-full rounded-xl"
                 />
+                <a className="filmLink28 filmLinkResult28" href="/script-generator?mode=film">
+                  <Clapperboard />
+                  <span><b>Make a longer film</b><small>Up to 60 min in 6 sessions</small></span>
+                  <span aria-hidden="true">→</span>
+                </a>
                 <h3>What happens next?</h3>
                 <ExtendMovie
                   key={movie.id}
