@@ -75,7 +75,8 @@ export async function begin(req: Request, p: string) {
   const dest =
     (next === "/admin" ||
       next === "/dashboard" ||
-      next.startsWith("/dashboard?")) &&
+      next.startsWith("/dashboard?") ||
+      /^\/(projects|script-generator)(\/[0-9a-f-]{36})?(\?[\w=&%-]*)?$/i.test(next)) &&
     next.length < 1700
       ? next
       : "/dashboard";

@@ -1,5 +1,6 @@
 import { SiteHeader, SiteFooter } from "@/components/SiteChrome";
-import ScriptGenerator from "@/components/ScriptGenerator";
+import ScriptModes from "@/components/ScriptModes";
+import "@/components/projects.css";
 
 const title = "Free Movie Script & Prompt Generator | 7Stories";
 const description =
@@ -18,10 +19,10 @@ export default function ScriptGeneratorPage() {
       <header className="sxIntro sgIntro">
         <small>Free tool · no minutes used</small>
         <h1>Script &amp; Prompt Generator</h1>
-        <p>Tell us your idea in a few words. Our story director turns it into a polished script and the perfect movie prompt, ready to use whenever you want.</p>
+        <p>Tell us your idea in a few words. Our story director turns it into a polished script and the perfect movie prompt, ready to use whenever you want, or plans a whole film of up to 60 minutes in 6 sessions.</p>
       </header>
       <section className="sgWrap">
-        <ScriptGenerator />
+        <ScriptModes />
       </section>
       <SiteFooter />
     </main>

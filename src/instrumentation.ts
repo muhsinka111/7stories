@@ -19,5 +19,10 @@ export async function register() {
       () => tick().catch(() => console.warn("Movie worker unavailable")),
       20000,
     ).unref();
+    const { runProjectWorker } = await import("./lib/projects");
+    setInterval(
+      () => runProjectWorker().catch(() => console.warn("Project worker unavailable")),
+      15000,
+    ).unref();
   }
 }

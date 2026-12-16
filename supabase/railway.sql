@@ -243,3 +243,36 @@ returns boolean language sql security definer set search_path='' as $$
  returning hits<=ceiling;
 $$;
 revoke all on function seven.allow_daily(text,integer) from public;
+
+-- Film projects: up to 6 sessions (parts) of up to 10 minutes each, rendered by the background worker.
+create table if not exists seven.projects(
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null,
+  title text not null,
+  logline text not null default '',
+  idea text not null default '',
+  bible jsonb not null default '{}'::jsonb,
+  settings jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists projects_owner on seven.projects(owner_id, updated_at desc);
+create table if not exists seven.project_sessions(
+  id uuid primary key default gen_random_uuid(),
+  project_id uuid not null references seven.projects(id) on delete cascade,
+  owner_id uuid not null,
+  position integer not null check(position between 1 and 6),
+  title text not null default '',
+  synopsis text not null default '',
+  prompt text not null default '',
+  duration integer not null check(duration between 2 and 600),
+  status text not null default 'draft' check(status in ('draft','queued','starting','rendering','done','failed','blocked')),
+  render_id uuid,
+  attempts integer not null default 0,
+  error text,
+  next_at timestamptz not null default now(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists project_sessions_project on seven.project_sessions(project_id, position);
+create index if not exists project_sessions_work on seven.project_sessions(status, next_at);

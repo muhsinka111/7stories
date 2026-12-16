@@ -1,0 +1,62 @@
+.pjWrap{max-width:900px;margin:0 auto;padding:0 16px 56px}
+.pjMuted{color:#b9ad96;font-size:.92rem}
+.pjError{color:#ff8a7a;font-size:.92rem}
+.pjEmpty{text-align:center;padding:40px 0}
+.pjList ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px}
+.pjList li a{display:grid;gap:4px;padding:16px 18px;border-radius:14px;background:#141110;border:1px solid rgba(212,175,55,.22);color:#f4ead6;text-decoration:none}
+.pjList li a:hover{border-color:#d4af37}
+.pjList li b{font-size:1.1rem;color:#f2d27a}
+.pjList li span{color:#cfc3ab;font-size:.92rem}
+.pjList li em{color:#9e927c;font-style:normal;font-size:.82rem}
+.pj{display:grid;gap:18px;padding-top:24px}
+.pjHead small{color:#d4af37;text-transform:uppercase;letter-spacing:.12em;font-size:.72rem}
+.pjHead h1{margin:6px 0;font-size:clamp(1.6rem,5vw,2.4rem);color:#f7e7b4}
+.pjHead p{color:#cfc3ab;margin:0}
+.pjStats{list-style:none;display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:14px 0 0}
+.pjStats li{background:#171310;border:1px solid rgba(212,175,55,.25);border-radius:999px;padding:6px 12px;color:#b9ad96;font-size:.85rem}
+.pjStats b{color:#f2d27a}
+.pjPlayer{display:grid;gap:10px}
+.pjPlayer video{width:100%;border-radius:14px;background:#000;max-height:70vh}
+.pjChips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.pjChips button{flex:none;background:#1b1612;color:#e9dcc0;border:1px solid rgba(212,175,55,.25);border-radius:999px;padding:6px 12px;font-size:.82rem}
+.pjChips button[aria-pressed='true']{background:linear-gradient(135deg,#f2d27a,#b8862b);color:#1a1206;border-color:transparent}
+.pjNext{justify-self:end}
+.pjRun{display:grid;gap:10px;padding:16px;border-radius:16px;background:linear-gradient(180deg,#19140f,#100d0b);border:1px solid rgba(212,175,55,.3)}
+.pjSettings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pjSettings label,.pjEdit label{display:grid;gap:4px;color:#b9ad96;font-size:.8rem}
+.pjSettings select,.pjEdit select,.pjEdit input,.pjEdit textarea{background:#0d0b09;color:#f4ead6;border:1px solid rgba(212,175,55,.3);border-radius:10px;padding:9px 10px;font:inherit;font-size:16px;width:100%;box-sizing:border-box}
+.pjGo{width:100%;font-size:1.05rem;padding:14px}
+.pjBible{background:#141110;border:1px solid rgba(212,175,55,.18);border-radius:14px;padding:12px 16px;color:#cfc3ab}
+.pjBible summary{color:#f2d27a;cursor:pointer;font-weight:600}
+.pjBible b{color:#f2d27a;margin-right:4px}
+.pjSessions{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.pjS{padding:14px;border-radius:14px;background:#141110;border:1px solid rgba(212,175,55,.18);display:grid;gap:8px}
+.pjSTop{display:flex;align-items:center;gap:12px}
+.pjNum{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#1a1206;background:linear-gradient(135deg,#f2d27a,#b8862b)}
+.pjSInfo{display:grid;flex:1;min-width:0}
+.pjSInfo b{color:#f4ead6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pjSInfo em{color:#9e927c;font-style:normal;font-size:.82rem}
+.pjBadge{flex:none;font-size:.72rem;padding:4px 9px;border-radius:999px;background:#231c14;color:#d9c89f;border:1px solid rgba(212,175,55,.25)}
+.pj-done .pjBadge{background:rgba(212,175,55,.18);color:#f2d27a}
+.pj-failed .pjBadge,.pj-blocked .pjBadge{color:#ff9a8a;border-color:rgba(255,120,100,.4)}
+.pj-rendering .pjBadge,.pj-starting .pjBadge,.pj-queued .pjBadge{animation:pjPulse 1.6s ease-in-out infinite}
+@keyframes pjPulse{50%{opacity:.55}}
+.pjBar{position:relative;height:22px;border-radius:999px;background:#0d0b09;overflow:hidden;border:1px solid rgba(212,175,55,.2)}
+.pjBar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#b8862b,#f2d27a);transition:width .6s}
+.pjBar span{position:relative;display:block;text-align:center;font-size:.75rem;line-height:22px;color:#fff;text-shadow:0 1px 2px #000}
+.pjSyn{margin:0;color:#cfc3ab;font-size:.9rem}
+.pjSActions{display:flex;flex-wrap:wrap;gap:6px}
+.pjSActions button,.pjFoot button{background:#1b1612;color:#e9dcc0;border:1px solid rgba(212,175,55,.25);border-radius:10px;padding:7px 11px;font-size:.82rem;cursor:pointer}
+.pjSActions button:disabled{opacity:.4}
+.pjEdit{display:grid;gap:10px}
+.pjAdd{width:100%}
+.pjFoot{display:flex;justify-content:space-between;align-items:center}
+.pjFoot a{color:#f2d27a}
+.fpTabs{max-width:760px;margin:0 auto 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px;border-radius:16px;background:#120f0c;border:1px solid rgba(212,175,55,.25)}
+.fpTabs button{display:grid;gap:2px;padding:10px;border:0;border-radius:12px;background:transparent;color:#cfc3ab;font-weight:700;font-size:.95rem;cursor:pointer}
+.fpTabs button small{font-weight:400;font-size:.72rem;opacity:.8}
+.fpTabs button[aria-selected='true']{background:linear-gradient(135deg,#f2d27a,#b8862b);color:#1a1206}
+.fpBible{padding-left:18px;color:#cfc3ab}
+.fpBible b{color:#f2d27a;margin-right:4px}
+.sgScenes details summary{color:#f2d27a;cursor:pointer;font-size:.85rem;margin-top:4px}
+@media(max-width:560px){.pjSettings{grid-template-columns:1fr 1fr}.pjSettings label:last-child{grid-column:1/-1}}

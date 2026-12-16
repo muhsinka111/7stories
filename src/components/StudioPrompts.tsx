@@ -49,6 +49,7 @@ export default function StudioPrompts({ onUse }: { onUse: (h: Handoff) => void }
       </ol>
       <div className="sp28Row">
         <a className="sp28Free" href="/script-generator">✨ Free script &amp; prompt generator</a>
+        <a className="sp28Free" href="/projects">🎬 Film projects · up to 60 min</a>
         {list.length > 0 && (
           <button type="button" onClick={() => setOpenList((v) => !v)} aria-expanded={openList}>
             My prompts ({list.length})

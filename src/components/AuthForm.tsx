@@ -61,7 +61,8 @@ export default function AuthForm({
       location.assign(
         next === "/admin" ||
           next === "/dashboard" ||
-          next.startsWith("/dashboard?")
+          next.startsWith("/dashboard?") ||
+          /^\/(projects|script-generator)(\/[0-9a-f-]{36})?(\?[\w=&%-]*)?$/i.test(next)
           ? next
           : "/dashboard",
       );

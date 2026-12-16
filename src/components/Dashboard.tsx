@@ -240,13 +240,17 @@ export default function Dashboard({admin,notice}:{admin:boolean;notice:string}) 
           New movie
         </a>
         {admin&&<a href="/admin"><Settings/>Owner console</a>}
+        <a href="/projects">
+          <Clapperboard />
+          Film projects
+        </a>
         <a href="/">
           <Compass />
           Explore
         </a>
         {(
           [
-            { key: "library", icon: LayoutGrid, title: "My projects" },
+            { key: "library", icon: LayoutGrid, title: "My movies" },
             { key: "downloads", icon: Download, title:"Downloads" },
             { key: "saved", icon: Bookmark, title:"Saved ideas" },
             {key:"publish",icon:Share2,title:"Share & publish"},
