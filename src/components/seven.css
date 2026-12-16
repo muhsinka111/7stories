@@ -249,3 +249,8 @@
 .sgMore summary { cursor: pointer; color: #f6db9d; font-weight: 600; padding: 4px 0; }
 .sgMore[open] summary { margin-bottom: 12px; }
 .sgWrap { padding-left: 16px; padding-right: 16px; }
+.sgMine li > *, .sgMineOpen { min-width: 0; }
+.sgMineOpen { flex: 1 1 200px; }
+.sgMineActions { flex-wrap: wrap; }
+.sgMine ul { grid-template-columns: minmax(0, 1fr); }
+.sgMine li { min-width: 0; max-width: 100%; }
