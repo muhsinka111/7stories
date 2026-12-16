@@ -892,3 +892,12 @@ body:has(.sheet28[open]) {
 .maker28 .lengths28 button { min-width: 52px; }
 .maker28 .scriptLink28 { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 12px; color: #cdbf9f; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
 .maker28 .filmLinkResult28 { margin: 12px 0; }
+
+/* YouTube link → prompt chip in the studio idea box */
+.maker28 .ytChip28 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 2px; max-width: 100%; }
+.maker28 .ytChip28 > span { color: #e6c98a; font-size: 13px; font-weight: 600; letter-spacing: 0.01em; }
+.maker28 .ytChip28 > span::before { content: "▶"; display: inline-block; margin-right: 6px; font-size: 10px; color: #d9a84e; }
+.maker28 .ytChip28 button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1px solid #c99a4a; background: linear-gradient(180deg, rgba(217, 168, 78, 0.22), rgba(217, 168, 78, 0.08)); color: #f6db9d; font-size: 13px; font-weight: 600; cursor: pointer; max-width: 100%; }
+.maker28 .ytChip28 button:disabled { opacity: 0.6; cursor: default; }
+.maker28 .ytChip28 button svg { width: 14px; height: 14px; }
+.maker28 .ytNote28 { margin: 8px 0 0; overflow-wrap: anywhere; }

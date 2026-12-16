@@ -3,6 +3,7 @@ import { sampleVideo, samplePoster } from "@/lib/studioSamples";
 
 import { useAstraPick } from "./useAstraPick";
 import ReferenceGuide from "./ReferenceGuide";
+import { findYoutubeLinks, mostlyYoutubeLink, withoutYoutubeLinks, imageLinkIn } from "@/lib/youtubeUrl";
 import { briefs } from "@/lib/briefs";
 import Downloads from "./Downloads";
 import Astra, { current, type Plan } from "./Astra";
@@ -110,6 +111,9 @@ export default function StoryGenerator({
     if (p && p.ratio) setAspectRatio(p.ratio as string);
   }
   const [enhancing, setEnhancing] = useState(false);
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [linkMsg, setLinkMsg] = useState<string | null>(null);
+  const [linkDone, setLinkDone] = useState<{ title: string; hasTranscript: boolean } | null>(null);
   const [enhanceMsg, setEnhanceMsg] = useState<string | null>(null);
   const [hasMovie, setHasMovie] = useState(false);
   useEffect(() => {
@@ -533,9 +537,14 @@ export default function StoryGenerator({
       planning ||
       !facts.trim() ||
       preparing ||
-      enhancing
+      enhancing ||
+      linkBusy
     )
       return;
+    if (mostlyYoutubeLink(facts)) {
+      await linkToPrompt();
+      return;
+    }
     const body = {
       plotKey: arc || categoryToPlot(category),
       category,
@@ -583,6 +592,40 @@ export default function StoryGenerator({
       resolution: settings.resolution,
       seed: Math.floor(Math.random() * 1e6),
     });
+  }
+
+  // Turn a pasted YouTube link into an original movie prompt in the idea box.
+  async function linkToPrompt() {
+    const link = findYoutubeLinks(facts)[0];
+    if (!link || linkBusy) return false;
+    setLinkBusy(true);
+    setLinkMsg("Reading the YouTube video and writing your prompt…");
+    setLinkDone(null);
+    try {
+      const res = await fetch("/api/link-to-prompt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url: "https://www.youtube.com/watch?v=" + link.id,
+          notes: withoutYoutubeLinks(facts),
+          settings: { duration, aspect: aspectRatio, language },
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.prompt) {
+        setLinkMsg(data.message || "Could not turn that link into a prompt. Try again.");
+        return false;
+      }
+      setFacts(String(data.prompt).replace(/(?:https?:\/\/)?(?:www\.)?(?:youtube\.com|youtu\.be)\/\S*/gi, "").trim());
+      setLinkDone({ title: data.source?.title || "", hasTranscript: !!data.source?.hasTranscript });
+      setLinkMsg(null);
+      return true;
+    } catch {
+      setLinkMsg("Could not turn that link into a prompt. Try again.");
+      return false;
+    } finally {
+      setLinkBusy(false);
+    }
   }
 
   async function enhance() {
@@ -690,6 +733,8 @@ export default function StoryGenerator({
     setFacts(v);
     setTip("");
     setEnhanceMsg(null);
+    setLinkMsg(null);
+    setLinkDone(null);
     setError(null);
     // A brief about the inside of the body gets a realistic 3D medical look.
     if (film && explainer(v) && !explainer(facts) && !explainer(style)) {
@@ -783,6 +828,42 @@ export default function StoryGenerator({
                     : cat.starterPrompt
                 }
               />
+              {findYoutubeLinks(facts).length > 0 && (
+                <div className="ytChip28" role="status">
+                  <span>YouTube link detected</span>
+                  <button type="button" onClick={() => void linkToPrompt()} disabled={locked || linkBusy}>
+                    <Sparkles />
+                    {linkBusy ? "Writing…" : "Turn into prompt"} · Free
+                  </button>
+                </div>
+              )}
+              {film && imageLinkIn(facts) && refImages.length < 50 && (
+                <div className="ytChip28" role="status">
+                  <span>Image link detected</span>
+                  <button
+                    type="button"
+                    disabled={locked}
+                    onClick={() => {
+                      const u = imageLinkIn(facts);
+                      if (!u) return;
+                      setRefImages((p) => (p.includes(u) ? p : [...p, u].slice(0, 50)));
+                      setFacts("");
+                      setTip("Added as a reference photo. Now describe your movie.");
+                    }}
+                  >
+                    Use as reference image
+                  </button>
+                </div>
+              )}
+              {(linkMsg || linkDone) && (
+                <p className="tip28 ytNote28">
+                  {linkMsg ||
+                    "Prompt ready" +
+                      (linkDone?.title ? " · inspired by “" + linkDone.title + "”" : "") +
+                      (linkDone && !linkDone.hasTranscript ? " (from the video’s title and description)" : "") +
+                      ". Edit it, then generate your movie."}
+                </p>
+              )}
               <div className="row28">
                 {film && (
                   <button
@@ -803,6 +884,10 @@ export default function StoryGenerator({
                   aria-label="Send to Astra"
                   onClick={() => {
                     if (!facts.trim()) return ask();
+                    if (mostlyYoutubeLink(facts)) {
+                      void linkToPrompt();
+                      return;
+                    }
                     if (output === "video") {
                       if (
                         llmModel === "direct" &&
