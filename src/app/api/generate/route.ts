@@ -1,4 +1,5 @@
 import { storyboard, type Shot, type Track } from "@/lib/astra";
+import { cleanMovieTitle } from "@/lib/movieTitle";
 import { wan, advance } from "@/lib/wan";
 import { frame, pool } from "@/lib/movies";
 import { splitTime, clips, offered } from "@/lib/rates";
@@ -237,11 +238,7 @@ export async function POST(request: Request) {
     const story: import("@/lib/story").GeneratedStory =
       s.model === "direct"
         ? {
-            title:
-              String(company || facts)
-                .split(/[.!?\n]/)[0]
-                .trim()
-                .slice(0, 65) || "Untitled movie",
+            title: cleanMovieTitle(company, facts).slice(0, 65),
             hook: facts.slice(0, 180),
             sections: direct,
             cta: "",
@@ -545,10 +542,15 @@ export async function GET(req: Request) {
     rid = new URL(req.url).searchParams.get("id");
   if (!rid) {
     const { rows } = await pool.query(
-      "select id,created_at,cost,(payload->>'total')::int as duration,payload->>'resolution' as resolution,payload->>'aspect' as aspect,payload->>'model' as model,jsonb_array_length(payload->'parts') as remaining,payload->'lengths' as lengths,payload->>'previous' as previous,held,payload->'story'->'sections' as scenes,payload->'story'->>'title' as title from seven.renders where owner_id=$1 and task is not null and (cost is null or cost>0) order by created_at desc limit 30",
+      "select id,created_at,cost,(payload->>'total')::int as duration,payload->>'resolution' as resolution,payload->>'aspect' as aspect,payload->>'model' as model,jsonb_array_length(payload->'parts') as remaining,payload->'lengths' as lengths,payload->>'previous' as previous,held,payload->'story'->'sections' as scenes,payload->'story'->>'title' as title, payload->'story'->>'hook' as hook from seven.renders where owner_id=$1 and task is not null and (cost is null or cost>0) order by created_at desc limit 30",
       [uid],
     );
-    return NextResponse.json({ pending: rows });
+    return NextResponse.json({
+      pending: rows.map(({ hook, ...row }) => ({
+        ...row,
+        title: cleanMovieTitle(row.title, hook),
+      })),
+    });
   }
   if (!/^[a-f0-9-]{36}$/i.test(rid)) return fail("Invalid movie.", 400);
   const { rows } = await pool.query(
@@ -559,7 +561,7 @@ export async function GET(req: Request) {
   const { cost, payload } = rows[0];
   const movie = {
     id: rid,
-    title: payload.story.title,
+    title: cleanMovieTitle(payload.story?.title, payload.story?.hook),
     scenes: payload.story.sections,
     remaining: cost === null ? payload.parts.length : 0,
     duration: payload.total,

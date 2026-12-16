@@ -3,6 +3,8 @@ export const networks = {
   facebook: "Facebook Page",
   instagram: "Instagram Professional",
   twitter: "X",
+  tiktok: "TikTok",
+  linkedin: "LinkedIn",
 };
 export type Account = {
   id: string;

@@ -4,6 +4,15 @@ import { getVerifiedUser, allowRequest } from "@/lib/supabase";
 import { pool } from "@/lib/movies";
 const fail = (error: string, status = 400) =>
   Response.json({ error }, { status });
+class ApiError extends Error {
+  status: number;
+  code?: string;
+  constructor(status: number, code?: string) {
+    super("Zernio " + status);
+    this.status = status;
+    this.code = code;
+  }
+}
 async function api(
   path: string,
   body?: object,
@@ -20,9 +29,16 @@ async function api(
     redirect: "error",
     signal: AbortSignal.timeout(45000),
   });
-  if (!r.ok) throw Error();
+  if (!r.ok) {
+    const d = await r.json().catch(() => ({}));
+    console.error("social api", path.split("?")[0], r.status, d?.code || "");
+    throw new ApiError(r.status, d?.code);
+  }
   return r.status === 204 ? {} : r.json();
 }
+// One posting profile per 7Stories customer, stored in seven.publishers.
+// The profile carries the 7Stories user id as externalId, which is unique on
+// our posting account, so retries and races reuse the same profile.
 async function profile(uid: string, create: boolean) {
   const read = async () =>
     (
@@ -30,21 +46,35 @@ async function profile(uid: string, create: boolean) {
         "select profile from seven.publishers where user_id=$1",
         [uid],
       )
-    ).rows[0]?.profile;
+    ).rows[0]?.profile as string | undefined;
   const id = await read();
   if (id || !create) return id;
-  const d = await api("/profiles", {
-    name: "7Stories " + crypto.randomUUID(),
-    color: "#a2ca35",
-  });
-  if (!d.profile?._id) throw Error();
+  const externalId = "7stories_" + uid;
+  let pid: string | undefined;
+  try {
+    const d = await api("/profiles", {
+      name: "7Stories customer " + uid,
+      externalId,
+      color: "#e6c27a",
+    });
+    pid = d.profile?._id;
+  } catch (e) {
+    if (!(e instanceof ApiError) || e.status !== 409) throw e;
+  }
+  if (!pid) {
+    const d = await api("/profiles?externalId=" + encodeURIComponent(externalId));
+    pid = (d.profiles || []).find(
+      (p: { externalId?: string }) => p.externalId === externalId,
+    )?._id;
+  }
+  if (!pid) throw Error();
   await pool.query(
     "insert into seven.publishers(user_id,profile) values($1,$2) on conflict(user_id) do nothing",
-    [uid, d.profile._id],
+    [uid, pid],
   );
   return read();
 }
-async function accounts(id: string): Promise<Account[]> {
+async function accounts(id: string | undefined): Promise<Account[]> {
   if (!id) return [];
   const d = await api("/accounts?profileId=" + encodeURIComponent(id));
   return d.accounts
@@ -96,9 +126,14 @@ export async function POST(req: Request) {
   try {
     if (action === "connect" && Object.hasOwn(networks, platform)) {
       const id = await profile(u.id, true);
+      if (!id) throw Error();
+      const movie = value("movie");
+      const back = new URL("/dashboard", origin);
+      back.searchParams.set("tab", "publish");
+      if (/^[a-f0-9-]{36}$/i.test(movie)) back.searchParams.set("movie", movie);
       const q = new URLSearchParams({
         profileId: id,
-        redirect_url: new URL("/dashboard?tab=publish", origin).href,
+        redirect_url: back.href,
       });
       const { authUrl } = await api("/connect/" + platform + "?" + q);
       if (new URL(authUrl).protocol !== "https:") throw Error();
@@ -176,6 +211,19 @@ export async function POST(req: Request) {
       redirect: "error",
     });
     if (!sent.ok) throw Error();
+    const tiktokPrivacy = value("tiktokPrivacy");
+    const tiktok = chosen.some((a) => a.platform === "tiktok");
+    if (
+      tiktok &&
+      (![
+        "PUBLIC_TO_EVERYONE",
+        "MUTUAL_FOLLOW_FRIENDS",
+        "FOLLOWER_OF_CREATOR",
+        "SELF_ONLY",
+      ].includes(tiktokPrivacy) ||
+        value("tiktokConsent") !== "yes")
+    )
+      return fail("Choose who can see the TikTok post and confirm posting it.");
     const platforms = chosen.map((a) => ({
       platform: a.platform,
       accountId: a.id,
@@ -194,6 +242,19 @@ export async function POST(req: Request) {
       mediaItems: [{ type: "video", url: publicUrl }],
       platforms,
       publishNow: true,
+      ...(tiktok
+        ? {
+            tiktokSettings: {
+              privacy_level: tiktokPrivacy,
+              allow_comment: true,
+              allow_duet: true,
+              allow_stitch: true,
+              content_preview_confirmed: true,
+              express_consent_given: true,
+              video_made_with_ai: true,
+            },
+          }
+        : {}),
     });
     return Response.json({
       results: chosen.map((a) => {
@@ -209,7 +270,12 @@ export async function POST(req: Request) {
         );
       }),
     });
-  } catch {
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 402)
+      return fail(
+        "Connecting more accounts is temporarily unavailable. Use Share or Download MP4 for now.",
+        503,
+      );
     return fail(
       "Could not confirm the request. Check your accounts before retrying.",
       502,

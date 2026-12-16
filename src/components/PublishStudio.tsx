@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { networks, uploadLimit, type Account } from "@/lib/networks";
+import { cleanMovieTitle } from "@/lib/movieTitle";
 export default function PublishStudio() {
   const [accounts, set] = useState<Account[]>([]),
     [live, enable] = useState(false),
@@ -13,7 +14,16 @@ export default function PublishStudio() {
     [id, choose] = useState(""),
     [file, upload] = useState<File>(),
     [src, preview] = useState(""),
-    [share, prepare] = useState<File>();
+    [share, prepare] = useState<File>(),
+    [returned, setReturned] = useState(false);
+  const refresh = () =>
+    fetch("/api/social")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.error) say(d.error);
+        enable(!!d.configured);
+        set(d.accounts || []);
+      });
   useEffect(() => {
     Promise.all([
       fetch("/api/social").then((r) => r.json()),
@@ -27,15 +37,38 @@ export default function PublishStudio() {
           (v: { cost: number }) => v.cost > 0,
         );
         list(films);
-        choose(
-          new URLSearchParams(location.search).get("movie") ||
-            films[0]?.id ||
-            "",
-        );
+        const params = new URLSearchParams(location.search);
+        choose(params.get("movie") || films[0]?.id || "");
+        if (params.get("connected")) {
+          setReturned(true);
+          say(
+            "Connected. Tick the account below, review your post and tap Post now.",
+          );
+        } else if (params.get("error")) {
+          say("The account was not connected. Tap Connect to try again.");
+        }
       })
       .catch(() => say("Could not load your studio. Reload to retry."))
       .finally(() => wait(false));
   }, []);
+  useEffect(() => {
+    const again = () => {
+      if (document.visibilityState === "visible") refresh().catch(() => {});
+    };
+    document.addEventListener("visibilitychange", again);
+    window.addEventListener("pageshow", again);
+    return () => {
+      document.removeEventListener("visibilitychange", again);
+      window.removeEventListener("pageshow", again);
+    };
+  }, []);
+  // Tick the account that was just connected.
+  useEffect(() => {
+    if (!returned || !accounts.length) return;
+    const connected = new URLSearchParams(location.search).get("accountId");
+    const match = accounts.find((a) => a.id === connected);
+    if (match) pick([match.id]);
+  }, [returned, accounts]);
   useEffect(() => {
     prepare(file);
     const url = file
@@ -174,6 +207,7 @@ export default function PublishStudio() {
                 onClick={() => {
                   const d = new FormData();
                   d.set("platform", key);
+                  if (id) d.set("movie", id);
                   send("connect", d);
                 }}
               >
@@ -230,12 +264,24 @@ export default function PublishStudio() {
               placeholder="Movie title"
               maxLength={100}
               key={id}
-              defaultValue={movies.find((m) => m.id === id)?.title}
+              defaultValue={
+                id
+                  ? cleanMovieTitle(movies.find((m) => m.id === id)?.title)
+                  : file
+                    ? cleanMovieTitle(file.name.replace(/\.mp4$/i, ""))
+                    : ""
+              }
             />
             <textarea
               name="caption"
               className="p-3 w-full"
               placeholder="Write a caption"
+              key={"caption" + id + (file?.name || "")}
+              defaultValue={
+                id
+                  ? cleanMovieTitle(movies.find((m) => m.id === id)?.title)
+                  : ""
+              }
               required
               maxLength={selected("twitter") ? 280 : 2200}
             />
@@ -253,10 +299,25 @@ export default function PublishStudio() {
                 </select>
               </>
             )}
+            {selected("tiktok") && (
+              <>
+                <select className="p-3 w-full" required name="tiktokPrivacy" defaultValue="">
+                  <option value="">TikTok · Who can see this post?</option>
+                  <option value="PUBLIC_TO_EVERYONE">Everyone</option>
+                  <option value="MUTUAL_FOLLOW_FRIENDS">Friends</option>
+                  <option value="FOLLOWER_OF_CREATOR">Followers</option>
+                  <option value="SELF_ONLY">Only me</option>
+                </select>
+                <label className="flex items-start gap-2 text-xs">
+                  <input type="checkbox" name="tiktokConsent" value="yes" required />
+                  I reviewed this video and agree to post it to my TikTok account.
+                </label>
+              </>
+            )}
             <p className="text-xs">
-              Posting sends your file and caption to Zernio. Posts outside
-              YouTube may be public. Only share material you have permission to
-              publish.
+              Posting sends your file and caption to our posting partner, which
+              delivers it to the accounts you choose. Posts outside YouTube may
+              be public. Only share material you have permission to publish.
             </p>
             <button
               className="btn btn-primary disabled:opacity-40"
