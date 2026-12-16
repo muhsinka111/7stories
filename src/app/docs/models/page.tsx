@@ -10,7 +10,7 @@ import {
   A,
   Table,
 } from "@/components/DocUI";
-import { videoModels, qualities, usd, cents } from "@/lib/rates";
+import { videoModels, offered, qualities, usd, cents } from "@/lib/rates";
 
 export const metadata: Metadata = {
   alternates:{canonical:"/docs/models"},
@@ -25,22 +25,18 @@ export default function Models() {
       <Meta
         kicker="Reference"
         title="AI models"
-        lede="7stories lets you pick the engine for each job — image, video, and writing. Here’s how to choose."
+        lede="Every 7Stories movie is filmed with HappyWan. Here’s what each option does and costs."
       />
       <H2>Video engines</H2>
       <P>
-        Movie is the default. Astra uses a model you name, such as Kling, and
-        picks Hailuo for cartoons and Kling for realistic 3D looks inside the
-        body.
-        Choose another in the review at any time. Movie and Pro make films up
-        to ten minutes and use your photos, audio and starting frames. The
-        other models make films up to two minutes from your words, joined from
-        shots of the length shown. The table compares the movie portion of a
-        five-second render.
+        7Stories makes every movie with HappyWan. Choose HappyWan, or HappyWan
+        Pro for faster rendering. Both make films up to ten minutes and use your
+        photos, audio and starting frames. The table compares the movie portion
+        of a five-second render.
       </P>
       <Table
         head={["Model", "Longest movie", "Longest shot", ...qualities]}
-        rows={Object.values(videoModels).map((m) => [
+        rows={Object.keys(videoModels).filter(offered).map((k) => videoModels[k]).map((m) => [
           m.label,
           m.max / 60 + " minutes",
           (m.clip ?? 45) + " seconds",

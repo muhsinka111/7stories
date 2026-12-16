@@ -16,15 +16,5 @@ export const StoryGenerator = dynamic(() => import("./StoryGenerator"), {
   ),
 });
 
-export const Gallery = dynamic(() => import("./Gallery"), {
-  ssr: false,
-  loading: () => (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-      {Array.from({ length: 8 }).map((_, i) => (
-        <div key={i} className="card aspect-[4/3] skeleton" />
-      ))}
-    </div>
-  ),
-});
 
 export const Hero3D = dynamic(() => import("./Hero3D"), { ssr: false });

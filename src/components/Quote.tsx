@@ -54,8 +54,7 @@ export default function Quote({
         <>
           <small>Choose model</small>
           {[
-            ["HappyWan · made for 7stories", (k: string) => !videoModels[k].fal],
-            ["Specialist models", (k: string) => !!videoModels[k].fal],
+            ["HappyWan", (k: string) => !videoModels[k].fal],
           ].map(([title, group]) => {
             const keys = Object.keys(videoModels).filter(
               (k) =>

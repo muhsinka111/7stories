@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
 import { base } from "@/lib/site";
-import { movies } from "@/lib/moviesCatalog";
+import { showcaseMovies } from "@/lib/showcase";
 import { CATEGORIES } from "@/lib/categories";
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600;
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const movies = await showcaseMovies();
   const paths = [
     "/",
     "/templates",
@@ -30,7 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...paths.map((path) => ({
       url: base + path,
       ...(path === "/"
-        ? { images: [base + "/logo.svg", base + "/films/crossroads.webp"] }
+        ? { images: [base + "/logo.svg"] }
         : {}),
     })),
     ...CATEGORIES.map((c) => ({ url: base + "/templates/" + c.key })),

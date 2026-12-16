@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { allowRequest, getVerifiedUser } from "@/lib/supabase";
 import { getSessionToken } from "@/lib/session";
-import { astraPick, namedModel, videoModels } from "@/lib/rates";
+import { astraPick, namedModel, videoModels, offerOnlyHappyWan } from "@/lib/rates";
 
 // Models Astra may choose without being asked. HappyWan is the default; the
 // rest are picked only for what they clearly do better.
@@ -27,6 +27,8 @@ export async function POST(request: Request) {
     media = body?.media === true;
   // Without an account, a named model or with photos, the quick rules decide.
   const quick = astraPick(brief, length, media);
+  // 7Stories offers HappyWan only, so there is nothing for Astra to choose.
+  if (offerOnlyHappyWan) return NextResponse.json({ model: quick, reason: "" });
   const user = brief.length >= 12 ? await getVerifiedUser(await getSessionToken()) : null;
   const key = process.env.OPENAI_API_KEY;
   if (

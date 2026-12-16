@@ -24,7 +24,7 @@ export type VideoModel = {
 };
 export const videoModels: Record<string, VideoModel> = {
   happywan: {
-    label: "Movie",
+    label: "HappyWan",
     maker: "HappyWan",
     note: "Standard",
     best: "Every kind of story, photos, voices and long films",
@@ -33,10 +33,10 @@ export const videoModels: Record<string, VideoModel> = {
     max: 600,
   },
   "happywan-prime": {
-    label: "Pro",
+    label: "HappyWan Pro",
     maker: "HappyWan",
     note: "Faster rendering",
-    best: "The same as Movie, rendered faster",
+    best: "The same as HappyWan, rendered faster",
     rates: [0.068, 0.14, 0.28],
     min: 2,
     max: 600,
@@ -129,20 +129,16 @@ export const videoModels: Record<string, VideoModel> = {
     fal: "fal-ai/vidu/q3/text-to-video/turbo",
   },
 };
+// The models customers can choose. The others stay defined for older renders only.
+export const offerOnlyHappyWan = true;
+export const offered = (key: string) => !!videoModels[key] && !videoModels[key].fal;
 export const videoRates = Object.fromEntries(
   Object.entries(videoModels).map(([k, m]) => [k, m.rates]),
 ) as Record<string, (number | null)[]>;
 // A model the brief asks for by name, such as "make it with Kling".
 export function namedModel(text: string) {
+  // 7Stories offers HappyWan only; other model names are ignored.
   const names: [RegExp, string][] = [
-    [/\bseedance\b/i, "seedance"],
-    [/\bkling\b/i, "kling"],
-    [/\bpix ?verse\b/i, "pixverse"],
-    [/\b(hailuo|minimax)\b/i, "hailuo"],
-    [/\bgrok\b/i, "grok"],
-    [/\b(gemini( omni)?|veo)\b/i, "omni"],
-    [/\b(ltx|lightricks)\b/i, "ltx"],
-    [/\bvidu\b/i, "vidu"],
     [/\bhappy ?wan (pro|prime)\b/i, "happywan-prime"],
     [/\bhappy ?wan\b/i, "happywan"],
   ];
@@ -152,7 +148,9 @@ export function namedModel(text: string) {
 // looks HappyWan doesn't make as well: realistic 3D anatomy, anime and cartoons.
 // In tests Hailuo drew a clean 2D cartoon from words alone. /api/astra reads
 // the brief more closely for signed-in customers.
-export function suggestModel(text: string) {
+export function suggestModel(text: string): string | undefined {
+  // HappyWan makes every look on 7Stories.
+  if (offerOnlyHappyWan) return undefined;
   // Realistic 3D medical and science explainers, such as a look inside the body.
   if (explainer(text)) return "kling";
   // Anime and other drawn looks suit PixVerse; other cartoons suit Hailuo.

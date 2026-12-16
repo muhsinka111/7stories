@@ -1,7 +1,7 @@
 {
   "name": "7Stories",
   "short_name": "7Stories",
-  "description": "Turn photos and family memories into short movies with AI.",
+  "description": "Make movies and stories with HappyWan.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

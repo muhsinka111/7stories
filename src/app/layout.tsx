@@ -6,14 +6,14 @@ import Analytics from "@/components/Analytics";
 import { ToastProvider } from "@/components/Toast";
 
 import { base } from "@/lib/site";
-const title = "AI Movie Maker From Photos & Short Film Ideas | 7Stories";
+const title = "HappyWan Movie Maker: Create Movies & Stories | 7Stories";
 const description =
-  "Turn photos and family memories into short movies with AI. Watch examples, try a scene prompt and see your price in US dollars before you create.";
+  "Make movies and stories with HappyWan: 45-second single-take scenes, up to 70 photo and video references and dialogue in dozens of languages. 7Stories is an authorized HappyWan reseller. See your price in US dollars before you create.";
 const ogImage = {
   url: "/og-image.png",
   width: 1200,
   height: 630,
-  alt: "7Stories - turn photos and memories into short movies with AI",
+  alt: "7Stories - make movies and stories with HappyWan",
 };
 export const viewport: Viewport = {
   width: "device-width",

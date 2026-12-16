@@ -1,20 +1,17 @@
-import Cinema from "@/components/Cinema";
-import "./cinema.css";
-import "@fontsource/fraunces/latin-400.css";
-import "@fontsource/fraunces/latin-500.css";
-import "@fontsource/fraunces/latin-400-italic.css";
-import "./antique-landing.css";
+import HappyWanHome from "@/components/HappyWanHome";
+import { showcaseMovies, byCollection } from "@/lib/showcase";
 import { base } from "@/lib/site";
-import { collections } from "@/lib/catalog";
+export const revalidate = 60;
 export const metadata = { alternates: { canonical: "/" } };
-export default function Home() {
+export default async function Home() {
+  const films = await showcaseMovies();
   const data = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "7Stories short film collections",
+    name: "HappyWan films on 7Stories",
     url: base,
     inLanguage: "en-US",
-    hasPart: collections.map((c) => ({
+    hasPart: byCollection(films).map((c) => ({
       "@type": "CreativeWorkSeries",
       name: c.title,
     })),
@@ -23,9 +20,9 @@ export default function Home() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
       />
-      <Cinema />
+      <HappyWanHome films={films} />
     </>
   );
 }

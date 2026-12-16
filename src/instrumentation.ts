@@ -1,4 +1,14 @@
 export async function register() {
+  if (process.env.NEXT_RUNTIME === "nodejs" && process.env.DATABASE_PRIVATE_URL) {
+    const { startShowcase } = await import("./lib/showcase");
+    setTimeout(
+      () =>
+        startShowcase().catch((e) =>
+          console.warn("Showcase start failed:", String(e?.message ?? e).slice(0, 200)),
+        ),
+      5000,
+    );
+  }
   if (
     process.env.NEXT_RUNTIME === "nodejs" &&
     process.env.DATABASE_PRIVATE_URL &&

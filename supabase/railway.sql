@@ -161,3 +161,36 @@ create table if not exists seven.social_sessions (
 );
 create index if not exists social_session_expiry on seven.social_sessions(expires_at);
 create index if not exists oauth_state_expiry on seven.oauth_states(expires_at);
+
+-- Showcase films the owner adds from X links or uploads. Media lives in the Railway bucket.
+create table if not exists seven.showcase_films(
+ id uuid primary key default gen_random_uuid(),
+ slug text unique not null,
+ title text not null,
+ genre text not null default 'Featured',
+ prompt text not null default '',
+ description text not null default '',
+ collection text,
+ source_url text,
+ video_key text,
+ poster_key text,
+ video_url text,
+ poster_url text,
+ seconds integer not null default 0,
+ width integer,
+ height integer,
+ size_bytes bigint,
+ status text not null default 'processing',
+ error text,
+ published boolean not null default false,
+ publish_when_ready boolean not null default true,
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now()
+);
+create index if not exists showcase_published on seven.showcase_films(published, created_at desc);
+alter table seven.showcase_films add column if not exists cut_start numeric not null default 0;
+alter table seven.showcase_films add column if not exists cut_seconds numeric;
+alter table seven.showcase_films add column if not exists kind text not null default 'full';
+alter table seven.showcase_films add column if not exists sort integer not null default 0;
+alter table seven.showcase_films add column if not exists media_url text;
+create table if not exists seven.showcase_seeded(slug text primary key, created_at timestamptz not null default now());

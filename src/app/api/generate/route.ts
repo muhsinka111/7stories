@@ -1,7 +1,7 @@
 import { storyboard, type Shot, type Track } from "@/lib/astra";
 import { wan, advance } from "@/lib/wan";
 import { frame, pool } from "@/lib/movies";
-import { splitTime, clips } from "@/lib/rates";
+import { splitTime, clips, offered } from "@/lib/rates";
 import { NextResponse } from "next/server";
 import { generateStory } from "@/lib/story";
 import {
@@ -91,7 +91,8 @@ export async function POST(request: Request) {
   const s = {
     assetMode: assetMode ?? "text",
     duration: body.duration ?? 5,
-    videoModel: videoModel ?? "happywan",
+    // Only HappyWan models are offered; anything else falls back to HappyWan.
+    videoModel: videoModel && offered(videoModel) ? videoModel : "happywan",
     model: model ?? "gpt-4o-mini",
     resolution: resolution ?? "480p",
   };

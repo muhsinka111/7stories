@@ -1,79 +1,54 @@
-import { movies, itemList } from "@/lib/moviesCatalog";
-import { collections } from "@/lib/catalog";
-import Cards from "./cards";
-const title = "Short Film Collections & AI Movie Ideas | 7Stories";
+import { showcaseMovies, byCollection, type SiteMovie } from "@/lib/showcase";
+import FilmCard from "@/components/FilmCard";
+export const revalidate = 60;
+const title = "HappyWan Films & Short Movies | 7Stories";
 const description =
-  "Watch short films in comedy, animation, fantasy and family storytelling. Explore scene prompts and create a movie from your photos.";
+  "Watch full films and short cuts made with HappyWan, then create your own movie or story with the same model.";
 export const metadata = {
   title,
   description,
   alternates: { canonical: "/movies" },
-  openGraph: {
-    title,
-    description,
-    url: "/movies",
-    locale: "en_US",
-    images: [{ url: movies[0].poster, alt: movies[0].description }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title,
-    description,
-    images: [movies[0].poster],
-  },
+  openGraph: { title, description, url: "/movies", locale: "en_US" },
+  twitter: { card: "summary_large_image", title, description },
 };
-export default function Movies() {
+const rel = (u: string) => new URL(u).pathname;
+function Grid({ items }: { items: SiteMovie[] }) {
+  return (
+    <div className="hwGrid">
+      {items.map((m) => (
+        <FilmCard key={m.id} href={m.path} title={m.title} genre={m.genre}
+          seconds={m.seconds} kind={m.kind} poster={rel(m.poster)} video={rel(m.video)} />
+      ))}
+    </div>
+  );
+}
+export default async function Movies() {
+  const films = await showcaseMovies();
+  const list = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "HappyWan films on 7Stories",
+    numberOfItems: films.length,
+    itemListElement: films.map((m, i) => ({
+      "@type": "ListItem", position: i + 1, name: m.title, url: m.url,
+    })),
+  };
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(itemList(movies)).replace(/</g, "\\u003c"),
-        }}
-      />
-      <header>
-        <small>{movies.length} short films</small>
-        <h1>The movie collection</h1>
-        <p>
-          Pick a story, watch a scene and take the prompt into your own movie.
-        </p>
+      <script type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(list).replace(/</g, "\\u003c") }} />
+      <header className="hwIntro">
+        <small>{films.length} films</small>
+        <h1>Made with HappyWan</h1>
+        <p>Full films and short cuts. Watch one, then make your own.</p>
       </header>
-      {collections.map((c) => (
+      {!films.length && (
+        <section><p>New films are being prepared. Check back in a few minutes.</p></section>
+      )}
+      {byCollection(films).map((c) => (
         <section key={c.title}>
           <h2>{c.title}</h2>
-          <Cards items={movies.filter((m) => m.collection === c)} />
-        </section>
-      ))}
-      {Object.entries({
-        "Family & celebrations": ["Family", "Wedding", "Christmas", "Pets"],
-        "Animation & adventure": [
-          "Animation",
-          "Fantasy",
-          "Adventure",
-          "Sci-fi",
-          "Dark comedy",
-          "Comedy",
-          "Disaster fiction",
-        ],
-        "Brands & creators": [
-          "Fashion",
-          "Beauty",
-          "Product",
-          "Business",
-          "Automotive",
-          "Podcast",
-          "Music",
-          "Red carpet",
-        ],
-        "Places & history": ["Travel", "History"],
-      }).map(([name, genres]) => (
-        <section key={name}>
-          <h2>{name}</h2>
-          <Cards
-            items={movies.filter(
-              (m) => !m.collection && genres.includes(m.genre),
-            )}
-          />
+          <Grid items={c.items} />
         </section>
       ))}
     </>

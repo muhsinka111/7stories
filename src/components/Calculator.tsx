@@ -14,15 +14,14 @@ export default function Calculator() {
       <article>
         <img
           className="rounded-2xl w-full aspect-video object-cover mb-5"
-          src="/films/reveal.webp"
-          alt="Seven Cola concept"
+          src="/og-image.png"
+          alt="7Stories, powered by HappyWan"
         />
         <h2 className="font-semibold text-2xl">What will your movie cost?</h2>
         <p className="my-3">
-          Choose a model, a quality and a length to see the price. Movie and
-          Pro make films up to ten minutes; Seedance, Kling, PixVerse, Hailuo
-          and Grok make films up to two minutes. Every style costs the same, and
-          sound is included.
+          Choose HappyWan or HappyWan Pro, a quality and a length to see the
+          price. Both make films up to ten minutes. Every style costs the same,
+          and sound is included.
         </p>
         <p>
           Your first $2.50 is free. It covers a five-second preview for $2.00,
