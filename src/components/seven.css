@@ -181,7 +181,8 @@
 .sxTrendHead h2 { margin: 0; font-size: 22px; font-weight: 700; background: var(--sx-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .sxTrendGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .sxTrendItem { position: relative; min-width: 0; padding: 2px; border-radius: 12px; background: var(--sx-grad); box-shadow: 0 10px 30px -14px rgba(233, 194, 122, 0.6); }
-.sxTrendItem .sxCard figure { border-radius: 10px; box-shadow: none; }
+.sxTrendItem .sxCard { height: 100%; padding-bottom: 6px; border-radius: 10px; background: #120e09; }
+.sxTrendItem .sxCard figure { border-radius: 9px 9px 0 0; box-shadow: none; }
 .sxTrendItem .sxCard strong, .sxTrendItem .sxCard small { padding: 0 6px; }
 .sxTrendItem .sxCard small { padding-bottom: 5px; }
 .sxTrendItem .sxCard strong { margin-top: 6px; }
