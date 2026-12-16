@@ -14,6 +14,8 @@ import { base } from "./site";
 import { putFile, removeFile, storageReady } from "./storage";
 import seed from "./showcaseSeed.json";
 import staticMedia from "./showcaseStatic.json";
+import fallbackFilms from "./showcaseFallback.json";
+import { writeFile, readFile as readDisk } from "node:fs/promises";
 
 const run = promisify(execFile);
 
@@ -114,26 +116,87 @@ function toMovie(r: ShowcaseRow): SiteMovie {
   };
 }
 
-// Published films, best first. Empty when the database is unreachable (e.g. at build time).
-export async function showcaseMovies(): Promise<SiteMovie[]> {
-  if (
-    !process.env.DATABASE_PRIVATE_URL ||
-    process.env.NEXT_PHASE === "phase-production-build"
-  )
-    return [];
-  try {
-    const { rows } = await Promise.race([
-      pool.query<ShowcaseRow>(
-        "select * from seven.showcase_films where published and status='ready' order by sort desc, created_at desc limit 500",
-      ),
-      new Promise<never>((_, reject) =>
-        setTimeout(() => reject(Error("timeout")), 5000),
-      ),
-    ]);
-    return rows.map(toMovie);
-  } catch {
-    return [];
+// Published films, best first.
+// A failed or empty database read must never blank the homepage: retry, then use the last good
+// list (kept in memory and on disk), then a snapshot of the published films bundled with the site.
+type FallbackFilm = { slug: string; title: string; genre: string; description: string; collection: string | null; kind: string; seconds: number; sort: number; tags: string[]; portrait: boolean };
+const LAST_GOOD_FILE = join(tmpdir(), "7stories-showcase-last-good.json");
+let lastGood: SiteMovie[] | null = null;
+
+function fallbackMovie(f: FallbackFilm): SiteMovie {
+  const path = "/movies/" + f.slug;
+  const description = f.description || f.title;
+  return {
+    id: f.slug,
+    title: f.title,
+    genre: f.genre,
+    prompt: description,
+    path,
+    collection: f.collection ? { title: f.collection, ids: [] } : undefined,
+    video: base + "/api/showcase/" + f.slug + "/video",
+    poster: base + "/api/showcase/" + f.slug + "/poster",
+    name: f.title + " | 7Stories " + f.genre + " film",
+    description,
+    date: "",
+    seconds: f.seconds,
+    url: base + path,
+    create: "/dashboard?create=video",
+    kind: f.kind,
+    sort: f.sort,
+    portrait: f.portrait,
+    tags: f.tags,
+    thumb: "/showcase/" + f.slug + ".jpg",
+    preview: "/showcase/" + f.slug + ".mp4",
+  };
+}
+
+async function fallbackList(reason: string): Promise<SiteMovie[]> {
+  if (lastGood?.length) {
+    console.warn("Showcase films: " + reason + "; showing the last good list (" + lastGood.length + " films)");
+    return lastGood;
   }
+  try {
+    const saved = JSON.parse(await readDisk(LAST_GOOD_FILE, "utf8")) as SiteMovie[];
+    if (Array.isArray(saved) && saved.length) {
+      lastGood = saved;
+      console.warn("Showcase films: " + reason + "; showing the saved list (" + saved.length + " films)");
+      return saved;
+    }
+  } catch {}
+  const snap = (fallbackFilms as FallbackFilm[]).map(fallbackMovie);
+  console.warn("Showcase films: " + reason + "; showing the bundled snapshot (" + snap.length + " films)");
+  return snap;
+}
+
+export async function showcaseMovies(): Promise<SiteMovie[]> {
+  if (process.env.NEXT_PHASE === "phase-production-build")
+    return fallbackList("build time");
+  if (!process.env.DATABASE_PRIVATE_URL) return fallbackList("no database configured");
+  let reason = "";
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const { rows } = await Promise.race([
+        pool.query<ShowcaseRow>(
+          "select * from seven.showcase_films where published and status='ready' order by sort desc, created_at desc limit 500",
+        ),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(Error("timeout")), 5000),
+        ),
+      ]);
+      if (rows.length) {
+        const list = rows.map(toMovie);
+        if (!lastGood || lastGood.length !== list.length || lastGood[0]?.id !== list[0]?.id)
+          writeFile(LAST_GOOD_FILE, JSON.stringify(list)).catch(() => {});
+        lastGood = list;
+        return list;
+      }
+      reason = "the database returned no published films";
+    } catch (e) {
+      reason = "database read failed (" + (e instanceof Error ? e.message.slice(0, 120) : "error") + ")";
+    }
+    if (attempt < 3) await new Promise((r) => setTimeout(r, 400 * attempt));
+  }
+  return fallbackList(reason);
 }
 // Films grouped by collection, in display order.
 export function byCollection(list: SiteMovie[]) {

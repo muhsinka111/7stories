@@ -35,7 +35,6 @@ export default function HomePage({ films }: { films: SiteMovie[] }) {
           <div className="sxActions">
             <a className="sxBtn sxBtnLg" href="/dashboard?create=video">Make a movie</a>
             <a className="sxGhost sxBtnLg" href="#rows">Watch films</a>
-            <a className="sxGhost sxBtnLg" href="/script-generator">Free script generator</a>
           </div>
           <ul className="sxFacts">
             <li><b>45s</b> scenes in one take</li>
