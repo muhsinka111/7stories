@@ -103,9 +103,9 @@ export default function Billing() {
           <div className="balances7 packs7">
             {CREDIT_PACKS.map((pack) => (
               <article key={pack.key}>
-                <small>{pack.name}{pack.bonusCredits ? " · includes " + pack.bonusMinutes720 + " bonus minutes" : ""}</small>
+                <small>{pack.name}</small>
                 <strong>
-                  {usd(pack.usd * 100)} <em>{pack.bonusCredits ? "pack" : "balance"}</em>
+                  {usd(pack.usd * 100)} <em>balance</em>
                 </strong>
                 {pack.usd >= 500 && (
                   <span>
