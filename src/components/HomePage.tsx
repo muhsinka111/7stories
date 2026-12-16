@@ -1,7 +1,6 @@
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 import { FilmRow } from "./FilmRow";
-import { categoryRows, trendingFilms, type SiteMovie } from "@/lib/showcase";
-import FilmCard from "./FilmCard";
+import { categoryRows, type SiteMovie } from "@/lib/showcase";
 
 function Cta({ title, text }: { title: string; text: string }) {
   return (
@@ -20,27 +19,9 @@ function Cta({ title, text }: { title: string; text: string }) {
 export default function HomePage({ films }: { films: SiteMovie[] }) {
   const rows = categoryRows(films);
   const first = rows.slice(0, 3), rest = rows.slice(3);
-  const trending = trendingFilms(films);
   return (
     <main className="sx">
       <SiteHeader />
-      {trending.length > 0 && (
-        <section className="sxTrend" id="trending">
-          <div className="sxTrendHead">
-            <h2><span aria-hidden="true">🔥</span> Trending now</h2>
-            <small>New this week</small>
-          </div>
-          <div className="sxTrendGrid">
-            {trending.map((m, i) => (
-              <div key={m.id} className="sxTrendItem">
-                <span className="sxTrendRank" aria-hidden="true">{i + 1}</span>
-                <FilmCard href={m.path} title={m.title} genre={m.genre} seconds={m.seconds}
-                  kind={m.kind} thumb={m.thumb} preview={m.preview} large />
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
       <section className="sxHero">
         <video autoPlay muted loop playsInline preload="auto" poster="/showcase/hero.jpg" src="/showcase/hero.mp4" aria-hidden="true" />
         <div className="sxHeroShade" />
