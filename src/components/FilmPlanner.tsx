@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ASPECTS, GENRES, IDEA_MAX, LANGUAGES, STYLES } from "@/lib/promptAgent";
 import { FILM_MINUTES } from "@/lib/filmLengths";
 import { PLAN_KEY, dollars, runtime } from "@/lib/projectFormat";
+import { filmScript, applyEdits } from "@/lib/scriptText";
 
 type Plan = {
   title: string; logline: string; idea: string; seconds: number; prices: Record<string, number>; signedIn: boolean;
@@ -17,6 +18,7 @@ export default function FilmPlanner() {
   const [sessions, setSessions] = useState(0);
   const [o, setO] = useState({ genre: "Any", aspect: "16:9", style: "Any", language: "English" });
   const [plan, setPlan] = useState<Plan | null>(null);
+  const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -35,6 +37,7 @@ export default function FilmPlanner() {
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw Error(d.message || "The film planner could not finish. Please try again.");
       setPlan(d);
+      setText(filmScript(d));
       setTimeout(() => document.getElementById("fpResult")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
@@ -45,7 +48,7 @@ export default function FilmPlanner() {
   async function save() {
     if (!plan) return;
     setSaving(true);
-    const body = JSON.stringify({ title: plan.title, logline: plan.logline, idea: plan.idea, bible: plan.bible, settings: { aspect: plan.settings.aspect, language: plan.settings.language, style: plan.settings.style }, sessions: plan.sessions });
+    const body = JSON.stringify({ title: plan.title, logline: plan.logline, idea: plan.idea, bible: plan.bible, settings: { aspect: plan.settings.aspect, language: plan.settings.language, style: plan.settings.style }, sessions: applyEdits(plan.sessions, text) });
     const r = await fetch("/api/projects", { method: "POST", headers: { "Content-Type": "application/json" }, body });
     if (r.ok) return location.assign("/projects/" + (await r.json()).id);
     if (r.status === 401) {
@@ -58,11 +61,6 @@ export default function FilmPlanner() {
 
   return (
     <div className="sg">
-      <ol className="sgSteps" aria-label="How it works">
-        <li className="on"><b>1</b> Idea</li>
-        <li className={plan ? "on" : ""}><b>2</b> Sessions</li>
-        <li><b>3</b> Whole film</li>
-      </ol>
       <section className="sgCard">
         <label className="sgLabel" htmlFor="fpIdea">Your film idea</label>
         <textarea id="fpIdea" value={idea} maxLength={IDEA_MAX} rows={4} onChange={(e) => setIdea(e.target.value)} placeholder="A retired detective and her teenage grandson chase a stolen painting across Istanbul…" />
@@ -98,31 +96,19 @@ export default function FilmPlanner() {
             <h2>{plan.title}</h2>
             {plan.logline && <p className="sgLogline">{plan.logline}</p>}
             <p className="sgMeta">To make it: {dollars(plan.prices["480p"])} at 480p · {dollars(plan.prices["720p"])} at 720p · {dollars(plan.prices["1080p"])} at 1080p</p>
+          </div>
+          <div className="sgCard sgPromptCard">
+            <div className="sgRow">
+              <h3>Your film script</h3>
+              <span>{plan.sessions.length} session{plan.sessions.length === 1 ? "" : "s"} · {runtime(plan.seconds)}</span>
+            </div>
+            <p className="sgNote sgEditHint">Read it and change anything you like before you make the film.</p>
+            <textarea className="sgScript" aria-label="Your film script" value={text} onChange={(e) => setText(e.target.value)} rows={Math.min(30, Math.max(12, text.split("\n").length + 2))} />
             <div className="sgButtons">
-              <button className="sxBtn" type="button" disabled={saving} onClick={save}>{saving ? "Saving…" : "Save as a film project →"}</button>
+              <button className="sxBtn" type="button" disabled={saving} onClick={save}>{saving ? "Saving…" : "Make this film →"}</button>
+              <button className="sxGhost" type="button" onClick={() => navigator.clipboard?.writeText(text).catch(() => {})}>Copy</button>
             </div>
             {!plan.signedIn && <p className="sgNote">You’ll sign in first; your plan is kept and saved right after.</p>}
-          </div>
-          {plan.bible?.characters?.length ? (
-            <div className="sgCard">
-              <h3>Series bible</h3>
-              <ul className="fpBible">{plan.bible.characters.map((c) => <li key={c.name}><b>{c.name}</b> {c.description}</li>)}</ul>
-              {plan.bible.setting && <p className="sgSub"><span>World</span> {plan.bible.setting}</p>}
-              {plan.bible.look && <p className="sgSub"><span>Look</span> {plan.bible.look}</p>}
-              {plan.bible.tone && <p className="sgSub"><span>Tone</span> {plan.bible.tone}</p>}
-            </div>
-          ) : null}
-          <div className="sgCard">
-            <h3>Sessions</h3>
-            <ol className="sgScenes">
-              {plan.sessions.map((s) => (
-                <li key={s.position}>
-                  <b>Session {s.position}: {s.title}<em> · {runtime(s.duration)}</em></b>
-                  <p>{s.synopsis}</p>
-                  <details><summary>Movie prompt</summary><p className="sgPrompt">{s.prompt}</p></details>
-                </li>
-              ))}
-            </ol>
           </div>
         </section>
       )}

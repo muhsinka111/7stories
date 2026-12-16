@@ -7,6 +7,8 @@ import { briefs } from "@/lib/briefs";
 import Downloads from "./Downloads";
 import Astra, { current, type Plan } from "./Astra";
 import StudioPrompts from "./StudioPrompts";
+import { movieScript } from "@/lib/scriptText";
+const DURATIONS_FREE = [5, 10, 15, 30, 45, 60, 90, 120, 180, 300, 600];
 import { storyboard, type Track } from "@/lib/astra";
 import {
   Showcase,
@@ -111,6 +113,8 @@ export default function StoryGenerator({
   }
   const [enhancing, setEnhancing] = useState(false);
   const [enhanceMsg, setEnhanceMsg] = useState<string | null>(null);
+  const [scriptIdea, setScriptIdea] = useState("");
+  const [writing, setWriting] = useState(false);
   const [company, setCompany] = useState("");
   const [tracks, setTracks] = useState<Track[]>([]),
     [plan, savePlan] = useState<Plan>(),
@@ -576,6 +580,39 @@ export default function StoryGenerator({
     });
   }
 
+  // Free: turns the idea in the box into a full movie script, right in the same box.
+  async function writeScript() {
+    const idea = facts.trim();
+    if (idea.length < 3) {
+      setEnhanceMsg("Write a short idea in the box, then tap Write my script.");
+      return;
+    }
+    setWriting(true);
+    setEnhanceMsg(null);
+    try {
+      const near = DURATIONS_FREE.reduce((a, b) => (Math.abs(b - duration) < Math.abs(a - duration) ? b : a), 15);
+      const res = await fetch("/api/prompts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idea, settings: { duration: near, aspect: aspectRatio, language } }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.prompt) {
+        setEnhanceMsg(data.message || "Could not write the script. Please try again.");
+        return;
+      }
+      setScriptIdea(idea);
+      direction(movieScript(data));
+      if (data.title && !company) setCompany(String(data.title).slice(0, 80));
+      setLlmModel("direct");
+      setEnhanceMsg("Your script is ready. Edit it if you like, then tap Generate movie.");
+    } catch {
+      setEnhanceMsg("Could not write the script. Please try again.");
+    } finally {
+      setWriting(false);
+    }
+  }
+
   async function enhance() {
     if (!facts.trim()) {
       setEnhanceMsg("Write a short idea in the box, then enhance it.");
@@ -759,39 +796,7 @@ export default function StoryGenerator({
       <div className="layout28">
         <div className="composer28">
           <div className="chat28">
-            <div className="row28">
-              <span className="star28">
-                <Sparkles />
-              </span>
-              <h2>
-                Astra <em>6.3</em>
-              </h2>
-              <small>DIRECTOR</small>
-            </div>
-            {film && (
-              <StudioPrompts
-                onUse={(h) => {
-                  setFacts(h.prompt);
-                  savePlan(undefined);
-                  if (h.title) setCompany(h.title.slice(0, 80));
-                  if (h.duration && h.duration >= 2 && h.duration <= 600)
-                    setDuration(Math.round(h.duration));
-                  if (h.aspect && ["16:9", "9:16", "1:1", "4:3"].includes(h.aspect))
-                    setAspectRatio(h.aspect);
-                  if (h.language) setLanguage(h.language);
-                  setLlmModel("direct");
-                }}
-              />
-            )}
-            <p>
-              {tip ||
-                enhanceMsg ||
-                (current(plan, facts, duration) && output === "video"
-                  ? "Your scene plan is ready. Open Script to adjust the shots."
-                  : film
-                    ? "What movie are we making today?"
-                    : "What story would you like to tell?")}
-            </p>
+            {(tip || enhanceMsg) && <p className="tip28">{tip || enhanceMsg}</p>}
             <div className="message28">
               <textarea
                 ref={input}
@@ -817,16 +822,23 @@ export default function StoryGenerator({
                     {refImages.length || ""}
                   </button>
                 )}
-                <button onClick={enhance} disabled={locked}>
-                  <Sparkles />
-                  Enhance · 3¢ max
-                </button>
-                <button
+                {film ? (
+                  <button type="button" className="write28" onClick={writeScript} disabled={locked || writing}>
+                    <Sparkles />
+                    {writing ? "Writing your script…" : "✨ Write my script (free)"}
+                  </button>
+                ) : (
+                  <button onClick={enhance} disabled={locked}>
+                    <Sparkles />
+                    Enhance · 3¢ max
+                  </button>
+                )}
+                {!film && <button
                   className="send28"
                   aria-label="Send to Astra"
                   onClick={() => {
                     if (!facts.trim()) return ask();
-                    if (output === "video") {
+                    if (false) {
                       if (
                         llmModel === "direct" &&
                         !current(plan, facts, duration)
@@ -842,7 +854,7 @@ export default function StoryGenerator({
                   }}
                 >
                   <ArrowUp />
-                </button>
+                </button>}
               </div>
             </div>
             {refImages.length > 0 && film && (
@@ -852,7 +864,30 @@ export default function StoryGenerator({
                 ))}
               </div>
             )}
-            <div className="tools28">
+            {film && scriptIdea && scriptIdea !== facts.trim() && (
+              <button type="button" className="undo28" onClick={() => { direction(scriptIdea); setScriptIdea(""); setEnhanceMsg(null); }}>
+                ↩ Back to my idea
+              </button>
+            )}
+              {film && (
+              <StudioPrompts
+                onUse={(h) => {
+                  setFacts(h.prompt);
+                  savePlan(undefined);
+                  if (h.title) setCompany(h.title.slice(0, 80));
+                  if (h.duration && h.duration >= 2 && h.duration <= 600)
+                    setDuration(Math.round(h.duration));
+                  if (h.aspect && ["16:9", "9:16", "1:1", "4:3"].includes(h.aspect))
+                    setAspectRatio(h.aspect);
+                  if (h.language) setLanguage(h.language);
+                  setLlmModel("direct");
+                }}
+              />
+            )}
+            <details className="more28">
+              <summary>More options</summary>
+              <div className="tools28">
+
               {film && (
                 <button onClick={open("Cast & photos")}>
                   <ScanFace />
@@ -889,11 +924,27 @@ export default function StoryGenerator({
                   {picked ? "" : " · Astra"}
                 </button>
               )}
-            </div>
+                          </div>
+            </details>
+            {film && (
+              <div className="aspect28" role="group" aria-label="Aspect ratio">
+                <span>Frame</span>
+                {["16:9", "9:16", "1:1", "4:3"].map((r) => (
+                  <button type="button" key={r} aria-pressed={r === aspectRatio} disabled={locked} onClick={() => setAspectRatio(r)}>{r}</button>
+                ))}
+              </div>
+            )}
+            {film && (
+              <a className="filmLink28" href="/script-generator?mode=film">
+                <Clapperboard />
+                <span><b>Make a longer film</b><small>Up to 60 min in 6 sessions</small></span>
+                <span aria-hidden="true">→</span>
+              </a>
+            )}
           </div>
           <div className="options28">
             <div className="row28">
-              <h2>Production</h2>
+              <h2>{film ? "Length & quality" : "Production"}</h2>
               <button onClick={open("Style & framing")}>
                 <SlidersHorizontal />
                 {styleOptions

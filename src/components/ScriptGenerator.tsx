@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { ASPECTS, DURATIONS, GENRES, IDEA_MAX, LANGUAGES, STYLES } from "@/lib/promptAgent";
 import { GUEST_PROMPTS_KEY, studioUrl } from "@/lib/promptHandoff";
+import { movieScript } from "@/lib/scriptText";
 
 type Scene = { heading: string; seconds: string; action: string; camera: string; audio: string };
 type Settings = { genre: string; duration: number; aspect: string; style: string; language: string };
@@ -22,6 +23,7 @@ export default function ScriptGenerator() {
   const [idea, setIdea] = useState("");
   const [settings, setSettings] = useState<Settings>({ genre: "Any", duration: 15, aspect: "16:9", style: "Any", language: "English" });
   const [result, setResult] = useState<Result | null>(null);
+  const [script, setScript] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
@@ -61,6 +63,7 @@ export default function ScriptGenerator() {
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw Error(d.message || "Something went wrong. Please try again.");
       setResult(d);
+      setScript(movieScript(d));
       setSignedIn(!!d.signedIn);
       setRefine("");
       if (d.signedIn) {
@@ -101,17 +104,14 @@ export default function ScriptGenerator() {
   function open(p: Saved) {
     setIdea(p.idea || p.title);
     setSettings({ ...settings, ...p.settings });
-    setResult({ title: p.title, logline: p.logline, scenes: [], script: p.script, prompt: p.prompt, settings: p.settings });
+    const r = { title: p.title, logline: p.logline, scenes: [], script: p.script, prompt: p.prompt, settings: p.settings };
+    setResult(r);
+    setScript(movieScript(r));
     setTimeout(() => document.getElementById("sgResult")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }
 
   return (
     <div className="sg">
-      <ol className="sgSteps" aria-label="How it works">
-        <li className="on"><b>1</b> Idea</li>
-        <li className={result ? "on" : ""}><b>2</b> Prompt</li>
-        <li><b>3</b> Movie</li>
-      </ol>
 
       <section className="sgCard">
         <label className="sgLabel" htmlFor="sgIdea">Your movie idea</label>
@@ -132,59 +132,32 @@ export default function ScriptGenerator() {
           <label>Language<select value={settings.language} onChange={(e) => set("language", e.target.value)}>{LANGUAGES.map((l) => <option key={l}>{l}</option>)}</select></label>
         </div>
         <button className="sxBtn sgGo" type="button" disabled={busy} onClick={() => generate("new")}>
-          {busy ? "Writing your script…" : "Generate my script & prompt"}
+          {busy ? "Writing your script…" : "✨ Write my script (free)"}
         </button>
         {error && <p className="sgError" role="alert">{error}</p>}
       </section>
 
       {result && (
         <section className="sgResult" id="sgResult">
-          <div className="sgCard">
-            <small>Your movie</small>
-            <h2>{result.title}</h2>
-            {result.logline && <p className="sgLogline">{result.logline}</p>}
-            <p className="sgMeta">{result.settings.genre !== "Any" ? result.settings.genre + " · " : ""}{lengthLabel(result.settings.duration)} · {result.settings.aspect}{result.settings.style !== "Any" ? " · " + result.settings.style : ""} · {result.settings.language}</p>
-          </div>
-
-          {(result.scenes.length > 0 || result.script) && (
-            <div className="sgCard">
-              <h3>Scene-by-scene script</h3>
-              {result.scenes.length > 0 ? (
-                <ol className="sgScenes">
-                  {result.scenes.map((s, i) => (
-                    <li key={i}>
-                      <b>{s.heading}{s.seconds ? <em> · {s.seconds}</em> : null}</b>
-                      <p>{s.action}</p>
-                      {s.camera && <p className="sgSub"><span>Camera</span> {s.camera}</p>}
-                      {s.audio && <p className="sgSub"><span>Sound</span> {s.audio}</p>}
-                    </li>
-                  ))}
-                </ol>
-              ) : (
-                <pre className="sgPre">{result.script}</pre>
-              )}
-            </div>
-          )}
-
           <div className="sgCard sgPromptCard">
             <div className="sgRow">
-              <h3>Movie prompt</h3>
-              <span>{result.prompt.length.toLocaleString("en-US")} characters</span>
+              <h2 className="sgOneTitle">Your movie script</h2>
+              <span>{lengthLabel(result.settings.duration)} · {result.settings.aspect}</span>
             </div>
-            <p className="sgPrompt">{result.prompt}</p>
+            <p className="sgNote sgEditHint">Read it and change anything you like.</p>
+            <textarea className="sgScript" aria-label="Your movie script" value={script} onChange={(e) => setScript(e.target.value)} rows={Math.min(26, Math.max(10, script.split("\n").length + 2))} />
             <div className="sgButtons">
-              <button className="sxBtn" type="button" onClick={() => usePrompt(result)}>Use this prompt → Make the movie</button>
-              <button className="sxGhost" type="button" onClick={() => copy(result.prompt)}>Copy prompt</button>
-              {result.script && <button className="sxGhost" type="button" onClick={() => copy(result.title + "\n\n" + result.logline + "\n\n" + result.script)}>Copy script</button>}
+              <button className="sxBtn" type="button" onClick={() => usePrompt({ ...result, prompt: script })}>Make this movie →</button>
+              <button className="sxGhost" type="button" onClick={() => copy(script)}>Copy</button>
             </div>
             {note && <p className="sgNote" role="status">{note}</p>}
             {signedIn === false && (
-              <p className="sgNote">Saved on this device. <a href="/signup?next=/script-generator">Create a free account</a> to keep your prompts in your studio.</p>
+              <p className="sgNote">Saved on this device. <a href="/signup?next=/script-generator">Create a free account</a> to keep your scripts in your studio.</p>
             )}
           </div>
 
-          <div className="sgCard">
-            <h3>Refine it</h3>
+          <details className="sgCard sgMore">
+            <summary>Change something in the script</summary>
             <div className="sgChips">
               {["Make it more dramatic", "Make it funnier", "Darker mood", "Faster pacing", "More cinematic camera work", "Add dialogue"].map((c) => (
                 <button key={c} type="button" disabled={busy} onClick={() => setRefine(c)}>{c}</button>
@@ -192,16 +165,15 @@ export default function ScriptGenerator() {
             </div>
             <div className="sgRefine">
               <input value={refine} maxLength={400} onChange={(e) => setRefine(e.target.value)} placeholder="Tell us what to change…" aria-label="What to change" />
-              <button className="sxBtn" type="button" disabled={busy || !refine.trim()} onClick={() => generate("refine")}>{busy ? "…" : "Refine"}</button>
+              <button className="sxBtn" type="button" disabled={busy || !refine.trim()} onClick={() => generate("refine")}>{busy ? "…" : "Rewrite"}</button>
             </div>
-            <button className="sxGhost sgAgain" type="button" disabled={busy} onClick={() => generate("again")}>Regenerate a new version</button>
-          </div>
+          </details>
         </section>
       )}
 
       {mine.length > 0 && (
         <section className="sgCard sgMine">
-          <h3>My prompts</h3>
+          <h3>My scripts</h3>
           {!signedIn && <p className="sgNote">Kept on this device. <a href="/signup?next=/script-generator">Sign up</a> to save them to your account.</p>}
           <ul>
             {mine.map((p) => (

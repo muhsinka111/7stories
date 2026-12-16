@@ -235,3 +235,17 @@
   .sgCard { padding: 24px; }
   .sgGo { width: auto; padding: 14px 28px; }
 }
+
+/* Script generator: keep every result inside the screen and readable on phones */
+.sg, .sgResult { grid-template-columns: minmax(0, 1fr); }
+.sg > *, .sgResult > *, .sgCard, .sgCard > * { min-width: 0; max-width: 100%; }
+.sgCard, .sgCard p, .sgCard li, .sgCard h2, .sgCard h3, .sgPrompt, .sgPre { overflow-wrap: anywhere; word-break: normal; white-space: normal; }
+.sgPrompt, .sgPre { white-space: pre-wrap; }
+.sg textarea.sgScript { display: block; width: 100%; min-height: 260px; resize: vertical; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; font-size: 16px; color: #f3ead8; background: #0b0906; }
+.sgOneTitle { margin: 0; font-size: 1.25rem; color: #f6db9d; }
+.sgEditHint { margin: -4px 0 10px; }
+.sgButtons { flex-wrap: wrap; }
+.sgButtons .sxBtn { flex: 1 1 200px; justify-content: center; min-height: 48px; }
+.sgMore summary { cursor: pointer; color: #f6db9d; font-weight: 600; padding: 4px 0; }
+.sgMore[open] summary { margin-bottom: 12px; }
+.sgWrap { padding-left: 16px; padding-right: 16px; }

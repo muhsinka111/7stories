@@ -866,3 +866,24 @@ body:has(.sheet28[open]) {
   letter-spacing: 0.02em;
   color: var(--muted, #a89574);
 }
+
+/* Cleaner Movie maker */
+.maker28 .write28 { min-height: 44px; padding: 10px 16px !important; border-radius: 999px; font-weight: 700; color: #1c1309 !important; background: linear-gradient(135deg, #fbe8b8, #c38f4a) !important; border: 0 !important; }
+.maker28 .write28 svg { color: #1c1309; }
+.maker28 .tip28 { margin: 0 0 10px; color: #d8c8a6; font-size: 14px; }
+.maker28 .undo28 { margin: 8px 0 0; padding: 8px 4px; background: none; border: 0; color: #cdbf9f; font-size: 13px; cursor: pointer; }
+.maker28 .more28 { margin-top: 14px; border-top: 1px solid rgba(246, 219, 157, 0.12); }
+.maker28 .more28 > summary { list-style: none; cursor: pointer; padding: 14px 2px; min-height: 44px; color: #e6d3a8; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+.maker28 .more28 > summary::-webkit-details-marker { display: none; }
+.maker28 .more28 > summary::after { content: "＋"; color: #c38f4a; }
+.maker28 .more28[open] > summary::after { content: "－"; }
+.maker28 .more28 .tools28 { margin-top: 0; }
+.maker28 .more28 .tools28 button { min-height: 44px; }
+.maker28 .aspect28 { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.maker28 .aspect28 > span { color: #b3a68c; font-size: 13px; margin-right: 2px; }
+.maker28 .aspect28 button { min-height: 40px; min-width: 58px; border-radius: 12px; border: 1px solid rgba(246, 219, 157, 0.18); background: rgba(246, 219, 157, 0.04); color: #e9dcc0; font-size: 14px; cursor: pointer; }
+.maker28 .aspect28 button[aria-pressed="true"] { background: linear-gradient(135deg, #fbe8b8, #c38f4a); color: #1c1309; border-color: transparent; font-weight: 700; }
+.maker28 .filmLink28 { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(233, 194, 122, 0.28); background: rgba(233, 194, 122, 0.05); color: #f6db9d; text-decoration: none; }
+.maker28 .filmLink28 span:nth-child(2) { flex: 1; display: grid; }
+.maker28 .filmLink28 small { color: #b3a68c; font-size: 12px; }
+.maker28 .message28 textarea { font-size: 16px; }
