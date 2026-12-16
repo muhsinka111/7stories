@@ -50,6 +50,7 @@ export type SiteMovie = Omit<Movie, "collection"> & {
   kind: string;
   sourceUrl?: string;
   portrait: boolean;
+  sort: number;
   tags: string[];
   // Small jpg poster and a short muted preview clip for cards; the full file is only for the watch page.
   thumb: string;
@@ -99,6 +100,7 @@ function toMovie(r: ShowcaseRow): SiteMovie {
     create: "/dashboard?create=video",
     kind: r.kind,
     sourceUrl: r.source_url || undefined,
+    sort: r.sort ?? 0,
     portrait: !!(r.width && r.height && r.height > r.width),
     tags: (r.tags || r.genre).split(",").map((t) => t.trim()).filter(Boolean),
     thumb: staticSet.has(r.slug)
@@ -154,11 +156,18 @@ function mix(list: SiteMovie[]) {
     for (const g of groups) if (g.length) out.push(g.shift()!);
   return out;
 }
+// Films marked Trending, newest first, for the "Trending now" row at the top of the home page.
+export const trendingFilms = (list: SiteMovie[]) =>
+  list.filter((m) => m.tags.includes("Trending")).sort((a, b) => b.sort - a.sort);
+
 export function categoryRows(list: SiteMovie[]) {
   const rows = CATEGORIES.map((c) => ({
     id: c.toLowerCase().replace(/[^a-z]/g, ""),
     title: rowTitle[c] ?? c,
-    items: mix(list.filter((m) => m.tags.includes(c))),
+    items: [
+      ...list.filter((m) => m.tags.includes(c) && m.tags.includes("Trending")).sort((a, b) => b.sort - a.sort),
+      ...mix(list.filter((m) => m.tags.includes(c) && !m.tags.includes("Trending"))),
+    ],
   }));
   rows.push({
     id: "shorts",
@@ -168,7 +177,7 @@ export function categoryRows(list: SiteMovie[]) {
   rows.push({
     id: "full",
     title: "Full films",
-    items: list.filter((m) => m.kind === "full"),
+    items: [...list.filter((m) => m.kind === "full")].sort((a, b) => b.sort - a.sort),
   });
   return rows.filter((r) => r.items.length);
 }
