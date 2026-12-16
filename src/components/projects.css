@@ -54,7 +54,7 @@
 .pjFoot a{color:#f2d27a}
 .fpTabs{max-width:760px;margin:0 auto 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px;border-radius:16px;background:#120f0c;border:1px solid rgba(212,175,55,.25)}
 .fpTabs button{display:grid;gap:2px;padding:10px;border:0;border-radius:12px;background:transparent;color:#cfc3ab;font-weight:700;font-size:.95rem;cursor:pointer}
-.fpTabs button small{font-weight:400;font-size:.72rem;opacity:.8}
+.fpTabs button small{font-weight:500;font-size:.72rem;opacity:.85;color:inherit;text-transform:none;letter-spacing:0}
 .fpTabs button[aria-selected='true']{background:linear-gradient(135deg,#f2d27a,#b8862b);color:#1a1206}
 .fpBible{padding-left:18px;color:#cfc3ab}
 .fpBible b{color:#f2d27a;margin-right:4px}
