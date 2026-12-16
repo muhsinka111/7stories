@@ -21,9 +21,15 @@ export default function Quote({
   balance,
   starter = false,
   astra,
+  collapse = false,
+  onAuto,
 }: {
   // The model Astra recommends for this brief.
   astra?: string;
+  // Fold the model list away behind the chosen model (the studio).
+  collapse?: boolean;
+  // Hand the choice back to Astra after the customer picked a model.
+  onAuto?: () => void;
   directOnly?: boolean;
   previous?: number;
   balance?: number | null;
@@ -52,7 +58,23 @@ export default function Quote({
       <legend>Production settings</legend>
       {price.motion > 0 && (
         <>
-          <small>Choose model</small>
+          {collapse ? (
+            <details className="choose21">
+              <summary>
+                <span>
+                  <small>
+                    {onAuto ? "Your choice" : "Astra chose"}
+                  </small>
+                  <b>{engine.label}</b>
+                  <span>{engine.best}</span>
+                </span>
+                <i>Change</i>
+              </summary>
+              {onAuto && (
+                <button type="button" className="auto21" onClick={onAuto}>
+                  Let Astra choose
+                </button>
+              )}
           {[
             ["HappyWan · made for 7stories", (k: string) => !videoModels[k].fal],
             ["Specialist models", (k: string) => !!videoModels[k].fal],
@@ -102,6 +124,61 @@ export default function Quote({
               )
             );
           })}
+            </details>
+          ) : (
+            <>
+              <small>Choose model</small>
+          {[
+            ["HappyWan · made for 7stories", (k: string) => !videoModels[k].fal],
+            ["Specialist models", (k: string) => !!videoModels[k].fal],
+          ].map(([title, group]) => {
+            const keys = Object.keys(videoModels).filter(
+              (k) =>
+                (group as (k: string) => boolean)(k) &&
+                (!previous || !videoModels[k].fal),
+            );
+            return (
+              keys.length > 0 && (
+                <div key={title as string} className="lineup21">
+                  <span className="group21">{title as string}</span>
+                  <div className="engines7 models7">
+                    {keys.map((key) => {
+                      const m = videoModels[key],
+                        next = withModel(settings, key);
+                      return (
+                        <button
+                          type="button"
+                          key={key}
+                          aria-pressed={key === settings.videoModel}
+                          onClick={() => change(next)}
+                        >
+                          <span className="top21">
+                            <b>{m.label}</b>
+                            <strong>{usd(cents(quote(next).motion))}</strong>
+                          </span>
+                          {(m.maker || key === astra || key === "happywan") && (
+                            <span className="tags21">
+                              {m.maker && <em>{m.maker}</em>}
+                              {key === "happywan" && <i>Default</i>}
+                              {key === astra && <i>Astra&apos;s pick</i>}
+                            </span>
+                          )}
+                          <span className="best21">{m.best}</span>
+                          <span>
+                            {m.note}
+                            {next.resolution !== settings.resolution &&
+                              " · " + next.resolution}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )
+            );
+          })}
+            </>
+          )}
           {engine?.fal && (
             <small>
               Makes your movie from your words in shots of up to {engine.clip}s

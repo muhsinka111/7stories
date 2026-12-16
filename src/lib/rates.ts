@@ -20,10 +20,13 @@ export type VideoModel = {
   even?: boolean;
   // What the model is best at, for the picker and the landing page.
   best?: string;
+  // The look it stands for on the landing page.
+  look?: string;
   fal?: string;
 };
 export const videoModels: Record<string, VideoModel> = {
   happywan: {
+    look: "Your story, your photos",
     label: "Movie",
     maker: "HappyWan",
     note: "Standard",
@@ -42,6 +45,7 @@ export const videoModels: Record<string, VideoModel> = {
     max: 600,
   },
   seedance: {
+    look: "Epic action and music videos",
     label: "Seedance 2.0",
     note: "ByteDance · 15s shots",
     best: "Multi-shot cinematic action and music videos",
@@ -53,6 +57,7 @@ export const videoModels: Record<string, VideoModel> = {
     fal: "bytedance/seedance-2.0/text-to-video",
   },
   kling: {
+    look: "Real physics and science",
     label: "Kling 3",
     note: "Kuaishou · 15s shots",
     best: "Realistic motion, physics and 3D anatomy",
@@ -64,6 +69,7 @@ export const videoModels: Record<string, VideoModel> = {
     fal: "fal-ai/kling-video/v3/standard/text-to-video",
   },
   omni: {
+    look: "Lifelike drama",
     label: "Gemini Omni",
     maker: "Google",
     note: "Realism with sound · 15s shots",
@@ -76,6 +82,7 @@ export const videoModels: Record<string, VideoModel> = {
     fal: "google/gemini-omni-flash/v1.2/text-to-video",
   },
   pixverse: {
+    look: "Anime and stylized",
     label: "PixVerse V7",
     note: "PixVerse · stylized · 60s shots",
     best: "Anime, 3D animation and stylized looks",
@@ -87,6 +94,7 @@ export const videoModels: Record<string, VideoModel> = {
     fal: "pixverse/v7/text-to-video",
   },
   hailuo: {
+    look: "Family cartoons",
     label: "Hailuo H3",
     note: "MiniMax · cartoons · 10s shots",
     best: "Family cartoons and Pixar-style animation",
@@ -97,6 +105,7 @@ export const videoModels: Record<string, VideoModel> = {
     fal: "minimax/h3-max/text-to-video",
   },
   grok: {
+    look: "Quick social clips",
     label: "Grok Imagine",
     note: "xAI · 10s shots",
     best: "Quick, punchy social clips",
@@ -107,6 +116,7 @@ export const videoModels: Record<string, VideoModel> = {
     fal: "xai/grok-imagine-video/text-to-video",
   },
   ltx: {
+    look: "Full HD ads and portraits",
     label: "LTX-2.3 Fast",
     note: "Lightricks · Full HD value · 20s shots",
     best: "Low-cost Full HD scenes, products and portraits",
@@ -119,6 +129,7 @@ export const videoModels: Record<string, VideoModel> = {
     fal: "fal-ai/ltx-2.3/text-to-video/fast",
   },
   vidu: {
+    look: "Budget characters",
     label: "Vidu Q3 Turbo",
     note: "Shengshu · budget · 16s shots",
     best: "Budget clips with steady characters",
@@ -156,7 +167,7 @@ export function suggestModel(text: string) {
   // Realistic 3D medical and science explainers, such as a look inside the body.
   if (explainer(text)) return "kling";
   // Anime and other drawn looks suit PixVerse; other cartoons suit Hailuo.
-  if (/\b(anime|manga|ghibli|claymation|comic book)\b/i.test(text))
+  if (/(?<!\p{L})(anime|manga|ghibli|claymation|comic book|kil animasyon)(?!\p{L})/iu.test(text))
     return "pixverse";
   if (animated(text)) return "hailuo";
   return undefined;
@@ -213,8 +224,9 @@ export function billedSeconds(total: number, model: string) {
     .reduce((a, n) => a + shotLength(n, model), 0);
 }
 // Words in a brief that ask for an animated look.
+// Includes common Turkish, Spanish, French, German and Portuguese words.
 export const animated = (text: string) =>
-  /\b(cartoons?|animated|animation|anime|pixar|disney|claymation|comic|toon|2d|3d animation)\b/i.test(
+  /(?<!\p{L})(cartoons?|animated|animation|anime|pixar|disney|claymation|comic|toon|2d|3d animation|çizgi ?film\p{L}*|çizgi|animasyon\p{L}*|karikatür\p{L}*|dibujos? animados?|animad[oa]s?|animación|dessins? animés?|zeichentrick\p{L}*|desenhos? animados?)(?!\p{L})/iu.test(
     text,
   );
 export const qualities = ["480p", "720p", "1080p"];

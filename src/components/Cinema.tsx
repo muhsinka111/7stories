@@ -476,13 +476,14 @@ export default function Cinema() {
       </section>
       <section className="lineup7" id="models">
         <div className="order7head">
-          <small>✦ The studio&apos;s cameras ✦</small>
+          <small>✦ Every look your story needs ✦</small>
           <h2>
-            Ten models, one studio. <em>Astra picks the right one.</em>
+            Tell your story. <em>Astra picks the camera.</em>
           </h2>
           <p>
-            HappyWan makes most movies. Astra switches to a specialist only
-            when your story needs it. You can always choose yourself.
+            Most movies are made with HappyWan. For cartoons, anime or a look
+            inside the body, Astra calls in a specialist. No setup, no
+            choosing.
           </p>
         </div>
         <div className="lineup7grid">
@@ -500,10 +501,11 @@ export default function Cinema() {
                 </button>
                 <div>
                   <small>
+                    {keys.map((k) => videoModels[k].label).join(" · ")} ·{" "}
                     {m.maker ?? m.note.split(" · ")[0]}
                     {keys[0] === "happywan" && <b>Default</b>}
                   </small>
-                  <h3>{keys.map((k) => videoModels[k].label).join(" · ")}</h3>
+                  <h3>{m.look}</h3>
                   <p>{m.best}</p>
                   <a href={"/dashboard?create=video&videoModel=" + keys[0]}>
                     Make with {m.label} · 10s from {priceFrom(keys[0], 10)}{" "}

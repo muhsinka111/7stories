@@ -656,14 +656,16 @@ export default function StoryGenerator({
   const film = output === "video" || output === "both";
   // Tell the customer when Astra's reading of the brief changes the model.
   const [told, setTold] = useState("");
-  if (film && !picked && astra.reason && told !== astra.model + astra.reason) {
-    setTold(astra.model + astra.reason);
+  const said = astra.note || astra.reason;
+  if (film && !picked && said && told !== astra.model + said) {
+    setTold(astra.model + said);
     setTip(
-      "Astra picked " +
-        videoModels[astra.model].label +
-        ": " +
-        astra.reason.replace(/\.?$/, ".") +
-        " Change it in the review.",
+      astra.note ||
+        "Astra picked " +
+          videoModels[astra.model].label +
+          ": " +
+          astra.reason.replace(/\.?$/, ".") +
+          " Change it in the review.",
     );
   }
   const locked = loading || planning || avatarBusy || enhancing || preparing;
@@ -888,6 +890,7 @@ export default function StoryGenerator({
             <Order
               settings={settings}
               astra={astra.model}
+              onAuto={picked ? () => setPicked(false) : undefined}
               balance={credits}
               change={(s) => {
                 setDuration(s.duration);

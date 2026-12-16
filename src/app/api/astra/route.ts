@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { allowRequest, getVerifiedUser } from "@/lib/supabase";
 import { getSessionToken } from "@/lib/session";
-import { astraPick, namedModel, videoModels } from "@/lib/rates";
+import { astraPick, namedModel, suggestModel } from "@/lib/rates";
 
 // Models Astra may choose without being asked. HappyWan is the default; the
 // rest are picked only for what they clearly do better.
@@ -65,12 +65,14 @@ export async function POST(request: Request) {
     );
     const data = await r.json();
     const out = JSON.parse(data.choices?.[0]?.message?.content ?? "{}");
-    const model = Object.hasOwn(strengths, out.model) ? out.model : quick;
-    // A model that can't make this length leaves the movie on HappyWan.
-    const fits = !videoModels[model].fal || length <= videoModels[model].max;
+    // A look the rules recognize for sure (a cartoon, anime, an anatomy
+    // explainer) is never moved back to HappyWan. The studio checks length.
+    const rule = suggestModel(brief);
+    const said = Object.hasOwn(strengths, out.model) ? out.model : "happywan";
+    const model = said === "happywan" && rule ? rule : said;
     return NextResponse.json({
-      model: fits ? model : "happywan",
-      reason: fits && model !== "happywan" ? String(out.reason ?? "").slice(0, 140) : "",
+      model,
+      reason: model === said && model !== "happywan" ? String(out.reason ?? "").slice(0, 140) : "",
     });
   } catch {
     return NextResponse.json({ model: quick, reason: "" });

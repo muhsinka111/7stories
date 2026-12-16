@@ -519,6 +519,17 @@ body {
 .budget22 button{margin-top:10px;color:#141514;background:#ceff56;border-radius:10px;font-weight:600;padding:9px;width:100%}
 .price7 .models7{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
 .price7 .lineup21{display:grid;gap:6px;margin-bottom:6px}
+.price7 .choose21{border:1px solid #ffffff30;border-radius:12px;padding:0 12px}
+.price7 .choose21[open]{padding-bottom:10px}
+.price7 .choose21 summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;cursor:pointer;list-style:none}
+.price7 .choose21 summary::-webkit-details-marker{display:none}
+.price7 .choose21 summary>span{display:grid;gap:2px}
+.price7 .choose21 summary small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
+.price7 .choose21 summary b{font-size:15px}
+.price7 .choose21 summary span span{font-size:12.5px;opacity:.85}
+.price7 .choose21 summary i{font-style:normal;font-size:12px;padding:5px 12px;border:1px solid currentColor;border-radius:20px;white-space:nowrap}
+.price7 .choose21[open] summary i{opacity:.6}
+.price7 .auto21{margin:0 0 10px;padding:6px 12px;border:1px solid currentColor;border-radius:20px;font-size:12px}
 .price7 .group21{font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
 .price7 .models7 button{align-content:start;gap:5px}
 .price7 .models7 .top21{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:inherit}
