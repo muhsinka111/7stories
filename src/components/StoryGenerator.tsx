@@ -797,11 +797,11 @@ export default function StoryGenerator({
         <div className="composer28">
           <div className="chat28">
             {(tip || enhanceMsg) && <p className="tip28">{tip || enhanceMsg}</p>}
-            <div className="message28">
+            <div className={"message28" + (film && scriptIdea ? " scripted28" : "")}>
               <textarea
                 ref={input}
                 aria-label="Message Astra"
-                rows={4}
+                rows={film && scriptIdea ? 14 : 4}
                 value={facts}
                 onChange={(e) => direction(e.target.value)}
                 disabled={locked}
