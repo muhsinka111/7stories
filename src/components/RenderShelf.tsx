@@ -53,7 +53,7 @@ export function ExtendMovie({
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...body, maxCents: quote(settings).max }),
+        body: JSON.stringify({ ...body, maxCents: quote({ ...settings, extend: m.id }).max }),
       });
       const data = await res.json();
       if (!res.ok) throw Error(data.message || "Sign in again to continue.");
@@ -147,13 +147,13 @@ export function ExtendMovie({
               busy ||
               planning ||
               !idea.trim() ||
-              (credits != null && credits * 5 < quote(settings).max)
+              (credits != null && credits * 5 < quote({ ...settings, extend: m.id }).max)
             }
             className="btn btn-primary mt-3"
             onClick={extend}
           >
             Create {m.duration + settings.duration}s version ·{" "}
-            up to {usd(quote(settings).max)}
+            up to {usd(quote({ ...settings, extend: m.id }).max)}
           </button>
         </>
       )}

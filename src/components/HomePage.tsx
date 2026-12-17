@@ -1,6 +1,7 @@
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 import { FilmRow } from "./FilmRow";
 import { categoryRows, type SiteMovie } from "@/lib/showcase";
+import { holiday, firstMovie, holidayOn, usd } from "@/lib/rates";
 
 function Cta({ title, text }: { title: string; text: string }) {
   return (
@@ -22,6 +23,12 @@ export default function HomePage({ films }: { films: SiteMovie[] }) {
   return (
     <main className="sx">
       <SiteHeader />
+      <a className="xmBar" href="/christmas">
+        {holidayOn()
+          ? "🎄 Christmas offer: your family in a " + holiday.seconds + "-second movie for " + usd(holiday.cents) + " · First movie " + usd(firstMovie.cents)
+          : "Your first movie for " + usd(firstMovie.cents)}
+        <b>Make yours →</b>
+      </a>
       <section className="sxHero">
         <video autoPlay muted loop playsInline preload="auto" poster="/showcase/hero.jpg" src="/showcase/hero.mp4" aria-hidden="true" />
         <div className="sxHeroShade" />

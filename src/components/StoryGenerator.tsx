@@ -4,7 +4,7 @@ import { sampleVideo, samplePoster } from "@/lib/studioSamples";
 import { useAstraPick } from "./useAstraPick";
 import ReferenceGuide from "./ReferenceGuide";
 import { findYoutubeLinks, mostlyYoutubeLink, withoutYoutubeLinks, imageLinkIn } from "@/lib/youtubeUrl";
-import { briefs } from "@/lib/briefs";
+import { briefs, holidayBriefs } from "@/lib/briefs";
 import Downloads from "./Downloads";
 import Astra, { current, type Plan } from "./Astra";
 import StudioPrompts from "./StudioPrompts";
@@ -37,6 +37,7 @@ import {
   animated,
   explainer,
   astraPick,
+  setShopper,
 } from "@/lib/rates";
 import { AvatarStudio, Production, SceneList } from "./Production";
 import { ExtendMovie } from "./RenderShelf";
@@ -211,7 +212,10 @@ export default function StoryGenerator({
       mode = q.get("create");
     fetch("/api/me")
       .then((r) => r.json())
-      .then((d) => setPayable(Boolean(d.movieCheckout)))
+      .then((d) => {
+        setShopper({ first: Boolean(d.firstMovie) });
+        setPayable(Boolean(d.movieCheckout));
+      })
       .catch(() => {});
     if (q.get("payment") === "cancelled")
       toast("Checkout cancelled. Nothing was charged.", "info");
@@ -226,6 +230,12 @@ export default function StoryGenerator({
         setFacts(brief);
         sessionStorage.removeItem("own28");
       }
+    }
+    const holidayIdea = holidayBriefs.find((b) => b.id === q.get("brief"));
+    if (holidayIdea) {
+      setStyle(holidayIdea.style);
+      setCategory(holidayIdea.category);
+      setFacts(holidayIdea.prompt);
     }
     const preset = briefs.find((b) => b.id === q.get("brief"));
     if (preset) {
@@ -247,7 +257,7 @@ export default function StoryGenerator({
       setLlmModel(q.get("model")!);
     const f = films.find((f) => f[0] === q.get("sample"));
     const choice = CATEGORIES.find((c) => c.key === q.get("category"));
-    if (!preset) setCategory(choice?.key || "family");
+    if (!preset && !holidayIdea) setCategory(choice?.key || "family");
     if (choice) {
       setStyle(choice.visualStyle);
       setFacts(

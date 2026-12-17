@@ -92,3 +92,35 @@ export const briefs = [
       "Bring my family photograph to life. Keep the original setting and faces. Slowly move closer as two people catch each other’s eye and smile.",
   },
 ] as const;
+
+// Christmas ideas, linked from /christmas. They open in the studio but are
+// not catalog samples. Add family photos to star in them.
+export const holidayBriefs = [
+  {
+    id: "xmas-morning",
+    name: "Christmas morning",
+    category: "family",
+    style: "photoreal",
+    tag: "Christmas · Your family's magical morning.",
+    prompt:
+      "Christmas morning in a warm living room. The children run down the stairs and freeze at the glowing tree. Snow falls past the window as the family opens one special present together, laughing, and the camera rises over the tree as fairy lights twinkle.",
+  },
+  {
+    id: "xmas-santa",
+    name: "Santa's visit",
+    category: "family",
+    style: "storybook 3D animation",
+    tag: "Christmas · Catch Santa in your living room.",
+    prompt:
+      "On Christmas Eve a child tiptoes downstairs and finds Santa placing gifts under the tree. Santa smiles, puts a finger to his lips and hands the child a glowing snow globe. Outside, the sleigh lifts off over the snowy rooftops.",
+  },
+  {
+    id: "xmas-card",
+    name: "Holiday card",
+    category: "family",
+    style: "photoreal",
+    tag: "Christmas · A moving card for grandparents.",
+    prompt:
+      "A cozy winter cabin at dusk. The family steps out in warm scarves, waves at the camera and holds up a sign that reads Merry Christmas. Gentle snow, golden window light, and the camera slowly pulls back over the snowy pines.",
+  },
+] as const;

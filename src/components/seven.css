@@ -254,3 +254,13 @@
 .sgMineActions { flex-wrap: wrap; }
 .sgMine ul { grid-template-columns: minmax(0, 1fr); }
 .sgMine li { min-width: 0; max-width: 100%; }
+/* Christmas offer */
+.xmBar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; padding: 10px 16px; background: linear-gradient(90deg, #6b1414, #8c1d1d 50%, #6b1414); color: #fff3dc; font-size: 14px; text-align: center; text-decoration: none; }
+.xmBar b { color: var(--sx-gold-hi); white-space: nowrap; }
+.xmPrice { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 22px; }
+.xmPrice div { display: grid; padding: 12px 16px; border-radius: 14px; background: #1b120acc; border: 1px solid var(--sx-line); min-width: 150px; }
+.xmPrice b { font-family: var(--sx-serif); font-size: 30px; background: var(--sx-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.xmPrice span { color: #e4d9c3; font-size: 13px; }
+.xmIdeas li { display: grid; align-content: start; gap: 2px; }
+.xmIdeas li .sxBtn { justify-self: start; margin-top: 12px; }
+.xmNote { color: var(--sx-muted); }

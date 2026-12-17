@@ -12,7 +12,7 @@ import {
 } from "@/lib/supabase";
 import { getSessionToken } from "@/lib/session";
 import { quote, cents, usd } from "@/lib/rates";
-import { reserve, finish } from "@/lib/billing";
+import { reserve, finish, firstMovieFor } from "@/lib/billing";
 import { usesFal, falInput, falSubmit } from "@/lib/fal";
 import { writeShots } from "@/lib/astraPrompt";
 
@@ -144,7 +144,10 @@ export async function POST(request: Request) {
   }
   let price;
   try {
-    price = quote(s);
+    price = quote(
+      { ...s, extend: body.extend },
+      { first: await firstMovieFor(user.id) },
+    );
   } catch {
     return fail("Unsupported model or format.", 400);
   }

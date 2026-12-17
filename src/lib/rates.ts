@@ -238,8 +238,38 @@ export type Selection = {
   resolution: string;
   duration: number;
   model: string;
+  // Set when the movie continues an earlier one. Offers apply to new movies only.
+  extend?: unknown;
 };
-export function quote(s: Selection) {
+// Launch offers for new 7Stories Movie (HappyWan) films at 480p or 720p.
+// The first movie of an account, up to 10 seconds, costs $1.
+// Until January 1 (UTC), any movie up to 15 seconds costs $4.99.
+export const firstMovie = { seconds: 10, cents: 100 };
+export const holiday = { seconds: 15, cents: 499, ends: Date.UTC(2027, 0, 2) };
+// Who is buying, as the server knows it. In the browser the studio sets this
+// from /api/me; on the server the generate route passes it to quote().
+export type Shopper = { first?: boolean; now?: number };
+let browserShopper: Shopper = {};
+export const setShopper = (s: Shopper) => {
+  if (typeof window !== "undefined") browserShopper = s;
+};
+const shopperNow = () => (typeof window === "undefined" ? {} : browserShopper);
+export function offer(s: Selection, shopper: Shopper = shopperNow()) {
+  if (
+    s.extend ||
+    !["video", "both"].includes(s.assetMode) ||
+    s.videoModel !== "happywan" ||
+    !["480p", "720p"].includes(s.resolution)
+  )
+    return null;
+  if (shopper.first && s.duration <= firstMovie.seconds)
+    return { name: "First movie price", cents: firstMovie.cents };
+  if ((shopper.now ?? Date.now()) < holiday.ends && s.duration <= holiday.seconds)
+    return { name: "Christmas price", cents: holiday.cents };
+  return null;
+}
+export const holidayOn = (now = Date.now()) => now < holiday.ends;
+export function quote(s: Selection, shopper?: Shopper) {
   const video = ["video", "both"].includes(s.assetMode);
   const image = ["image", "both"].includes(s.assetMode);
   const engine = Object.hasOwn(videoModels, s.videoModel)
@@ -264,14 +294,19 @@ export function quote(s: Selection) {
       : writing(s.model, 12000, 0, video && s.duration > 180 ? 4200 : 1600);
   // GPT Image 1, medium, <= 2k text and 2k image tokens
   const cover = image ? 0.01 + 0.08 : 0;
+  const full =
+    !script && !cover
+      ? cents(motion)
+      : Math.ceil((motion + script + cover) * 800 - 1e-8);
+  const deal = offer(s, shopper ?? shopperNow());
   return {
     motion,
     script,
     cover,
-    max:
-      !script && !cover
-        ? cents(motion)
-        : Math.ceil((motion + script + cover) * 800 - 1e-8),
+    // The regular price, shown crossed out when an offer is cheaper.
+    full,
+    deal: deal && deal.cents < full ? deal.name : undefined,
+    max: deal ? Math.min(full, deal.cents) : full,
   };
 }
 // Switch model, keeping the length and quality where the new model allows them.
