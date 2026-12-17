@@ -1,6 +1,6 @@
 "use client";
+import Logo from "./Logo";
 import Link from "next/link";
-import Image from "next/image";
 import { useState, useEffect, useEffectEvent } from "react";
 export default function Verify({
   admin = false,
@@ -56,13 +56,7 @@ export default function Verify({
   return (
     <main className="mx-auto max-w-lg p-6 py-16 space-y-5">
       <Link href="/">
-        <Image
-          width={160}
-          height={46}
-          style={{ height: "auto" }}
-          src="/logo.svg"
-          alt="7Stories"
-        />
+        <Logo size={34} />
       </Link>
       <form
         className="card p-6 space-y-4"

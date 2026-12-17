@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import Logo from "@/components/Logo";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import "./admin-pro.css";
@@ -820,7 +820,7 @@ export default function Admin() {
     <main className="adm">
       <aside className="admSide">
         <Link href="/" className="admLogo">
-          <Image width={120} height={40} style={{ height: "auto" }} src="/logo.svg" alt="7Stories" />
+          <Logo size={24} />
         </Link>
         <small>Admin</small>
         <nav>

@@ -823,6 +823,11 @@ export default function StoryGenerator({
       <div className="layout28">
         <div className="composer28">
           <div className="chat28">
+            <h2 className="step28">
+              <i>1</i>
+              {film ? "Describe your movie" : "Describe your story"}
+              <small>Who is in it, where it happens, what goes on</small>
+            </h2>
             {(tip || enhanceMsg) && <p className="tip28">{tip || enhanceMsg}</p>}
             <div className="message28">
               <textarea
@@ -925,9 +930,109 @@ export default function StoryGenerator({
                 ))}
               </div>
             )}
-            <details className="more28">
-              <summary>More options</summary>
-              <div className="tools28">
+          </div>
+          {film && (
+            <section className="setup28" aria-label="Movie setup">
+              <h2 className="step28">
+                <i>2</i>
+                Set it up
+                <small>Shape, length and quality. The price updates as you choose.</small>
+              </h2>
+              <div className="field28">
+                <span>Shape</span>
+                <div className="aspect28 frames28" role="group" aria-label="Aspect ratio">
+                  {(
+                    [
+                      ["16:9", "Wide", "YouTube, TV"],
+                      ["9:16", "Vertical", "TikTok, Reels"],
+                      ["1:1", "Square", "Instagram"],
+                      ["4:3", "Classic", "Old film"],
+                    ] as const
+                  ).map(([r, name, use]) => (
+                    <button
+                      type="button"
+                      key={r}
+                      aria-pressed={r === aspectRatio}
+                      disabled={locked}
+                      onClick={() => setAspectRatio(r)}
+                    >
+                      <i style={{ aspectRatio: r.replace(":", "/") }} aria-hidden="true" />
+                      <b>{name}</b>
+                      <small>
+                        {r} · {use}
+                      </small>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="field28">
+                <span>Length</span>
+                <div className="aspect28 lengths28" role="group" aria-label="Movie length">
+                  {[10, 15, 30, 45, 60, 120, 300, 600]
+                    .filter((n) => n <= (videoModels[settings.videoModel]?.max ?? 600) && n >= (videoModels[settings.videoModel]?.min ?? 2))
+                    .map((n) => (
+                      <button type="button" key={n} aria-pressed={n === duration} disabled={locked} onClick={() => setDuration(n)}>
+                        {n < 60 ? n + "s" : n / 60 + " min"}
+                      </button>
+                    ))}
+                  <button type="button" aria-pressed={![10, 15, 30, 45, 60, 120, 300, 600].includes(duration)} disabled={locked} onClick={open("Review")}>
+                    {[10, 15, 30, 45, 60, 120, 300, 600].includes(duration) ? "Custom" : duration + "s"}
+                  </button>
+                </div>
+              </div>
+              <div className="field28">
+                <span>Quality</span>
+                <div className="aspect28 quality28" role="group" aria-label="Video quality">
+                  {(["480p", "720p", "1080p"] as const)
+                    .filter((r, i) => videoModels[settings.videoModel]?.rates[i] != null)
+                    .map((r) => (
+                      <button
+                        type="button"
+                        key={r}
+                        aria-pressed={r === resolution}
+                        disabled={locked}
+                        onClick={() => setResolution(r)}
+                      >
+                        <b>{r === "480p" ? "Preview" : r === "720p" ? "HD" : "Full HD"}</b>
+                        <small>
+                          {r} · {usd(quote({ ...settings, resolution: r }).max)}
+                        </small>
+                      </button>
+                    ))}
+                </div>
+              </div>
+              <div className="field28">
+                <span>Look</span>
+                <div className="lookRow28">
+                  <button type="button" onClick={open("Style & framing")} disabled={locked}>
+                    <SlidersHorizontal />
+                    {styleOptions
+                      .find((s) => s.key === style)
+                      ?.label.replace(/^[^a-zA-Z]+/, "") || style}
+                  </button>
+                  {output === "video" && (
+                    <button
+                      type="button"
+                      onClick={open("Review")}
+                      disabled={locked}
+                      title={picked ? "Model you chose" : "Astra chose this model for your brief"}
+                    >
+                      <Clapperboard />
+                      {videoModels[settings.videoModel].label}
+                      {picked ? "" : " · Astra"}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </section>
+          )}
+          <section className="extras28" aria-label="Extras">
+            <h2 className="step28">
+              <i>{film ? 3 : 2}</i>
+              Extras
+              <small>Optional: add your cast, a voice-over, or start from a template</small>
+            </h2>
+            <div className="tools28">
 
               {film && (
                 <button onClick={open("Cast & photos")}>
@@ -951,20 +1056,6 @@ export default function StoryGenerator({
                   Video link
                 </button>
               )}
-              {output === "video" && (
-                <button
-                  onClick={open("Review")}
-                  title={
-                    picked
-                      ? "Model you chose"
-                      : "Astra chose this model for your brief"
-                  }
-                >
-                  <Clapperboard />
-                  {videoModels[settings.videoModel].label}
-                  {picked ? "" : " · Astra"}
-                </button>
-              )}
               {film && (
               <StudioPrompts
                 onUse={(h) => {
@@ -983,31 +1074,7 @@ export default function StoryGenerator({
                 {film && (
                   <a className="scriptLink28" href="/script-generator">Script generator</a>
                 )}
-              </div>
-            </details>
-            {film && (
-              <div className="aspect28" role="group" aria-label="Aspect ratio">
-                <span>Frame</span>
-                {["16:9", "9:16", "1:1", "4:3"].map((r) => (
-                  <button type="button" key={r} aria-pressed={r === aspectRatio} disabled={locked} onClick={() => setAspectRatio(r)}>{r}</button>
-                ))}
-              </div>
-            )}
-            {film && (
-              <div className="aspect28 lengths28" role="group" aria-label="Movie length">
-                <span>Length</span>
-                {[10, 15, 30, 45, 60, 120, 300, 600]
-                  .filter((n) => n <= (videoModels[settings.videoModel]?.max ?? 600) && n >= (videoModels[settings.videoModel]?.min ?? 2))
-                  .map((n) => (
-                    <button type="button" key={n} aria-pressed={n === duration} disabled={locked} onClick={() => setDuration(n)}>
-                      {n < 60 ? n + "s" : n / 60 + " min"}
-                    </button>
-                  ))}
-                <button type="button" aria-pressed={![10, 15, 30, 45, 60, 120, 300, 600].includes(duration)} disabled={locked} onClick={open("Review")}>
-                  Custom
-                </button>
-              </div>
-            )}
+            </div>
             {film && (hasMovie || !!movie) && (
               <a className="filmLink28" href="/script-generator?mode=film">
                 <Clapperboard />
@@ -1015,8 +1082,8 @@ export default function StoryGenerator({
                 <span aria-hidden="true">→</span>
               </a>
             )}
-          </div>
-          <div className="options28">
+          </section>
+          <div className={"options28" + (film ? " set28" : "")}>
             <div className="row28">
               <h2>{film ? "Length & quality" : "Production"}</h2>
               <button onClick={open("Style & framing")}>

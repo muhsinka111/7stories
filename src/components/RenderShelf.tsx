@@ -177,7 +177,7 @@ function Progress({
         <div>
           <h3>{m.title}</h3>
           <small>
-            {m.duration}s · {m.resolution} · {m.model}
+            {m.duration}s · {m.resolution} · {videoModels[m.model]?.label ?? m.model}
           </small>
           <p>Check back here for the finished movie.</p>
         </div>
@@ -190,7 +190,7 @@ function Progress({
       </div>
       <div>
         <small>
-          {m.resolution} · {m.duration}s · {m.model}{" "}
+          {m.resolution} · {m.duration}s · {videoModels[m.model]?.label ?? m.model}{" "}
           {m.cost !== null && " · " + usd(m.cost)}
         </small>
         <h3>{m.title}</h3>

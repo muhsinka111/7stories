@@ -1,12 +1,13 @@
 import "@fontsource/fraunces/600.css";
 import "@fontsource/fraunces/700.css";
 import "./seven.css";
+import Logo from "./Logo";
 
 export function SiteHeader() {
   return (
     <header className="sxTop">
       <a className="sxBrand" href="/" aria-label="7Stories home">
-        <img src="/logo.svg" width="132" height="34" alt="7Stories" />
+        <Logo size={26} />
       </a>
       <nav className="sxNav">
         <a href="/#rows">Films</a>
@@ -27,7 +28,7 @@ export function SiteFooter() {
     <footer className="sxFoot">
       <div className="sxFootTop">
         <div className="sxFootBrand">
-          <img src="/logo.svg" width="150" height="39" alt="7Stories" />
+          <Logo size={30} />
           <p>Turn any idea into a cinematic movie. One studio, one simple product: buy minutes, make movies.</p>
           <a className="sxBtn" href="/dashboard?create=video">Make a movie</a>
         </div>

@@ -1,5 +1,5 @@
 "use client";
-import { sampleVideo, samplePoster } from "@/lib/studioSamples";
+import { sampleVideo } from "@/lib/studioSamples";
 import PublishStudio from "./PublishStudio";import {Share2} from "lucide-react"
 import Billing from "./Billing"
 import Downloads from "./Downloads"
@@ -9,7 +9,7 @@ import RenderShelf from "./RenderShelf";
 import { useEffect, useMemo, useState } from "react";
 import { PLOTS } from "@/lib/plots";
 import { money, setShopper } from "@/lib/rates";
-import "./antique.css";
+import "./fresh.css";
 import { AUDIENCES } from "@/lib/audiences";
 import type { AudienceKey } from "@/lib/audiences";
 import type { PlotKey } from "@/lib/plots";
@@ -27,16 +27,24 @@ import { useToast } from "@/components/Toast";
 import RemixStudio from "./RemixStudio";
 import StoryGenerator from "./StoryGenerator";
 import {
-  LayoutGrid,
   Clapperboard,
   User,
   Settings,
   ChartColumn,
   Compass,
-  ArrowUpRight,
-  Video,
   BookOpen,
+  Home,
+  Plus,
+  Menu,
+  ShieldCheck,
+  Film,
+  Loader,
+  FolderOpen,
+  Sparkles,
+  ArrowRight,
 } from "lucide-react";
+import Link from "next/link";
+import Logo from "./Logo";
 import AccountPanel from "./AccountPanel";
 import SettingsPanel from "./SettingsPanel";
 import StatsPanel from "./StatsPanel";
@@ -230,100 +238,120 @@ export default function Dashboard({admin,notice}:{admin:boolean;notice:string}) 
   const activeStory =
     view.name === "view" ? library.find((s) => s.id === view.id) : undefined;
 
+  const nav = (key: string) => {
+    setView({ name: key } as View);
+    setMobileNav(false);
+    if (key === "library" || key === "downloads") loadStories(authed).then(setLibrary);
+    history.replaceState(null, "", key === "library" ? "/dashboard" : "/dashboard?tab=" + key);
+  };
+  const groups: {
+    title: string;
+    items: { key: string; icon: typeof Home; title: string }[];
+  }[] = [
+    {
+      title: "Studio",
+      items: [
+        { key: "library", icon: Home, title: "Home" },
+        { key: "downloads", icon: Download, title: "Downloads" },
+        { key: "saved", icon: Bookmark, title: "Saved ideas" },
+        { key: "publish", icon: Share2, title: "Share & publish" },
+      ],
+    },
+    {
+      title: "Account",
+      items: [
+        { key: "billing", icon: Wallet, title: "Billing" },
+        { key: "stats", icon: ChartColumn, title: "Analytics" },
+        { key: "account", icon: User, title: "Account & files" },
+        { key: "settings", icon: Settings, title: "Settings" },
+      ],
+    },
+  ];
+  const page =
+    view.name === "new"
+      ? "Movie studio"
+      : view.name === "view"
+        ? "Project"
+        : (groups.flatMap((g) => g.items).find((i) => i.key === view.name)?.title ?? "Studio");
+
   return (
-    <div className="work studio28 antique28">
+    <div className="work studio28 fresh7">
       <aside className={mobileNav ? "visibleMenu" : ""}>
-        <a href="/" className="brand">
-          <img src="/logo.svg" width="160" alt="7Stories" />
-        </a>
+        <Link href="/" className="brand" aria-label="7stories home">
+          <Logo size={30} />
+        </Link>
         <a href="/dashboard?create=video" aria-label="Create my own movie" className="start">
-          <Clapperboard />
+          <Plus />
           New movie
         </a>
-        {admin&&<a href="/admin"><Settings/>Owner console</a>}
-        <a href="/projects">
-          <Clapperboard />
-          Film projects
-        </a>
-        <a href="/">
-          <Compass />
-          Explore
-        </a>
-        {(
-          [
-            { key: "library", icon: LayoutGrid, title: "My movies" },
-            { key: "downloads", icon: Download, title:"Downloads" },
-            { key: "saved", icon: Bookmark, title:"Saved ideas" },
-            {key:"publish",icon:Share2,title:"Share & publish"},
-            { key: "billing", icon: Wallet, title:"Billing" },
-            { key: "stats", icon: ChartColumn, title: "Analytics" },
-            { key: "account", icon: User, title: "Account & files" },
-            { key: "settings", icon: Settings, title: "Settings" },
-          ] as const
-        ).map(({ key, icon: Icon, title }) => (
-          <button
-            key={key}
-            aria-pressed={view.name === key}
-            onClick={() => {
-              setView({ name: key } as View);
-              setMobileNav(false);
-              if(key==="library"||key==="downloads")loadStories(authed).then(setLibrary)
-              history.replaceState(null, "", key==="library"?"/dashboard":"/dashboard?tab="+key);
-            }}
-          >
-            <Icon />
-            {title}
-          </button>
+        {groups.map((g) => (
+          <nav key={g.title} aria-label={g.title}>
+            <p>{g.title}</p>
+            {g.items.map(({ key, icon: Icon, title }) => (
+              <button key={key} aria-pressed={view.name === key} onClick={() => nav(key)}>
+                <Icon />
+                {title}
+              </button>
+            ))}
+          </nav>
         ))}
-        <a href="/#how">
-          <BookOpen />
-          How it works
-        </a>
+        <nav aria-label="More">
+          <p>More</p>
+          <Link href="/projects">
+            <Clapperboard />
+            Film projects
+          </Link>
+          <Link href="/">
+            <Compass />
+            Explore films
+          </Link>
+          <Link href="/#how">
+            <BookOpen />
+            How it works
+          </Link>
+          {admin && (
+            <Link href="/admin">
+              <ShieldCheck />
+              Owner console
+            </Link>
+          )}
+        </nav>
+        <div className="wallet28">
+          <small>Your balance</small>
+          <b>{credits == null ? "—" : money(credits)}</b>
+          <button onClick={() => nav("billing")}>
+            <Plus />
+            Add credit
+          </button>
+        </div>
       </aside>
       <main>
         <header>
-          <button onClick={() => setMobileNav(!mobileNav)} className="drawer">
-            ☰ Menu
+          <button onClick={() => setMobileNav(!mobileNav)} className="drawer" aria-label="Menu">
+            <Menu />
           </button>
-          <a href="/" className="mast28"><img src="/logo.svg" width="110" alt="7Stories"/></a><span className="crumb28"> /{" "}
-          {view.name === "new"
-            ? "Studio"
-            : view.name === "library"
-              ? "Workspace"
-              : view.name}</span>
-          <a style={{ marginLeft: "auto" }} href="/dashboard?tab=billing">
+          <Link href="/" className="mast28" aria-label="7stories home">
+            <Logo size={22} still />
+          </Link>
+          <span className="crumb28">{page}</span>
+          <a className="pill28" href="/dashboard?tab=billing">
+            <Wallet />
             {credits == null ? "Balance" : money(credits)}
           </a>
+          {view.name !== "new" && (
+            <a className="go28" href="/dashboard?create=video">
+              <Plus />
+              <span>New movie</span>
+            </a>
+          )}
           {!authed && <a href="/login">Sign in</a>}
         </header>
         <div className="desk">
-          {notice&&<p role="status" className="mb-4 rounded-xl p-4 bg-lime-100 text-black break-words">{notice}</p>}
+          {notice && <p role="status" className="notice28">{notice}</p>}
           {view.name === "remix" && <RemixStudio credits={credits} />}
           {view.name === "new" && <StoryGenerator credits={credits} />}
           {view.name === "library" && (
-            <>
-              <h1>What will you create?</h1>
-              <section className="launch">
-                {[
-                  ["video", "Create my own movie", Video, "sleigh"],
-                ].map(([type, title, Icon, id]) => (
-                  <a
-                    key={String(type)}
-                    href={"/dashboard?create=" + type}
-                    style={{
-                      backgroundImage:
-                        "linear-gradient(0deg,#000c,transparent),url(" +
-                        samplePoster(String(id)) +
-                        ")",
-                    }}
-                  >
-                    <Icon />
-                    {String(title)}
-                    <ArrowUpRight />
-                  </a>
-                ))}
-              </section><RenderShelf/>
-            </>
+            <Overview credits={credits} projects={library.length} onBilling={() => nav("billing")} />
           )}
           {view.name==="publish"&&<PublishStudio/>}
           {view.name==="billing"&&<Billing/>}
@@ -356,7 +384,7 @@ export default function Dashboard({admin,notice}:{admin:boolean;notice:string}) 
             />
           )}
 
-          {view.name === "library" && (
+          {view.name === "library" && library.length > 0 && (
             <Library
               stories={shown}
               filters={filters}
@@ -371,6 +399,111 @@ export default function Dashboard({admin,notice}:{admin:boolean;notice:string}) 
         </div>
       </main>
     </div>
+  );
+}
+
+/* ───────────── Home overview ───────────── */
+
+const IDEAS = [
+  "My grandpa builds a rocket in the garage and flies the family to the moon.",
+  "A lost puppy finds its way home through a snowy city at night.",
+  "Our bakery opens at midnight for the dragons who live in town.",
+];
+
+function Overview({
+  credits,
+  projects,
+  onBilling,
+}: {
+  credits: number | null;
+  projects: number;
+  onBilling: () => void;
+}) {
+  const [movies, setMovies] = useState<{ cost: number | null }[] | null>(null);
+  const [idea, setIdea] = useState("");
+  useEffect(() => {
+    fetch("/api/generate", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { pending: [] }))
+      .then((d) => setMovies(d.pending ?? []))
+      .catch(() => setMovies([]));
+  }, []);
+  const made = movies?.filter((m) => m.cost !== null).length;
+  const rendering = movies?.filter((m) => m.cost === null).length;
+  const start = (text: string) => {
+    if (text.trim()) sessionStorage.setItem("own28", text.trim());
+    location.assign("/dashboard?create=video" + (text.trim() ? "&from=remix" : ""));
+  };
+  return (
+    <>
+      <div className="hello28">
+        <div>
+          <h1>Welcome back</h1>
+          <p>Turn your next idea into a movie, or pick up where you left off.</p>
+        </div>
+      </div>
+      <section className="kpis28" aria-label="Your studio at a glance">
+        <article className="hot">
+          <Wallet />
+          <small>Balance</small>
+          <b>{credits == null ? "—" : money(credits)}</b>
+          <button onClick={onBilling}>Add credit →</button>
+        </article>
+        <article>
+          <Film />
+          <small>Movies made</small>
+          <b>{made ?? "—"}</b>
+          <span>Ready to watch and download</span>
+        </article>
+        <article>
+          <Loader />
+          <small>Rendering now</small>
+          <b>{rendering ?? "—"}</b>
+          <span>{rendering ? "We'll finish these for you" : "Nothing in progress"}</span>
+        </article>
+        <article>
+          <FolderOpen />
+          <small>Saved projects</small>
+          <b>{projects}</b>
+          <span>Scripts and covers</span>
+        </article>
+      </section>
+      <section className="start28">
+        <div>
+          <h2>
+            <Sparkles />
+            What&apos;s your next movie about?
+          </h2>
+          <p>Write one or two sentences. You&apos;ll choose the size, length and quality next.</p>
+        </div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            start(idea);
+          }}
+        >
+          <textarea
+            rows={2}
+            value={idea}
+            onChange={(e) => setIdea(e.target.value)}
+            placeholder="My family discovers a hidden city under the snow…"
+            aria-label="Movie idea"
+          />
+          <button type="submit">
+            Start my movie
+            <ArrowRight />
+          </button>
+        </form>
+        <div className="ideas28">
+          <span>Try:</span>
+          {IDEAS.map((t) => (
+            <button key={t} type="button" onClick={() => setIdea(t)}>
+              {t.split(" ").slice(0, 5).join(" ")}…
+            </button>
+          ))}
+        </div>
+      </section>
+      <RenderShelf />
+    </>
   );
 }
 

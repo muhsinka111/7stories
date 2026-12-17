@@ -2,6 +2,7 @@ import "@fontsource/fraunces/700.css";
 import { hasSupabase } from "@/lib/supabase";
 import { studioSettings } from "@/lib/owner";
 import Link from "next/link";
+import Logo from "@/components/Logo";
 import { enabled as providers } from "@/lib/signin";
 import AuthForm from "@/components/AuthForm";
 import { redirect } from "next/navigation";
@@ -44,7 +45,7 @@ export default async function LoginPage({
   return (
     <main className="authPage min-h-screen flex flex-col items-center justify-center px-6 py-16">
       <Link href="/" className="flex items-center gap-2 mb-8">
-        <img src="/logo.svg" width="160" alt="7Stories" />
+        <Logo size={36} />
       </Link>
       {enabled ? (
         <AuthForm
