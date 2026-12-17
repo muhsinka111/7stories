@@ -197,7 +197,6 @@ export interface VideoModelOption {
   hint: string;
 }
 export const VIDEO_MODELS: VideoModelOption[] = [
-  { key: "alibaba/happy-wan/reference-to-video", label: "7Stories Movie", vendor: "Alibaba", hint: "Up to 50 photos" },
   { key: "sora-2", label: "Sora 2", vendor: "OpenAI", hint: "ChatGPT's video model" },
   { key: "sora-1", label: "Sora 1", vendor: "OpenAI", hint: "OpenAI video" },
   { key: "fal-ai/veo3", label: "Veo 3", vendor: "Google", hint: "Premium cinematic motion" },
@@ -346,26 +345,8 @@ export async function generateStoryAssets(
     assets.push(await generateImage(prompt, opts.imageModel, ref, opts.aspectRatio, opts.seed));
   }
   if (mode === "video" || mode === "both") {
-    if(!opts.videoModel || opts.videoModel === VIDEO_MODELS[0].key){
-      const key=process.env.FAL_KEY
-      if(!key) throw new MediaConfigError("Movie generation is not configured yet.")
-      if(ref.length>50) throw new Error("Choose up to 50 reference photos.")
-      const endpoint=ref.length?"reference-to-video":"text-to-video"
-      const motionPrompt=[
-        ref.length?"Use Image 1 as the main subject. Preserve identities and use the other references in order for the people, settings and details described.":"",
-        opts.brief?.slice(0,12000),opts.hook,opts.style+" moving film shot, natural motion, no text or captions."
-      ].filter(Boolean).join(" ")
-      const response=await fetch("https://queue.fal.run/alibaba/happy-wan/"+endpoint,{
-        method:"POST",headers:{Authorization:"Key "+key,"Content-Type":"application/json"},
-        body:JSON.stringify({prompt:motionPrompt,duration:opts.duration===10?10:5,resolution:opts.resolution==="1080p"?"1080p":"720p",aspect_ratio:["16:9","9:16","4:3","1:1"].includes(opts.aspectRatio||"")?opts.aspectRatio:"16:9",audio:false,...(ref.length?{reference_image_urls:ref}:{})})
-      })
-      if(!response.ok)throw new Error("The movie service could not accept the request ("+response.status+").")
-      const queued=await response.json()
-      if(!queued.response_url)throw new Error("No movie result URL received.")
-      const result=await pollFal(queued.response_url,key,480000)
-      if(!result?.video?.url)throw new Error("The movie service returned no video.")
-      assets.push({kind:"video",url:result.video.url,provider:"7Stories",prompt:motionPrompt})
-    }else assets.push(await generateVideo(prompt, opts.videoModel, ref[0], opts.resolution, opts.seed));
+    // Movies are made only by HappyWan through its own API (src/lib/wan.ts), never through fal.
+    throw new MediaConfigError("Movies are made in the studio.");
   }
   return { assets, providers };
 }
