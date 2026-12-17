@@ -32,7 +32,9 @@ export default function Quote({
   change: (s: Selection) => void;
   disabled: boolean;
 }) {
-  const price = quote(settings),
+  // A movie that continues an earlier one never gets a launch offer.
+  const sel = previous ? { ...settings, extend: true } : settings;
+  const price = quote(sel),
     engine = videoModels[settings.videoModel],
     max = Math.min(600 - previous, engine?.max ?? 600),
     min = engine?.min ?? 2;
@@ -78,7 +80,12 @@ export default function Quote({
                         >
                           <span className="top21">
                             <b>{m.label}</b>
-                            <strong>{usd(cents(quote(next).motion))}</strong>
+                            <strong>
+                              {(() => {
+                                const q = quote(previous ? { ...next, extend: true } : next);
+                                return usd(q.deal ? q.max : cents(q.motion));
+                              })()}
+                            </strong>
                           </span>
                           {(m.maker || key === astra || key === "happywan") && (
                             <span className="tags21">
@@ -125,7 +132,7 @@ export default function Quote({
                 <b>
                   {engine?.rates[i] == null
                     ? "Not offered"
-                    : usd(quote({ ...settings, resolution: q }).max)}
+                    : usd(quote({ ...sel, resolution: q }).max)}
                 </b>
               </button>
             ))}
@@ -223,6 +230,11 @@ export default function Quote({
             : "Included"}
         </span>
       </div>
+      {price.deal && (
+        <div className="deal7">
+          {price.deal} <s>{usd(price.full)}</s>
+        </div>
+      )}
       <div className="total7">
         {price.script || price.cover ? "Maximum total" : "Movie total"}{" "}
         <b>

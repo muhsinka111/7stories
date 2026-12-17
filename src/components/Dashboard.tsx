@@ -8,7 +8,7 @@ import RenderShelf from "./RenderShelf";
 
 import { useEffect, useMemo, useState } from "react";
 import { PLOTS } from "@/lib/plots";
-import { money } from "@/lib/rates";
+import { money, setShopper } from "@/lib/rates";
 import "./antique.css";
 import { AUDIENCES } from "@/lib/audiences";
 import type { AudienceKey } from "@/lib/audiences";
@@ -164,6 +164,7 @@ export default function Dashboard({admin,notice}:{admin:boolean;notice:string}) 
       if (a) {
         try {
           const me = await fetch("/api/me").then((r) => r.json());
+          setShopper({ first: Boolean(me.firstMovie) });
           setCredits(me.credits ?? null);
         } catch {
           setCredits(null);
@@ -174,7 +175,7 @@ export default function Dashboard({admin,notice}:{admin:boolean;notice:string}) 
 
   useEffect(()=>{
    if(!authed)return
-   const refresh=()=>{fetch("/api/me",{cache:"no-store"}).then(r=>r.json()).then(me=>setCredits(me.credits??null)).catch(()=>{})}
+   const refresh=()=>{fetch("/api/me",{cache:"no-store"}).then(r=>r.json()).then(me=>{setShopper({first:Boolean(me.firstMovie)});setCredits(me.credits??null)}).catch(()=>{})}
    const timer=setInterval(refresh,30000)
    window.addEventListener("creditsChanged",refresh)
    return ()=>{clearInterval(timer);window.removeEventListener("creditsChanged",refresh)}

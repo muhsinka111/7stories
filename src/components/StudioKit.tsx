@@ -350,7 +350,16 @@ export function Order({
           <button type="button" onClick={open}>
             <b>{price}</b>
             <small>
-              {film ? "This video" : "This story"} ·{" "}
+              {money.deal ? (
+                <>
+                  {money.deal} · <s>{usd(money.full)}</s>
+                </>
+              ) : film ? (
+                "This video"
+              ) : (
+                "This story"
+              )}{" "}
+              ·{" "}
               {pay
                 ? "Pay at checkout"
                 : short
