@@ -95,6 +95,27 @@
 .sxCard small { display: block; margin-top: 2px; font-size: 11px; letter-spacing: 0.02em; text-transform: none; color: var(--sx-muted); font-weight: 400; }
 .sxCardLg strong { font-size: 15px; }
 
+/* Model cards and sample player */
+.sxModelsLede { padding: 0 16px; margin: -4px 0 12px; color: var(--sx-muted); font-size: 14px; line-height: 1.5; max-width: 720px; }
+.sxModelTitle { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 4px; padding: 10px;
+  background: radial-gradient(120% 120% at 20% 0%, rgba(233, 194, 122, 0.25), transparent 60%), linear-gradient(135deg, #21180d, #0f0b07); }
+.sxModelTitle em { font-style: normal; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sx-gold); }
+.sxModelTitle b { font-family: var(--sx-serif); font-size: clamp(18px, 4.6vw, 26px); line-height: 1.05; background: var(--sx-grad);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sxPlayer { margin: auto; inset: 0; height: fit-content; max-height: 96vh; padding: 0; border: 0; background: transparent; max-width: min(1100px, 96vw); width: 100%; color: var(--sx-ink); }
+.sxPlayer::backdrop { background: rgba(6, 5, 3, 0.86); backdrop-filter: blur(4px); }
+.sxPlayerBox { position: relative; background: #0e0b07; border: 1px solid rgba(233, 194, 122, 0.35); border-radius: 16px; overflow: hidden; }
+.sxPlayerBox video { display: block; width: 100%; max-height: 70vh; background: #000; }
+.sxPlayerBox video.tall { width: auto; margin: 0 auto; }
+.sxPlayerX { position: absolute; top: 8px; right: 10px; z-index: 2; width: 36px; height: 36px; border-radius: 50%; border: 0;
+  background: rgba(11, 9, 6, 0.75); color: var(--sx-gold-hi); font-size: 22px; line-height: 1; cursor: pointer; }
+.sxPlayerInfo { display: grid; gap: 14px; padding: 16px 18px 18px; }
+.sxPlayerInfo h3 { margin: 0; font-size: 24px; color: var(--sx-gold-hi); }
+.sxPlayerInfo p { margin: 4px 0 8px; color: var(--sx-muted); font-size: 14px; line-height: 1.45; }
+.sxPlayerInfo ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--sx-muted); }
+.sxPlayerInfo ul b { color: var(--sx-ink); }
+.sxPlayerInfo .sxBtn { justify-self: start; }
+
 /* CTA band */
 .sxBand { margin: 34px 16px; padding: 26px 20px; border-radius: 18px; display: grid; gap: 18px;
   background: radial-gradient(120% 140% at 0% 0%, rgba(233, 194, 122, 0.22), transparent 55%), linear-gradient(135deg, #1d160d, #120e09);
@@ -147,6 +168,8 @@
 .sxWatch p { color: #ddd1b9; line-height: 1.6; margin: 0 0 18px; }
 
 @media (min-width: 760px) {
+  .sxPlayerInfo { grid-template-columns: 1fr auto; align-items: end; }
+  .sxModelsLede { padding: 0 48px; }
   .sxTop { padding: 12px 32px; }
   .sxNav { display: flex; margin-left: 18px; }
   .sxBrand img { height: 34px; }

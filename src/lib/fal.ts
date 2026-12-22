@@ -45,6 +45,28 @@ export function falInput(
         aspect_ratio: square(["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"]),
         generate_audio: true,
       };
+    case "seedance26":
+      return {
+        prompt,
+        duration: String(duration),
+        resolution: o.resolution === "1080p" ? "1080p" : "720p",
+        aspect_ratio: square(["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"]),
+        generate_audio: true,
+      };
+    case "muse":
+      return {
+        prompt,
+        duration,
+        resolution: "720p",
+        aspect_ratio: square(["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"]),
+      };
+    case "magi":
+      return {
+        prompt,
+        duration,
+        aspect_ratio: square(["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"]),
+        generate_audio: true,
+      };
     case "kling":
       return {
         prompt,

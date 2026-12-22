@@ -177,7 +177,7 @@ export async function showcaseMovies(): Promise<SiteMovie[]> {
     try {
       const { rows } = await Promise.race([
         pool.query<ShowcaseRow>(
-          "select * from seven.showcase_films where published and status='ready' order by sort desc, created_at desc limit 500",
+          "select * from seven.showcase_films where published and status='ready' and coalesce(collection,'') not like 'model:%' order by sort desc, created_at desc limit 500",
         ),
         new Promise<never>((_, reject) =>
           setTimeout(() => reject(Error("timeout")), 5000),
@@ -198,6 +198,32 @@ export async function showcaseMovies(): Promise<SiteMovie[]> {
   }
   return fallbackList(reason);
 }
+// Sample clips for the landing page's model cards. A sample is a showcase film whose
+// collection is "model:" and the model key; the newest ready, published one wins.
+export const sampleCollection = (model: string) => "model:" + model;
+export type ModelSample = { slug: string; video: string; preview?: string; thumb: string; seconds: number; portrait: boolean };
+export async function modelSamples(): Promise<Record<string, ModelSample>> {
+  if (process.env.NEXT_PHASE === "phase-production-build" || !process.env.DATABASE_PRIVATE_URL) return {};
+  try {
+    const { rows } = await Promise.race([
+      pool.query<ShowcaseRow>(
+        "select * from seven.showcase_films where published and status='ready' and collection like 'model:%' order by created_at desc",
+      ),
+      new Promise<never>((_, reject) => setTimeout(() => reject(Error("timeout")), 5000)),
+    ]);
+    const out: Record<string, ModelSample> = {};
+    for (const r of rows) {
+      const key = r.collection!.slice(6);
+      if (out[key]) continue;
+      const m = toMovie(r);
+      out[key] = { slug: r.slug, video: "/api/showcase/" + r.slug + "/video", preview: m.preview, thumb: m.thumb, seconds: r.seconds, portrait: m.portrait };
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
 // Films grouped by collection, in display order.
 export function byCollection(list: SiteMovie[]) {
   const groups = new Map<string, SiteMovie[]>();
