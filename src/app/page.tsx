@@ -1,10 +1,10 @@
 import HomePage from "@/components/HomePage";
-import { showcaseMovies, categoryRows } from "@/lib/showcase";
+import { showcaseMovies, categoryRows, modelSamples } from "@/lib/showcase";
 import { base } from "@/lib/site";
 export const revalidate = 60;
 export const metadata = { alternates: { canonical: "/" } };
 export default async function Home() {
-  const films = await showcaseMovies();
+  const [films, samples] = await Promise.all([showcaseMovies(), modelSamples()]);
   const data = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -19,7 +19,7 @@ export default async function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
       />
-      <HomePage films={films} />
+      <HomePage films={films} samples={samples} />
     </>
   );
 }

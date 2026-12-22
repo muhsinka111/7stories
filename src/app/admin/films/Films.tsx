@@ -1,5 +1,27 @@
 "use client";
 import { useEffect, useState } from "react";
+import { videoModels, qualities } from "@/lib/rates";
+type OwnMovie = { id: string; model: string; seconds: number; resolution: string; title: string | null; created_at: string };
+// Ideas for 30-second model samples. Cartoon models get a cartoon idea.
+const ideas = {
+  film: "A lighthouse keeper's daughter races a storm along the cliffs at dusk to light the lamp before a lost fishing boat hits the rocks. Waves explode on the rocks, she shouts to the crew over the wind, the great beam sweeps the sea and the boat turns to safety. Cinematic, with sound and music.",
+  cartoon: "A clumsy little dragon tries to bake a birthday cake for a sleepy grandma owl, sneezing sparks and toasting everything in the kitchen, until the burnt cake becomes the best surprise of the night. Bright 3D animated family cartoon with music.",
+};
+const cartoonModels = ["hailuo", "pixverse"];
+const sampleModels = Object.keys(videoModels).filter((k) => k !== "happywan-prime");
+// 30 seconds at 720p, or the model's lowest quality above it.
+function sampleQuality(key: string) {
+  const r = videoModels[key].rates;
+  const i = [1, 2, 0].find((n) => r[n] != null)!;
+  return { quality: qualities[i], cost: r[i]! * 30 };
+}
+function makeSample(key: string) {
+  sessionStorage.setItem("own28", cartoonModels.includes(key) ? ideas.cartoon : ideas.film);
+  const { quality } = sampleQuality(key);
+  location.assign(
+    "/dashboard?create=video&from=remix&duration=30&resolution=" + quality + "&videoModel=" + key,
+  );
+}
 type Film = {
   id: string;
   slug: string;
@@ -24,7 +46,31 @@ export default function Films() {
     [storage, setStorage] = useState(true),
     [note, say] = useState(""),
     [busy, lock] = useState(false),
-    [tick, refresh] = useState(0);
+    [tick, refresh] = useState(0),
+    [mine, setMine] = useState<OwnMovie[]>([]),
+    [pick, setPick] = useState<Record<string, string>>({});
+  useEffect(() => {
+    fetch("/api/admin/samples", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => setMine(d.movies || []))
+      .catch(() => {});
+  }, [tick]);
+  async function chooseSample(id: string) {
+    lock(true);
+    say("Adding the sample…");
+    try {
+      const r = await fetch("/api/admin/samples", {
+        method: "POST",
+        headers: { ...headers, "content-type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const d = await r.json().catch(() => ({ error: "Request failed." }));
+      say(d.error || "Sample added. It shows on the home page a few minutes after it finishes processing.");
+    } finally {
+      lock(false);
+      refresh((v) => v + 1);
+    }
+  }
   useEffect(() => {
     let live = true;
     fetch("/api/admin/showcase", { cache: "no-store" })
@@ -159,6 +205,72 @@ export default function Films() {
         <button disabled={busy}>{busy ? "Working…" : "Add film"}</button>
       </form>
       {note && <p role="status">{note}</p>}
+      <h2>Model samples on the home page</h2>
+      <p>
+        Each model card on the home page plays its newest sample. Make a 30-second movie with the
+        model in the studio, then choose it here. The fal cost is what fal charges you for 30 seconds.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Sample</th>
+            <th>Use one of my movies</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sampleModels.map((key) => {
+            const m = videoModels[key],
+              { quality, cost } = sampleQuality(key),
+              current = films.find((f) => f.collection === "model:" + key),
+              own = mine.filter((x) => x.model === key);
+            return (
+              <tr key={key}>
+                <td>
+                  {m.label}
+                  <br />
+                  <small>
+                    {m.fal ? "fal cost about $" + cost.toFixed(2) + " for 30s at " + quality : "Runs on its own credit"}
+                  </small>
+                </td>
+                <td>
+                  {current ? (
+                    current.status === "ready" ? (
+                      <a href={"/api/showcase/" + current.slug + "/video"} target="_blank">
+                        Watch ({current.seconds}s){current.published ? "" : " · hidden"}
+                      </a>
+                    ) : (
+                      current.status
+                    )
+                  ) : (
+                    <small>None yet</small>
+                  )}
+                  <br />
+                  <button type="button" onClick={() => makeSample(key)}>Make a 30s sample</button>
+                </td>
+                <td>
+                  {own.length ? (
+                    <>
+                      <select value={pick[key] ?? own[0].id} onChange={(e) => setPick({ ...pick, [key]: e.target.value })}>
+                        {own.map((x) => (
+                          <option key={x.id} value={x.id}>
+                            {(x.title || "Untitled") + " · " + x.seconds + "s · " + new Date(x.created_at).toLocaleDateString()}
+                          </option>
+                        ))}
+                      </select>{" "}
+                      <button type="button" disabled={busy} onClick={() => chooseSample(pick[key] ?? own[0].id)}>
+                        Use as sample
+                      </button>
+                    </>
+                  ) : (
+                    <small>No finished movies with this model yet</small>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
       <h2>Films ({films.length})</h2>
       <table>
         <thead>

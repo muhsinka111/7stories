@@ -41,6 +41,43 @@ export const videoModels: Record<string, VideoModel> = {
     min: 2,
     max: 600,
   },
+  seedance26: {
+    label: "Seedance 2.6",
+    note: "ByteDance · newest · 30s shots",
+    best: "Top cinematic quality with sound and lip-synced speech",
+    // fal bills tokens: (height x width x seconds x 24) / 1024, $0.0234 per
+    // 1,000 at 720p and $0.0256 at 1080p (16:9).
+    rates: [null, 0.50544, 1.24416],
+    min: 4,
+    max: 120,
+    clip: 30,
+    shotMin: 4,
+    fal: "bytedance/seedance-2.6/text-to-video",
+  },
+  muse: {
+    label: "Muse Video 2",
+    maker: "Meta",
+    note: "Meta · with sound · 30s shots",
+    best: "Lively scenes with sound at a low price",
+    rates: [null, 0.08, null],
+    min: 4,
+    max: 120,
+    clip: 30,
+    shotMin: 4,
+    fal: "meta/muse-video-2/text-to-video",
+  },
+  magi: {
+    label: "Magi 2",
+    maker: "Sand AI",
+    note: "Sand AI · Full HD · 30s shots",
+    best: "Long Full HD takes with dialogue, lip sync and music",
+    rates: [null, null, 0.1],
+    min: 4,
+    max: 120,
+    clip: 30,
+    shotMin: 4,
+    fal: "sand-ai/magi-2/text-to-video",
+  },
   seedance: {
     label: "Seedance 2.0",
     note: "ByteDance · 15s shots",
@@ -129,16 +166,26 @@ export const videoModels: Record<string, VideoModel> = {
     fal: "fal-ai/vidu/q3/text-to-video/turbo",
   },
 };
-// The models customers can choose. The others stay defined for older renders only.
-export const offerOnlyHappyWan = true;
-export const offered = (key: string) => !!videoModels[key] && !videoModels[key].fal;
+// The models customers can choose: every model above.
+export const offerOnlyHappyWan = false;
+export const offered = (key: string) => Object.hasOwn(videoModels, key);
 export const videoRates = Object.fromEntries(
   Object.entries(videoModels).map(([k, m]) => [k, m.rates]),
 ) as Record<string, (number | null)[]>;
 // A model the brief asks for by name, such as "make it with Kling".
 export function namedModel(text: string) {
-  // 7Stories offers HappyWan only; other model names are ignored.
   const names: [RegExp, string][] = [
+    [/\bseedance 2\.6\b/i, "seedance26"],
+    [/\bseedance\b/i, "seedance"],
+    [/\bmuse( video)?\b/i, "muse"],
+    [/\bmagi\b/i, "magi"],
+    [/\bkling\b/i, "kling"],
+    [/\bpix ?verse\b/i, "pixverse"],
+    [/\b(hailuo|minimax)\b/i, "hailuo"],
+    [/\bgrok\b/i, "grok"],
+    [/\b(gemini( omni)?|veo)\b/i, "omni"],
+    [/\b(ltx|lightricks)\b/i, "ltx"],
+    [/\bvidu\b/i, "vidu"],
     [/\bhappy ?wan (pro|prime)\b/i, "happywan-prime"],
     [/\bhappy ?wan\b/i, "happywan"],
   ];
@@ -149,8 +196,6 @@ export function namedModel(text: string) {
 // In tests Hailuo drew a clean 2D cartoon from words alone. /api/astra reads
 // the brief more closely for signed-in customers.
 export function suggestModel(text: string): string | undefined {
-  // HappyWan makes every look on 7Stories.
-  if (offerOnlyHappyWan) return undefined;
   // Realistic 3D medical and science explainers, such as a look inside the body.
   if (explainer(text)) return "kling";
   // Anime and other drawn looks suit PixVerse; other cartoons suit Hailuo.

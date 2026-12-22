@@ -8,6 +8,12 @@ export const promptGuide: Record<string, string> = {
     "Write a timed shooting script: subject, action, camera motion, lighting, ambience and exact spoken words in quotes.",
   seedance:
     "Write natural sentences in this order: subject and look, action, setting, camera movement, lighting and mood. Put spoken lines in quotes and say who speaks and how. Name sounds and music.",
+  seedance26:
+    "Write natural sentences in this order: subject and look, action, setting, camera movement, lighting and mood. Put spoken lines in quotes and say who speaks and how. Name sounds and music.",
+  muse:
+    "Write a short, vivid paragraph: who is in frame and what they do, the setting, one clear camera move, the lighting and mood. Describe the sound, and put any spoken words in quotes.",
+  magi:
+    "Write it as one continuous take: the subject and look, the action from start to finish, the setting, the camera move, lighting and mood. Put dialogue in quotes with who says it and how, and name the sound effects and music.",
   kling:
     "Lead with the subject and its action, then the camera move (push in, orbit, dolly, tracking, macro), lens and depth of field, lighting and surface detail. Ask for realistic physics and textures. Describe the sound.",
   pixverse:

@@ -1,7 +1,25 @@
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 import { FilmRow } from "./FilmRow";
-import { categoryRows, type SiteMovie } from "@/lib/showcase";
-import { holiday, firstMovie, holidayOn, usd } from "@/lib/rates";
+import ModelRow, { type ModelCardData } from "./ModelRow";
+import { categoryRows, type SiteMovie, type ModelSample } from "@/lib/showcase";
+import { holiday, firstMovie, holidayOn, usd, videoModels, qualities, quote } from "@/lib/rates";
+
+// Every model customers can choose, with the regular price of a 10-second movie
+// at each quality it offers. 7Stories Pro is left out: it films the same as Movie, faster.
+function modelCards(samples: Record<string, ModelSample>): ModelCardData[] {
+  return Object.entries(videoModels)
+    .filter(([key]) => key !== "happywan-prime")
+    .map(([key, m]) => ({
+      key,
+      label: m.label,
+      maker: m.maker ?? m.note.split(" · ")[0],
+      best: m.best ?? m.note,
+      prices: qualities
+        .filter((_, i) => m.rates[i] != null)
+        .map((q) => [q, usd(quote({ assetMode: "video", model: "direct", videoModel: key, resolution: q, duration: 10 }, {}).full)] as [string, string]),
+      sample: samples[key],
+    }));
+}
 
 function Cta({ title, text }: { title: string; text: string }) {
   return (
@@ -17,7 +35,7 @@ function Cta({ title, text }: { title: string; text: string }) {
     </section>
   );
 }
-export default function HomePage({ films }: { films: SiteMovie[] }) {
+export default function HomePage({ films, samples = {} }: { films: SiteMovie[]; samples?: Record<string, ModelSample> }) {
   const rows = categoryRows(films);
   const first = rows.slice(0, 3), rest = rows.slice(3);
   return (
@@ -59,6 +77,7 @@ export default function HomePage({ films }: { films: SiteMovie[] }) {
         {!films.length && <p className="sxEmpty">New films are being prepared. Check back in a few minutes.</p>}
         {first.map((r) => <FilmRow key={r.id} {...r} />)}
       </div>
+      <ModelRow models={modelCards(samples)} />
       {films.length > 0 && (
         <Cta title="Your story could be next." text="Every film here started as a few lines of text. Yours can be on screen in minutes." />
       )}

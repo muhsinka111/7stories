@@ -25,14 +25,15 @@ export default function Models() {
       <Meta
         kicker="Reference"
         title="AI models"
-        lede="Every 7Stories movie is filmed by the same studio engine. Here’s what each option does and costs."
+        lede="Choose the 7Stories engine or one of the leading AI video models. Here’s what each option does and costs."
       />
       <H2>Video engines</H2>
       <P>
-        7Stories makes every movie with one engine. Choose 7Stories Movie, or 7Stories
-        Pro for faster rendering. Both make films up to ten minutes and use your
-        photos, audio and starting frames. The table compares the movie portion
-        of a five-second render.
+        7Stories Movie, and 7Stories Pro for faster rendering, make films up to
+        ten minutes and use your photos, audio and starting frames. The other
+        models, such as Seedance, Muse Video 2, Magi 2, Kling and Hailuo, make
+        movies up to two minutes from your words. The table compares the movie
+        portion of a five-second render.
       </P>
       <Table
         head={["Model", "Longest movie", "Longest shot", ...qualities]}

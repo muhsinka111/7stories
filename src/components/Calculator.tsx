@@ -19,8 +19,8 @@ export default function Calculator() {
         />
         <h2 className="font-semibold text-2xl">What will your movie cost?</h2>
         <p className="my-3">
-          Choose 7Stories Movie or 7Stories Pro, a quality and a length to see the
-          price. Both make films up to ten minutes. Every style costs the same,
+          Choose a model, a quality and a length to see the price. 7Stories
+          Movie and Pro make films up to ten minutes. Every style costs the same,
           and sound is included.
         </p>
         <p>
