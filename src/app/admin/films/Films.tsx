@@ -104,7 +104,9 @@ export default function Films() {
       genre: f.get("genre"),
       description: f.get("description"),
       prompt: f.get("prompt"),
-      collection: f.get("collection"),
+      // A model sample is a film in the "model:<key>" collection.
+      collection: f.get("model") ? "model:" + f.get("model") : f.get("collection"),
+      ...(f.get("model") ? { genre: "Model sample" } : {}),
       publish: f.get("publish") === "on",
       link: f.get("link"),
     };
@@ -192,6 +194,15 @@ export default function Films() {
           </datalist>
         </label>
         <label>
+          Home page sample for a model (optional)
+          <select name="model" defaultValue="">
+            <option value="">Not a model sample</option>
+            {sampleModels.map((k) => (
+              <option key={k} value={k}>{videoModels[k].label}</option>
+            ))}
+          </select>
+        </label>
+        <label>
           Description
           <textarea name="description" rows={3} maxLength={600} />
         </label>
@@ -207,8 +218,9 @@ export default function Films() {
       {note && <p role="status">{note}</p>}
       <h2>Model samples on the home page</h2>
       <p>
-        Each model card on the home page plays its newest sample. Make a 30-second movie with the
-        model in the studio, then choose it here. The fal cost is what fal charges you for 30 seconds.
+        Each model card on the home page plays its newest sample. Add one above from an X post link
+        or a video file and choose the model, or make a 30-second movie with the model in the studio
+        and choose it here. The fal cost is what fal charges you for 30 seconds.
       </p>
       <table>
         <thead>
