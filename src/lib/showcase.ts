@@ -554,10 +554,10 @@ export async function startShowcase() {
   await pool.query(
     "update seven.showcase_films set status='queued' where status in ('downloading','transcoding','uploading')",
   );
-  // Earlier sample picks that turned out to be a site teaser or too slow to download.
+  // Earlier sample picks that turned out to be a site teaser or an app screen demo.
   await pool.query(
     "update seven.showcase_films set published=false where slug = any($1)",
-    [["magi-2-launch", "muse-video-2-launch"]],
+    [["magi-2-launch", "muse-video-2-launch", "muse-video-2-story"]],
   );
   for (const s of seed as Seed[]) {
     const { rowCount } = await pool.query(

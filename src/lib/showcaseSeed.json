@@ -696,20 +696,6 @@
   "poster_at": 41
  },
  {
-  "slug": "muse-video-2-story",
-  "title": "Muse Video 2 sample",
-  "genre": "Model sample",
-  "collection": "model:muse",
-  "description": "A multi-scene story made with Muse Video 2, from Meta's launch post.",
-  "source_url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
-  "media_url": "https://about.fb.com/wp-content/uploads/2026/12/01_Carousel-01.mp4",
-  "start": 0,
-  "seconds": null,
-  "kind": "short",
-  "sort": 0,
-  "tags": []
- },
- {
   "slug": "magi-2-flower-world",
   "title": "Magi 2 sample",
   "genre": "Model sample",
@@ -717,6 +703,20 @@
   "description": "Into the Giant Flower World, made with Magi 2, from Sand AI's launch post.",
   "source_url": "https://sand.ai/blog/magi-2",
   "media_url": "https://static.magi.world/media/website/7e823798bc17774a51d5f9ef8ad1cf6b1db750058c7c80a24bde83a46d83debc.mp4",
+  "start": 0,
+  "seconds": null,
+  "kind": "short",
+  "sort": 0,
+  "tags": []
+ },
+ {
+  "slug": "muse-video-2-header",
+  "title": "Muse Video 2 sample",
+  "genre": "Model sample",
+  "collection": "model:muse",
+  "description": "Meta's launch film made with Muse Video 2.",
+  "source_url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+  "media_url": "https://about.fb.com/wp-content/uploads/2026/12/Muse_Header.mp4",
   "start": 0,
   "seconds": null,
   "kind": "short",
