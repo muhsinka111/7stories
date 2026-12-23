@@ -90,7 +90,7 @@ export default function ModelRow({ models }: { models: ModelCardData[] }) {
     if (!shown && d.open) d.close();
   }, [shown]);
   return (
-    <section className="sxRow sxModels" id="models">
+    <section className="sxRow sxModels mBrand" id="models">
       <div className="sxRowHead">
         <h2>Choose your model</h2>
         <span>{models.length} models</span>
