@@ -202,6 +202,10 @@ export async function showcaseMovies(): Promise<SiteMovie[]> {
 // collection is "model:" and the model key; the newest ready, published one wins.
 export const sampleCollection = (model: string) => "model:" + model;
 export type ModelSample = { slug: string; video: string; preview?: string; thumb: string; seconds: number; portrait: boolean };
+const sampleFallback: Record<string, string> = {
+  seedance26: "a-45-second-story-in-one-shot",
+  omni: "the-dor-brothers-showcase-short-1",
+};
 export async function modelSamples(): Promise<Record<string, ModelSample>> {
   if (process.env.NEXT_PHASE === "phase-production-build" || !process.env.DATABASE_PRIVATE_URL) return {};
   try {
@@ -212,11 +216,25 @@ export async function modelSamples(): Promise<Record<string, ModelSample>> {
       new Promise<never>((_, reject) => setTimeout(() => reject(Error("timeout")), 5000)),
     ]);
     const out: Record<string, ModelSample> = {};
-    for (const r of rows) {
-      const key = r.collection!.slice(6);
-      if (out[key]) continue;
+    const add = (key: string, r: ShowcaseRow) => {
       const m = toMovie(r);
       out[key] = { slug: r.slug, video: "/api/showcase/" + r.slug + "/video", preview: m.preview, thumb: m.thumb, seconds: r.seconds, portrait: m.portrait };
+    };
+    for (const r of rows) {
+      const key = r.collection!.slice(6);
+      if (!out[key]) add(key, r);
+    }
+    // Models with no maker clip yet borrow a film already on the site.
+    const missing = Object.entries(sampleFallback).filter(([key]) => !out[key]);
+    if (missing.length) {
+      const { rows: films } = await pool.query<ShowcaseRow>(
+        "select * from seven.showcase_films where published and status='ready' and slug = any($1)",
+        [missing.map(([, slug]) => slug)],
+      );
+      for (const [key, slug] of missing) {
+        const r = films.find((f) => f.slug === slug);
+        if (r) add(key, r);
+      }
     }
     return out;
   } catch {
