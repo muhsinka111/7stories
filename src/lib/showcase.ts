@@ -271,6 +271,37 @@ export function categoryRows(list: SiteMovie[]) {
   return rows.filter((r) => r.items.length);
 }
 
+// Home page rows with no repeats: every story (a film and its shorter cuts) shows once,
+// in the row of its own genre, as the full film or else its longest cut.
+// The /movies page keeps every film and cut in categoryRows.
+const storyOf = (m: SiteMovie) => m.id.replace(/-short-\d+$/, "");
+export function homeRows(list: SiteMovie[]) {
+  const stories = new Map<string, SiteMovie>();
+  for (const m of list) {
+    const key = storyOf(m), best = stories.get(key);
+    if (!best || (m.kind === "full" && best.kind !== "full") || (m.kind === best.kind && m.seconds > best.seconds))
+      stories.set(key, m);
+  }
+  const home = (m: SiteMovie) => {
+    const genre = m.genre === "Ad & Commercial" ? "Ads" : m.genre;
+    return (CATEGORIES as readonly string[]).includes(genre) && m.tags.includes(genre)
+      ? genre
+      : CATEGORIES.find((c) => m.tags.includes(c));
+  };
+  const picked = [...stories.values()];
+  const order = (a: SiteMovie, b: SiteMovie) =>
+    Number(b.tags.includes("Trending")) - Number(a.tags.includes("Trending")) || b.sort - a.sort;
+  const rows = CATEGORIES.map((c) => ({
+    id: c.toLowerCase().replace(/[^a-z]/g, ""),
+    title: rowTitle[c] ?? c,
+    items: picked.filter((m) => home(m) === c).sort(order),
+  }));
+  // A row of one or two films looks empty, so those films share a last "More films" row.
+  const full = rows.filter((r) => r.items.length >= 3),
+    more = rows.filter((r) => r.items.length < 3).flatMap((r) => r.items).sort(order);
+  return more.length ? [...full, { id: "more", title: "More films", items: more }] : full;
+}
+
 // ---------- import pipeline ----------
 
 function syndicationToken(id: string) {
