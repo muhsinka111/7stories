@@ -1,9 +1,24 @@
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 import { FilmRow } from "./FilmRow";
 import ModelRow, { type ModelCardData } from "./ModelRow";
-import { categoryRows, type SiteMovie, type ModelSample } from "@/lib/showcase";
+import { homeRows, type SiteMovie, type ModelSample } from "@/lib/showcase";
 import { holiday, firstMovie, holidayOn, usd, videoModels, qualities, quote } from "@/lib/rates";
 
+// Each model's maker logo (in public/models) and brand color for its card.
+const brands: Record<string, [string, string]> = {
+  happywan: ["7stories", "#e6c27a"],
+  seedance26: ["bytedance", "#3c8cff"],
+  seedance: ["bytedance", "#3c8cff"],
+  muse: ["meta", "#0a84ff"],
+  magi: ["magi", "#f0a24a"],
+  kling: ["kling", "#16d39a"],
+  omni: ["gemini", "#8b7cf6"],
+  pixverse: ["pixverse", "#b45cff"],
+  hailuo: ["hailuo", "#ff4f7b"],
+  grok: ["grok", "#d9dde3"],
+  ltx: ["lightricks", "#ff7a45"],
+  vidu: ["vidu", "#17c3f2"],
+};
 // Every model customers can choose, with the regular price of a 10-second movie
 // at each quality it offers. 7Stories Pro is left out: it films the same as Movie, faster.
 function modelCards(samples: Record<string, ModelSample>): ModelCardData[] {
@@ -17,6 +32,8 @@ function modelCards(samples: Record<string, ModelSample>): ModelCardData[] {
       prices: qualities
         .filter((_, i) => m.rates[i] != null)
         .map((q) => [q, usd(quote({ assetMode: "video", model: "direct", videoModel: key, resolution: q, duration: 10 }, {}).full)] as [string, string]),
+      logo: "/models/" + (brands[key]?.[0] ?? "7stories") + ".svg",
+      color: brands[key]?.[1] ?? "#e6c27a",
       sample: samples[key],
     }));
 }
@@ -36,7 +53,7 @@ function Cta({ title, text }: { title: string; text: string }) {
   );
 }
 export default function HomePage({ films, samples = {} }: { films: SiteMovie[]; samples?: Record<string, ModelSample> }) {
-  const rows = categoryRows(films);
+  const rows = homeRows(films);
   const first = rows.slice(0, 3), rest = rows.slice(3);
   return (
     <main className="sx">

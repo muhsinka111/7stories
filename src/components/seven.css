@@ -97,11 +97,37 @@
 
 /* Model cards and sample player */
 .sxModelsLede { padding: 0 16px; margin: -4px 0 12px; color: var(--sx-muted); font-size: 14px; line-height: 1.5; max-width: 720px; }
-.sxModelTitle { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 4px; padding: 10px;
-  background: radial-gradient(120% 120% at 20% 0%, rgba(233, 194, 122, 0.25), transparent 60%), linear-gradient(135deg, #21180d, #0f0b07); }
-.sxModelTitle em { font-style: normal; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sx-gold); }
-.sxModelTitle b { font-family: var(--sx-serif); font-size: clamp(18px, 4.6vw, 26px); line-height: 1.05; background: var(--sx-grad);
-  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sxRail.sxModelRail { grid-auto-columns: calc((100% - 16px * 2) / 1.25); gap: 12px; }
+.sxModel { --brand: var(--sx-gold); display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 12px; border-radius: 16px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 9%, var(--sx-panel)), var(--sx-panel) 55%);
+  border: 1px solid color-mix(in srgb, var(--brand) 32%, transparent); }
+.sxModel header { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sxLogo { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px;
+  background: color-mix(in srgb, var(--brand) 16%, #0c0a08); border: 1px solid color-mix(in srgb, var(--brand) 40%, transparent); }
+.sxLogo img { width: 26px; height: 26px; object-fit: contain; }
+.sxModel header div { min-width: 0; flex: 1; }
+.sxModel header strong { display: block; font-size: 15px; font-weight: 700; line-height: 1.2; color: var(--sx-ink); }
+.sxModel header small { display: block; font-size: 11px; letter-spacing: 0.04em; text-transform: none; color: var(--sx-muted); font-weight: 500; }
+.sxModel header em { flex: none; font-style: normal; font-size: 12px; font-weight: 700; color: var(--brand); white-space: nowrap; }
+.sxModelClip { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 11px; overflow: hidden; background: #120f0b;
+  box-shadow: 0 0 0 1px var(--sx-line); }
+.sxModelClip > img, .sxModelClip video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sxModelClip video { opacity: 0; transition: opacity 0.35s ease; }
+.sxModelClip video.on { opacity: 1; }
+.sxModelClip > span { position: absolute; left: 8px; bottom: 8px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+  background: rgba(11, 9, 6, 0.75); color: #fff; }
+.sxModelTitle { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center;
+  background: radial-gradient(90% 90% at 50% 30%, color-mix(in srgb, var(--brand) 34%, transparent), transparent 70%), #0f0c08; }
+.sxModelTitle img { width: 56px; height: 56px; object-fit: contain; filter: drop-shadow(0 6px 18px color-mix(in srgb, var(--brand) 60%, transparent)); }
+.sxModelTitle b { font-family: var(--sx-serif); font-size: 20px; color: var(--sx-ink); }
+.sxModel p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--sx-muted); min-height: 38px; }
+.sxMake { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 10px 18px;
+  font-weight: 700; font-size: 14px; white-space: nowrap; background: var(--sx-grad); color: #1c1309;
+  transition: transform 0.15s ease, box-shadow 0.2s ease; }
+.sxMake:hover { transform: translateY(-1px); }
+/* Every model's button and glow in its own brand color. */
+.mBrand .sxMake { background: var(--brand); color: #0b0906; box-shadow: 0 8px 24px -10px var(--brand); }
+.mBrand .sxModel { box-shadow: 0 18px 40px -26px var(--brand); }
 .sxPlayer { margin: auto; inset: 0; height: fit-content; max-height: 96vh; padding: 0; border: 0; background: transparent; max-width: min(1100px, 96vw); width: 100%; color: var(--sx-ink); }
 .sxPlayer::backdrop { background: rgba(6, 5, 3, 0.86); backdrop-filter: blur(4px); }
 .sxPlayerBox { position: relative; background: #0e0b07; border: 1px solid rgba(233, 194, 122, 0.35); border-radius: 16px; overflow: hidden; }
@@ -110,11 +136,11 @@
 .sxPlayerX { position: absolute; top: 8px; right: 10px; z-index: 2; width: 36px; height: 36px; border-radius: 50%; border: 0;
   background: rgba(11, 9, 6, 0.75); color: var(--sx-gold-hi); font-size: 22px; line-height: 1; cursor: pointer; }
 .sxPlayerInfo { display: grid; gap: 14px; padding: 16px 18px 18px; }
-.sxPlayerInfo h3 { margin: 0; font-size: 24px; color: var(--sx-gold-hi); }
+.sxPlayerInfo h3 { margin: 0; font-size: 24px; color: var(--sx-gold-hi); display: flex; align-items: center; gap: 10px; }
 .sxPlayerInfo p { margin: 4px 0 8px; color: var(--sx-muted); font-size: 14px; line-height: 1.45; }
 .sxPlayerInfo ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--sx-muted); }
 .sxPlayerInfo ul b { color: var(--sx-ink); }
-.sxPlayerInfo .sxBtn { justify-self: start; }
+.sxPlayerInfo .sxMake { justify-self: start; }
 
 /* CTA band */
 .sxBand { margin: 34px 16px; padding: 26px 20px; border-radius: 18px; display: grid; gap: 18px;
@@ -170,6 +196,7 @@
 @media (min-width: 760px) {
   .sxPlayerInfo { grid-template-columns: 1fr auto; align-items: end; }
   .sxModelsLede { padding: 0 48px; }
+  .sxRail.sxModelRail { grid-auto-columns: calc((100% - 96px - 36px) / 3.3); gap: 14px; }
   .sxTop { padding: 12px 32px; }
   .sxNav { display: flex; margin-left: 18px; }
   .sxBrand img { height: 34px; }
@@ -196,6 +223,7 @@
 }
 @media (min-width: 1280px) {
   .sxRail { grid-auto-columns: calc((100% - 96px - 48px) / 5); }
+  .sxRail.sxModelRail { grid-auto-columns: calc((100% - 96px - 42px) / 4); }
 }
 
 
