@@ -778,5 +778,19 @@
   "kind": "short",
   "sort": 0,
   "tags": []
+ },
+ {
+  "slug": "happywan-launch",
+  "title": "HappyWan sample",
+  "genre": "Model sample",
+  "collection": "model:happywan",
+  "description": "Alibaba Cloud's launch film made with HappyWan.",
+  "source_url": "https://www.alibabacloud.com/blog/alibabas-new-video-model-can-generate-up-to-50-longer-outputs_603855",
+  "media_url": "https://video-intl.alicdn.com/2026/Blog/HappyWan.mp4",
+  "start": 0,
+  "seconds": null,
+  "kind": "short",
+  "sort": 0,
+  "tags": []
  }
 ]
