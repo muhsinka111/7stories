@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/christmas" },
 };
 
-// Opens the studio with a Christmas idea, 15 seconds at 720p on 7Stories Movie.
+// Opens the studio with a Christmas idea, 15 seconds at 720p on HappyWan.
 const make = (brief: string) =>
   "/dashboard?create=video&brief=" +
   brief +

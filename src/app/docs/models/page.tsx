@@ -25,11 +25,11 @@ export default function Models() {
       <Meta
         kicker="Reference"
         title="AI models"
-        lede="Choose the 7Stories engine or one of the leading AI video models. Here’s what each option does and costs."
+        lede="Choose HappyWan or one of the other leading AI video models. Here’s what each option does and costs."
       />
       <H2>Video engines</H2>
       <P>
-        7Stories Movie, and 7Stories Pro for faster rendering, make films up to
+        HappyWan, and HappyWan Prime for faster rendering, make films up to
         ten minutes and use your photos, audio and starting frames. The other
         models, such as Seedance, Muse Video 2, Magi 2, Kling and Hailuo, make
         movies up to two minutes from your words. The table compares the movie

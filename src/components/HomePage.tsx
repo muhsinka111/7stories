@@ -6,7 +6,7 @@ import { holiday, firstMovie, holidayOn, usd, videoModels, qualities, quote } fr
 
 // Each model's maker logo (in public/models) and brand color for its card.
 const brands: Record<string, [string, string]> = {
-  happywan: ["7stories", "#e6c27a"],
+  happywan: ["alibabacloud", "#ff6a00"],
   seedance26: ["bytedance", "#3c8cff"],
   seedance: ["bytedance", "#3c8cff"],
   muse: ["meta", "#0a84ff"],
@@ -20,7 +20,7 @@ const brands: Record<string, [string, string]> = {
   vidu: ["vidu", "#17c3f2"],
 };
 // Every model customers can choose, with the regular price of a 10-second movie
-// at each quality it offers. 7Stories Pro is left out: it films the same as Movie, faster.
+// at each quality it offers. HappyWan Prime is left out: it films the same as HappyWan, faster.
 function modelCards(samples: Record<string, ModelSample>): ModelCardData[] {
   return Object.entries(videoModels)
     .filter(([key]) => key !== "happywan-prime")
