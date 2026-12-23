@@ -95,7 +95,7 @@ const steps: { title: string; emoji: string; body: React.ReactNode; clip?: strin
     body: (
       <P>
         Press create. Your movie renders in the background, usually in a few minutes, and appears in
-        My studio. Choose 7Stories Pro if you want it rendered faster.
+        My studio. Choose HappyWan Prime if you want it rendered faster.
       </P>
     ),
     clip: "a-45-second-story-in-one-shot",

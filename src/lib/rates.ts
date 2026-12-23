@@ -24,8 +24,8 @@ export type VideoModel = {
 };
 export const videoModels: Record<string, VideoModel> = {
   happywan: {
-    label: "7Stories Movie",
-    maker: "7Stories",
+    label: "HappyWan",
+    maker: "Alibaba Cloud",
     note: "Standard",
     best: "Every kind of story, photos, voices and long films",
     rates: [0.05, 0.1, 0.2],
@@ -33,8 +33,8 @@ export const videoModels: Record<string, VideoModel> = {
     max: 600,
   },
   "happywan-prime": {
-    label: "7Stories Pro",
-    maker: "7Stories",
+    label: "HappyWan Prime",
+    maker: "Alibaba Cloud",
     note: "Faster rendering",
     best: "The same movie quality, rendered faster",
     rates: [0.068, 0.14, 0.28],
@@ -286,7 +286,7 @@ export type Selection = {
   // Set when the movie continues an earlier one. Offers apply to new movies only.
   extend?: unknown;
 };
-// Launch offers for new 7Stories Movie (HappyWan) films at 480p or 720p.
+// Launch offers for new HappyWan films at 480p or 720p.
 // The first movie of an account, up to 10 seconds, costs $1.
 // Until January 1 (UTC), any movie up to 15 seconds costs $4.99.
 export const firstMovie = { seconds: 10, cents: 100 };
