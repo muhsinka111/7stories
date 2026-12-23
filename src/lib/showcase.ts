@@ -347,7 +347,7 @@ async function cached(url: string) {
   await mkdir(cacheDir, { recursive: true });
   const path = join(cacheDir, createHash("sha1").update(url).digest("hex") + ".mp4");
   if (await stat(path).then((s) => s.size > 0, () => false)) return path;
-  const r = await fetch(url, { signal: AbortSignal.timeout(15 * 60000) });
+  const r = await fetch(url, { signal: AbortSignal.timeout(45 * 60000) });
   if (!r.ok || !r.body) throw Error("Video download failed (" + r.status + ")");
   if (Number(r.headers.get("content-length") || 0) > 3 * 1024 ** 3)
     throw Error("Video is too large");
@@ -553,6 +553,11 @@ export async function startShowcase() {
   if (!process.env.DATABASE_PRIVATE_URL || !storageReady()) return;
   await pool.query(
     "update seven.showcase_films set status='queued' where status in ('downloading','transcoding','uploading')",
+  );
+  // Earlier sample picks that turned out to be a site teaser or too slow to download.
+  await pool.query(
+    "update seven.showcase_films set published=false where slug = any($1)",
+    [["magi-2-launch", "muse-video-2-launch"]],
   );
   for (const s of seed as Seed[]) {
     const { rowCount } = await pool.query(
