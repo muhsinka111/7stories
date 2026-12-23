@@ -722,5 +722,61 @@
   "kind": "short",
   "sort": 0,
   "tags": []
+ },
+ {
+  "slug": "seedance-2-0-bamboo-duel",
+  "title": "Seedance 2.0 sample",
+  "genre": "Model sample",
+  "collection": "model:seedance",
+  "description": "A bamboo forest duel made with Seedance 2.0, from ByteDance Seed's launch post.",
+  "source_url": "https://seed.bytedance.com/en/blog/official-launch-of-seedance-2-0",
+  "media_url": "https://lf3-static.bytednsdoc.com/obj/eden-cn/lapzild-tss/ljhwZthlaukjlkulzlp/user-upload/4uec3mljdopde.mp4",
+  "start": 0,
+  "seconds": null,
+  "kind": "short",
+  "sort": 0,
+  "tags": []
+ },
+ {
+  "slug": "kling-3-road",
+  "title": "Kling 3 sample",
+  "genre": "Model sample",
+  "collection": "model:kling",
+  "description": "A desert road film made with Kling 3, from Kling AI's Kling Video 3.0 page.",
+  "source_url": "https://kling.ai/ja/feature/kling-video-3",
+  "media_url": "https://s16-kling.kling.ai/kos/s101/nlav112970/seo-material/3_2.mp4",
+  "start": 0,
+  "seconds": null,
+  "kind": "short",
+  "sort": 0,
+  "tags": []
+ },
+ {
+  "slug": "hailuo-h3-titles",
+  "title": "Hailuo H3 sample",
+  "genre": "Model sample",
+  "collection": "model:hailuo",
+  "description": "Film opening titles made with MiniMax H3, from MiniMax's launch post.",
+  "source_url": "https://minimax.io/blog/minimax-h3",
+  "media_url": "https://filecdn.minimax.chat/public/h3-en-v2-video-006-1785473655612.mp4",
+  "start": 0,
+  "seconds": null,
+  "kind": "short",
+  "sort": 0,
+  "tags": []
+ },
+ {
+  "slug": "pixverse-v7-launch",
+  "title": "PixVerse V7 sample",
+  "genre": "Model sample",
+  "collection": "model:pixverse",
+  "description": "A 60-second take with sound made with PixVerse V7, from PixVerse's launch post.",
+  "source_url": "https://pixverse.ai/en/blog/pixverse-unveils-v7",
+  "media_url": "https://media.pixverse.ai/asset/media/file_v3_0018c_3b4cfb1e-5175-42a4-ac6b-96ccbdb3896g_95946f2d-fb5d-495f-8107-878725f4e4af.mp4",
+  "start": 0,
+  "seconds": null,
+  "kind": "short",
+  "sort": 0,
+  "tags": []
  }
 ]
