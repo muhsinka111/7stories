@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  alternates:{canonical:"/privacy"}, title: "Privacy Policy | 7Stories" };
+  alternates:{canonical:"/privacy"}, title: "Privacy Policy | 7Stories",
+  description: "How 7Stories collects, uses and protects your account details, stories and the photos you upload to make movies." };
 
 export default function PrivacyPage() {
   return (

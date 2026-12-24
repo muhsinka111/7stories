@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  alternates:{canonical:"/faq"}, title: "FAQ | 7Stories" };
+  alternates:{canonical:"/faq"}, title: "FAQ: Making AI Movies and Stories | 7Stories",
+  description: "Answers about 7Stories: what you can create, choosing an AI model, using your own photos, where your movies are saved and how long they take." };
 
 const FAQS = [
   { q: "What is 7stories?", a: "7stories turns a moment, brand, product, or life event into a cinematic story. You pick a category, add details and optional photos, choose your AI models, and get a story plus a cinematic image or film." },

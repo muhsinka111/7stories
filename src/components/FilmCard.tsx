@@ -30,7 +30,7 @@ export default function FilmCard({
   return (
     <a ref={box} href={href} className={"sxCard" + (large ? " sxCardLg" : "")}>
       <figure>
-        <img src={thumb} alt="" loading="lazy" decoding="async" />
+        <img src={thumb} alt={title} loading="lazy" decoding="async" />
         {preview && (
           <video
             ref={vid}

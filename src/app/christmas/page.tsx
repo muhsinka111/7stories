@@ -6,7 +6,7 @@ import { holiday, firstMovie, holidayOn, usd } from "@/lib/rates";
 
 export const revalidate = 300;
 export const metadata: Metadata = {
-  title: "Christmas movie from your family photos · 7Stories",
+  title: "AI Christmas Video From Your Family Photos | 7Stories",
   description:
     "Turn your family photos into a 15-second Christmas movie with sound for " +
     usd(holiday.cents) +
@@ -14,6 +14,14 @@ export const metadata: Metadata = {
     usd(firstMovie.cents) +
     ".",
   alternates: { canonical: "/christmas" },
+  openGraph: {
+    title: "AI Christmas Video From Your Family Photos | 7Stories",
+    description: "Turn family photos into a Christmas movie with sound. Send it to grandparents or play it on Christmas morning.",
+    url: "/christmas",
+    locale: "en_US",
+    siteName: "7Stories",
+    images: ["/og-image.png"],
+  },
 };
 
 // Opens the studio with a Christmas idea, 15 seconds at 720p on HappyWan.

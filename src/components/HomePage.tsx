@@ -21,7 +21,7 @@ const brands: Record<string, [string, string]> = {
 };
 // Every model customers can choose, with the regular price of a 10-second movie
 // at each quality it offers. HappyWan Prime is left out: it films the same as HappyWan, faster.
-function modelCards(samples: Record<string, ModelSample>): ModelCardData[] {
+export function modelCards(samples: Record<string, ModelSample>): ModelCardData[] {
   return Object.entries(videoModels)
     .filter(([key]) => key !== "happywan-prime")
     .map(([key, m]) => ({

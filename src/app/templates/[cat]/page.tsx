@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ cat: stri
   const c = CATEGORIES.find((x) => x.key === cat);
   if (!c) return { title: "Template not found" };
   return {
-    title: `${c.label} story template — 7stories`,
+    title: `${c.label} Story Template | 7Stories`,
     alternates:{canonical:"/templates/"+cat},description: c.description,
   };
 }

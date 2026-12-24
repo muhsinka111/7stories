@@ -40,6 +40,14 @@ export function SiteFooter() {
           <a href="/signup">Create account</a>
         </nav>
         <nav>
+          <b>Make</b>
+          <a href="/ai-movie-maker">AI movie maker</a>
+          <a href="/story-to-video">Story to video</a>
+          <a href="/photo-to-video">Photo to video</a>
+          <a href="/christmas">Christmas movie</a>
+          <a href="/models">AI video models</a>
+        </nav>
+        <nav>
           <b>Watch</b>
           <a href="/movies">All films</a>
           <a href="/#row-action">Action</a>
