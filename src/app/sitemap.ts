@@ -2,11 +2,16 @@ import type { MetadataRoute } from "next";
 import { base } from "@/lib/site";
 import { showcaseMovies } from "@/lib/showcase";
 import { CATEGORIES } from "@/lib/categories";
+import { modelPages, useCases } from "@/lib/seoPages";
 export const revalidate = 3600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const movies = await showcaseMovies();
   const paths = [
     "/",
+    "/christmas",
+    ...useCases.map((u) => u.path),
+    "/models",
+    ...modelPages.map((p) => "/models/" + p.slug),
     "/templates",
     "/credits",
     "/docs",
@@ -17,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/docs/account",
     "/docs/faq",
     "/tutorials",
+    "/tutorials/first-movie",
     "/tutorials/best-ai-images",
     "/tutorials/best-ai-videos",
     "/tutorials/consistent-characters",

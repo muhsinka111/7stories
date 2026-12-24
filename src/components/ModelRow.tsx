@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { ModelSample } from "@/lib/showcase";
+import { modelHref } from "@/lib/modelSlugs";
 
 export type ModelCardData = {
   key: string;
@@ -43,7 +44,7 @@ function ModelCard({ m, open }: { m: ModelCardData; open: (m: ModelCardData) => 
       <header>
         <span className="sxLogo"><img src={m.logo} alt="" width={28} height={28} /></span>
         <div>
-          <strong>{m.label}</strong>
+          <a href={modelHref(m.key)}><strong>{m.label}</strong></a>
           <small>{m.maker}</small>
         </div>
         <em>10s from {m.prices[0][1]}</em>
@@ -93,7 +94,7 @@ export default function ModelRow({ models }: { models: ModelCardData[] }) {
     <section className="sxRow sxModels mBrand" id="models">
       <div className="sxRowHead">
         <h2>Choose your model</h2>
-        <span>{models.length} models</span>
+        <span><a href="/models">{models.length} models</a></span>
       </div>
       <p className="sxModelsLede">
         Watch each model&apos;s sample, then make your own movie with it. Prices are for a 10-second movie with sound.
