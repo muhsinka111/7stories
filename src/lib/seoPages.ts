@@ -314,7 +314,7 @@ export const useCases: UseCase[] = [
     faq: [
       ["Do I need video editing skills?", "No. You describe the movie in words and 7Stories films, edits and adds sound for you."],
       ["How long can my movie be?", "From 2 seconds up to 10 minutes with HappyWan, or up to 2 minutes with the other models."],
-      ["How much does a movie cost?", "It depends on the model, length and quality, and the studio shows the exact price before you make it. Your first movie of up to 10 seconds costs $1."],
+      ["How much does a movie cost?", "It depends on the model, length and quality, and the studio shows the exact price before you make it."],
       ["Can I use my own photos?", "Yes. Photos of people, pets, places or products can star in your movie."],
     ],
     films: ["Drama", "Action", "Fantasy"],
@@ -372,7 +372,7 @@ export const useCases: UseCase[] = [
         h2: "Your photos become the cast",
         body: [
           "Pick clear photos where faces are easy to see. 7Stories uses them as the cast, so the people on screen look like the people you love.",
-          "Then choose an idea: Christmas morning, a birthday surprise, a superhero adventure, a wedding story or a holiday card for the grandparents.",
+          "Then choose an idea: a family adventure, a birthday surprise, a superhero adventure or a wedding story.",
         ],
       },
       {
@@ -391,10 +391,10 @@ export const useCases: UseCase[] = [
     faq: [
       ["How many photos do I need?", "One clear photo per person is enough to start; a few more from different angles help."],
       ["Are my photos private?", "Your uploads are used to make your movie. Our privacy policy explains how they are handled."],
-      ["How much does it cost?", "Your first movie of up to 10 seconds costs $1. Longer movies are priced by length and quality, shown before you make them."],
+      ["How much does it cost?", "Movies are priced by model, length and quality, and the studio shows the exact price before you make one."],
     ],
     films: ["Drama", "Comedy", "Ads"],
-    related: ["/christmas", "/ai-movie-maker", "/tutorials/wedding-story"],
+    related: ["/ai-movie-maker", "/story-to-video", "/tutorials/wedding-story"],
   },
 ];
 export const useCaseByPath = Object.fromEntries(useCases.map((u) => [u.path, u]));
@@ -404,7 +404,6 @@ export const linkNames: Record<string, string> = {
   "/ai-movie-maker": "AI movie maker",
   "/story-to-video": "Story to video",
   "/photo-to-video": "Photo to video",
-  "/christmas": "Christmas movie from photos",
   "/models": "All AI video models",
   "/tutorials/consistent-characters": "Consistent characters",
   "/tutorials/wedding-story": "Wedding story walkthrough",

@@ -8,7 +8,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const movies = await showcaseMovies();
   const paths = [
     "/",
-    "/christmas",
     ...useCases.map((u) => u.path),
     "/models",
     ...modelPages.map((p) => "/models/" + p.slug),
