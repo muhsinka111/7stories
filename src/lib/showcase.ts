@@ -594,8 +594,49 @@ export async function startShowcase() {
       [s.slug, s.title, s.genre, s.description, s.collection, s.source_url, s.media_url, s.start, s.seconds, s.kind, s.sort, s.tags.join(",")],
     );
   }
+  // Films the owner made in the studio: copied once from the movie itself.
+  for (const f of studioFilms) {
+    const { rowCount } = await pool.query(
+      "insert into seven.showcase_seeded(slug) values($1) on conflict do nothing",
+      [f.slug],
+    );
+    if (!rowCount) continue;
+    await pool.query(
+      "insert into seven.showcase_films(slug,title,genre,description,media_url,kind,sort,tags,publish_when_ready,status) values($1,$2,$3,$4,$5,'full',$6,$7,true,'queued') on conflict(slug) do nothing",
+      [f.slug, f.title, f.genre, f.description, "movie:" + f.movie, f.sort, f.tags.join(",")],
+    );
+  }
+  const { rows: made } = await pool.query<{ id: string; media_url: string }>(
+    "select id,media_url from seven.showcase_films where status='queued' and media_url like 'movie:%'",
+  );
+  for (const r of made) {
+    const { rows: m } = await pool.query(
+      "select media from seven.movies where id=$1",
+      [r.media_url.slice(6)],
+    );
+    if (!m[0]?.media) continue;
+    const dir = await mkdtemp(join(tmpdir(), "studio-"));
+    const file = join(dir, "film.mp4");
+    await writeFile(file, m[0].media as Buffer);
+    enqueue(r.id, { file });
+  }
   const { rows } = await pool.query<ShowcaseRow>(
-    "select id,media_url,source_url from seven.showcase_films where status='queued' and (media_url is not null or source_url is not null) order by sort desc",
+    "select id,media_url,source_url from seven.showcase_films where status='queued' and (media_url is not null or source_url is not null) and coalesce(media_url,'') not like 'movie:%' order by sort desc",
   );
   for (const r of rows) enqueue(r.id, { link: r.media_url || r.source_url! });
 }
+
+// The hero film on the home page; it plays there once its import is ready.
+export const heroFilm = "kan-borcu";
+const studioFilms = [
+  {
+    slug: heroFilm,
+    movie: "c142c597-a5b8-46ce-b29b-a5be1417f7a1",
+    title: "Kan Borcu",
+    genre: "Drama",
+    tags: ["Drama", "Action", "Trending"],
+    description:
+      "A rainy night in an abandoned fish warehouse on the Golden Horn. A boss who never raises his voice, an enforcer who never stops smiling and a right-hand man with a secret. A one-minute Turkish crime drama made on 7Stories with HappyWan.",
+    sort: 2000,
+  },
+];

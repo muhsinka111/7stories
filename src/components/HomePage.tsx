@@ -1,7 +1,7 @@
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 import { FilmRow } from "./FilmRow";
 import ModelRow, { type ModelCardData } from "./ModelRow";
-import { homeRows, type SiteMovie, type ModelSample } from "@/lib/showcase";
+import { homeRows, heroFilm, type SiteMovie, type ModelSample } from "@/lib/showcase";
 import { holiday, firstMovie, holidayOn, usd, videoModels, qualities, quote } from "@/lib/rates";
 
 // Each model's maker logo (in public/models) and brand color for its card.
@@ -54,6 +54,8 @@ function Cta({ title, text }: { title: string; text: string }) {
 }
 export default function HomePage({ films, samples = {} }: { films: SiteMovie[]; samples?: Record<string, ModelSample> }) {
   const rows = homeRows(films);
+  // The featured film plays in the hero once it is published; until then the studio reel does.
+  const hero = films.find((f) => f.id === heroFilm);
   const first = rows.slice(0, 3), rest = rows.slice(3);
   return (
     <main className="sx">
@@ -65,8 +67,21 @@ export default function HomePage({ films, samples = {} }: { films: SiteMovie[]; 
         <b>Make yours →</b>
       </a>
       <section className="sxHero">
-        <video autoPlay muted loop playsInline preload="auto" poster="/showcase/hero.jpg" src="/showcase/hero.mp4" aria-hidden="true" />
+        <video
+          key={hero ? hero.id : "reel"}
+          autoPlay muted loop playsInline preload="auto"
+          poster={hero ? hero.poster : "/showcase/hero.jpg"}
+          src={hero ? hero.video : "/showcase/hero.mp4"}
+          aria-hidden="true"
+        />
         <div className="sxHeroShade" />
+        {hero && (
+          <a className="sxNowShowing" href={hero.path}>
+            <span>Now showing</span>
+            <b>{hero.title}</b>
+            <i>A {hero.genre.toLowerCase()} made on 7Stories · Watch the film →</i>
+          </a>
+        )}
         <div className="sxHeroText">
           <small>The 7Stories movie studio</small>
           <h1>Your idea.<br /><em>A real movie.</em></h1>
