@@ -1,7 +1,8 @@
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 import { FilmRow } from "./FilmRow";
 import ModelRow, { type ModelCardData } from "./ModelRow";
-import { homeRows, type SiteMovie, type ModelSample } from "@/lib/showcase";
+import HeroSlider from "./HeroSlider";
+import { homeRows, heroFilm, type SiteMovie, type ModelSample } from "@/lib/showcase";
 import { holiday, firstMovie, holidayOn, usd, videoModels, qualities, quote } from "@/lib/rates";
 
 // Each model's maker logo (in public/models) and brand color for its card.
@@ -54,6 +55,13 @@ function Cta({ title, text }: { title: string; text: string }) {
 }
 export default function HomePage({ films, samples = {} }: { films: SiteMovie[]; samples?: Record<string, ModelSample> }) {
   const rows = homeRows(films);
+  // The hero slides: the featured film first once it is published, then the best full films.
+  const featured = films.find((f) => f.id === heroFilm);
+  const slides = [
+    ...(featured ? [featured] : []),
+    ...films.filter((f) => f.id !== heroFilm && f.kind === "full" && !f.portrait).slice(0, 4)
+      .map((f) => ({ ...f, video: f.preview || f.video, poster: f.thumb || f.poster })),
+  ].map(({ id, title, genre, path, video, poster }) => ({ id, title, genre, path, video, poster }));
   const first = rows.slice(0, 3), rest = rows.slice(3);
   return (
     <main className="sx">
@@ -65,8 +73,7 @@ export default function HomePage({ films, samples = {} }: { films: SiteMovie[]; 
         <b>Make yours →</b>
       </a>
       <section className="sxHero">
-        <video autoPlay muted loop playsInline preload="auto" poster="/showcase/hero.jpg" src="/showcase/hero.mp4" aria-hidden="true" />
-        <div className="sxHeroShade" />
+        <HeroSlider slides={slides} />
         <div className="sxHeroText">
           <small>The 7Stories movie studio</small>
           <h1>Your idea.<br /><em>A real movie.</em></h1>
