@@ -52,11 +52,18 @@
   linear-gradient(0deg, var(--sx-bg) 2%, rgba(11, 9, 6, 0.72) 38%, rgba(11, 9, 6, 0.15) 75%),
   radial-gradient(120% 80% at 0% 100%, rgba(11, 9, 6, 0.85), transparent 60%); }
 .sxHeroText { position: relative; padding: 0 18px 34px; max-width: 680px; }
-.sxNowShowing { position: absolute; top: 18px; right: 18px; z-index: 2; display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 14px; background: rgba(10, 8, 6, 0.55); border: 1px solid rgba(232, 196, 120, 0.35); backdrop-filter: blur(8px); color: #f3e9d4; text-decoration: none; max-width: 260px; }
+.sxHero > video.sxSlide { opacity: 0; transition: opacity 0.9s ease; }
+.sxHero > video.sxSlide.on { opacity: 1; }
+.sxNowShowing { position: absolute; top: 18px; right: 18px; z-index: 2; padding: 10px 14px; border-radius: 14px; background: rgba(10, 8, 6, 0.55); border: 1px solid rgba(232, 196, 120, 0.35); backdrop-filter: blur(8px); color: #f3e9d4; max-width: 260px; }
+.sxNowShowing a { display: flex; flex-direction: column; gap: 2px; color: inherit; text-decoration: none; }
 .sxNowShowing span { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: #e8c478; }
 .sxNowShowing b { font-size: 20px; line-height: 1.1; }
 .sxNowShowing i { font-style: normal; font-size: 12px; color: #d8ccb4; }
 .sxNowShowing:hover { border-color: #e8c478; }
+.sxDots { display: flex; align-items: center; gap: 7px; margin-top: 9px; }
+.sxDots button { width: 8px; height: 8px; padding: 0; border-radius: 50%; border: 0; background: rgba(243, 233, 212, 0.35); cursor: pointer; }
+.sxDots button.on { width: 22px; border-radius: 4px; background: #e8c478; }
+.sxDots button[aria-label^="Previous"], .sxDots button[aria-label^="Next"] { width: auto; height: auto; background: none; color: #e8c478; font-size: 18px; line-height: 1; padding: 0 2px; }
 .sxHero h1 { font-size: clamp(40px, 11vw, 84px); line-height: 0.98; margin: 12px 0 14px; font-weight: 700; }
 .sxHero h1 em { font-style: normal; background: var(--sx-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .sxHero p { color: #e4d9c3; font-size: 16px; line-height: 1.55; margin: 0 0 22px; max-width: 520px; }
