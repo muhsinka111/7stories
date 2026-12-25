@@ -286,11 +286,8 @@ export type Selection = {
   // Set when the movie continues an earlier one. Offers apply to new movies only.
   extend?: unknown;
 };
-// Launch offers for new HappyWan films at 480p or 720p.
-// The first movie of an account, up to 10 seconds, costs $1.
-// Until January 1 (UTC), any movie up to 15 seconds costs $4.99.
-export const firstMovie = { seconds: 10, cents: 100 };
-export const holiday = { seconds: 15, cents: 499, ends: Date.UTC(2027, 0, 2) };
+// Offers for new films. The Christmas offer ($4.99 for 15 seconds) and the
+// $1 first movie ended on December 25, 2026, so every movie is at its regular price.
 // Who is buying, as the server knows it. In the browser the studio sets this
 // from /api/me; on the server the generate route passes it to quote().
 export type Shopper = { first?: boolean; now?: number };
@@ -299,21 +296,10 @@ export const setShopper = (s: Shopper) => {
   if (typeof window !== "undefined") browserShopper = s;
 };
 const shopperNow = () => (typeof window === "undefined" ? {} : browserShopper);
-export function offer(s: Selection, shopper: Shopper = shopperNow()) {
-  if (
-    s.extend ||
-    !["video", "both"].includes(s.assetMode) ||
-    s.videoModel !== "happywan" ||
-    !["480p", "720p"].includes(s.resolution)
-  )
-    return null;
-  if (shopper.first && s.duration <= firstMovie.seconds)
-    return { name: "First movie price", cents: firstMovie.cents };
-  if ((shopper.now ?? Date.now()) < holiday.ends && s.duration <= holiday.seconds)
-    return { name: "Christmas price", cents: holiday.cents };
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function offer(s: Selection, shopper: Shopper = shopperNow()): { name: string; cents: number } | null {
   return null;
 }
-export const holidayOn = (now = Date.now()) => now < holiday.ends;
 export function quote(s: Selection, shopper?: Shopper) {
   const video = ["video", "both"].includes(s.assetMode);
   const image = ["image", "both"].includes(s.assetMode);

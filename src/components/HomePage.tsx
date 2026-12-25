@@ -3,7 +3,7 @@ import { FilmRow } from "./FilmRow";
 import ModelRow, { type ModelCardData } from "./ModelRow";
 import HeroSlider from "./HeroSlider";
 import { homeRows, heroFilm, type SiteMovie, type ModelSample } from "@/lib/showcase";
-import { holiday, firstMovie, holidayOn, usd, videoModels, qualities, quote } from "@/lib/rates";
+import { usd, videoModels, qualities, quote } from "@/lib/rates";
 
 // Each model's maker logo (in public/models) and brand color for its card.
 const brands: Record<string, [string, string]> = {
@@ -66,12 +66,6 @@ export default function HomePage({ films, samples = {} }: { films: SiteMovie[]; 
   return (
     <main className="sx">
       <SiteHeader />
-      <a className="xmBar" href="/christmas">
-        {holidayOn()
-          ? "🎄 Christmas offer: your family in a " + holiday.seconds + "-second movie for " + usd(holiday.cents) + " · First movie " + usd(firstMovie.cents)
-          : "Your first movie for " + usd(firstMovie.cents)}
-        <b>Make yours →</b>
-      </a>
       <section className="sxHero">
         <HeroSlider slides={slides} />
         <div className="sxHeroText">

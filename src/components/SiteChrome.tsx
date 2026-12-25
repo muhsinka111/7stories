@@ -44,7 +44,6 @@ export function SiteFooter() {
           <a href="/ai-movie-maker">AI movie maker</a>
           <a href="/story-to-video">Story to video</a>
           <a href="/photo-to-video">Photo to video</a>
-          <a href="/christmas">Christmas movie</a>
           <a href="/models">AI video models</a>
         </nav>
         <nav>
