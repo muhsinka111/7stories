@@ -2,13 +2,13 @@
 import { sampleVideo, samplePoster } from "@/lib/studioSamples";
 import { useEffect, useState, useRef } from "react";
 import { films, seconds, makeLike } from "@/lib/films";
-import Astra, { current, type Plan } from "./Astra";
 import { ScriptLink } from "./Downloads";
 import { useBookmarks } from "./useBookmarks";
-import Quote from "./Quote";
-import { quote, usd, videoModels } from "@/lib/rates";
+import { quote, usd } from "@/lib/rates";
 import { Production, SceneList } from "./Production";
 import type { RenderMovie as Movie } from "@/lib/render";
+const LENGTHS = [5, 10, 15, 30, 45, 60];
+const AUTO = "Continue the action naturally from the last frame, with the same people, place and mood.";
 export function ExtendMovie({
   movie: m,
   refresh,
@@ -18,49 +18,57 @@ export function ExtendMovie({
   refresh: (id: string) => void;
   credits?: number | null;
 }) {
-  const [plan, savePlan] = useState<Plan>(),
-    [planning, lock] = useState(false);
   const [open, set] = useState(false),
     [idea, write] = useState(""),
+    [exact, setExact] = useState(false),
+    [fast, setFast] = useState(false),
+    [length, setLength] = useState(5),
     [note, say] = useState(""),
     [busy, wait] = useState(false);
-  const [settings, change] = useState({
+  const room = 600 - m.duration;
+  const lengths = LENGTHS.filter((n) => n <= room);
+  const add = Math.min(length, room);
+  const settings = {
     // Continuing from the last frame uses HappyWan, whatever made the movie.
-    videoModel: videoModels[m.model]?.fal ? "happywan" : m.model,
-    // GPT writes the next scenes from the film so far; Direct stays available.
-    model: "gpt-4o-mini",
+    videoModel: fast ? "happywan-prime" : "happywan",
+    // GPT writes the next scene from the film so far; "my words" sends them as written.
+    model: exact && idea.trim() ? "direct" : "gpt-4o-mini",
     resolution: m.resolution,
-    duration: Math.min(5, 600 - m.duration),
+    duration: add,
     assetMode: "video",
-  });
+  };
+  const total = m.duration + add;
+  let max = 0;
+  try {
+    max = quote({ ...settings, extend: m.id }).max;
+  } catch {
+    max = 0;
+  }
+  const short = credits != null && credits * 5 < max;
 
-  const total = m.duration + settings.duration;
   async function extend() {
-    if (!idea.trim()) return;
     wait(true);
+    say("");
     try {
-      const body = {
-        ...settings,
-        extend: m.id,
-        aspectRatio: m.aspect,
-        plotKey: "the-quest",
-        company: m.title,
-        facts: idea,
-        shots:
-          settings.model === "direct"
-            ? current(plan, idea, settings.duration)
-            : undefined,
-        style: "cinematic",
-      };
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...body, maxCents: quote({ ...settings, extend: m.id }).max }),
+        body: JSON.stringify({
+          ...settings,
+          extend: m.id,
+          aspectRatio: m.aspect,
+          plotKey: "the-quest",
+          company: m.title,
+          facts: idea.trim() || AUTO,
+          style: "cinematic",
+          maxCents: max,
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw Error(data.message || "Sign in again to continue.");
-      say("Extension queued. Your original is unchanged.");
+      say("Extension started. Your original stays unchanged.");
       set(false);
+      write("");
       window.dispatchEvent(new Event("creditsChanged"));
       refresh(data.rid);
     } catch (e) {
@@ -69,7 +77,7 @@ export function ExtendMovie({
       wait(false);
     }
   }
-  if (m.duration > 598)
+  if (room < 2)
     return (
       <p>Ten-minute limit reached. Start a new movie to continue the story.</p>
     );
@@ -79,133 +87,114 @@ export function ExtendMovie({
         type="button"
         className="btn btn-primary"
         aria-expanded={open}
-        disabled={busy || planning}
+        disabled={busy}
         onClick={() => set(!open)}
       >
-        {open ? "Close extension" : "Extend this movie +"}
+        {open ? "Close" : "Extend this movie +"}
       </button>
       {open && (
-        <>
-          <div className="how24">
-            <figure>
-              <video
-                src={"/api/movie?id=" + m.id + "#t=" + Math.max(0, m.duration - 0.1)}
-                muted
-                playsInline
-                preload="metadata"
-                aria-label="Last frame of your movie"
-              />
-              <figcaption>The new part starts here</figcaption>
-            </figure>
-            <div>
-              <b>How extending works</b>
-              <ol>
-                <li>The new part starts from the last frame of this movie.</li>
-                <li>
-                  The screenwriter reads your film so far and keeps the same
-                  characters, places and look.
-                </li>
-                <li>
-                  You get a new {total}s version. Your {m.duration}s original
-                  stays in My studio.
-                </li>
-                <li>
-                  You can keep extending the new version, up to 10 minutes.
-                  Each extension is charged on its own.
-                </li>
-              </ol>
-            </div>
+        <div className="ext25">
+          <div className="extTop25">
+            <video
+              src={"/api/movie?id=" + m.id + "#t=" + Math.max(0, m.duration - 0.1)}
+              muted
+              playsInline
+              preload="metadata"
+              aria-label="Last frame of your movie"
+            />
+            <p>
+              <b>Continues from this last frame</b>
+              Same characters, place and look. You get a new {total}s version;
+              your {m.duration}s original stays in My studio.
+            </p>
           </div>
-          <div
-            className="bar24"
-            role="img"
-            aria-label={m.duration + "s now, plus " + settings.duration + "s new, " + total + "s total of 600s"}
-          >
-            <i style={{ width: (m.duration / 6) + "%" }} />
-            <i style={{ width: (settings.duration / 6) + "%" }} />
+          <label className="extLabel25" htmlFor={"next-" + m.id}>
+            What happens next? <span>Optional</span>
+          </label>
+          <textarea
+            id={"next-" + m.id}
+            maxLength={8000}
+            disabled={busy}
+            value={idea}
+            rows={3}
+            placeholder="Leave empty and the AI continues the scene, or describe the next moment…"
+            onChange={(e) => write(e.target.value)}
+          />
+          <div className="chips24">
+            {[
+              ["Reveal a surprise", "Pull back to reveal an unexpected visitor in the background."],
+              ["Change location", "Follow the lead through a doorway into a new setting, keeping the same outfit."],
+              ["Roll credits", "End on a wide shot and fade to black for the credits."],
+            ].map(([label, text]) => (
+              <button
+                type="button"
+                disabled={busy}
+                key={label}
+                onClick={() => write((old) => [old, text].filter(Boolean).join(" "))}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <label className="extCheck25">
+            <input
+              type="checkbox"
+              checked={exact}
+              disabled={busy || !idea.trim()}
+              onChange={(e) => setExact(e.target.checked)}
+            />
+            Use my words exactly (no AI script, no writing charge)
+          </label>
+          <span className="extLabel25">Add</span>
+          <div className="extLen25" role="group" aria-label="Length to add">
+            {lengths.map((n) => (
+              <button
+                type="button"
+                key={n}
+                disabled={busy}
+                aria-pressed={add === n}
+                onClick={() => setLength(n)}
+              >
+                +{n < 60 ? n + "s" : n / 60 + " min"}
+              </button>
+            ))}
+          </div>
+          <div className="bar24" aria-hidden="true">
+            <i style={{ width: m.duration / 6 + "%" }} />
+            <i style={{ width: add / 6 + "%" }} />
           </div>
           <div className="barText24">
             <span>Now {m.duration}s</span>
-            <span>+{settings.duration}s new</span>
-            <span>= {total}s · max 10 min</span>
+            <span>+{add}s</span>
+            <span>= {total}s of 10 min</span>
           </div>
-          <h4 className="step24">1. What happens next?</h4>
-          <div className="chips24">
-            {["Reveal a surprise", "Change location", "Roll credits"].map(
-              (label, i) => (
-                <button
-                  type="button"
-                  disabled={busy || planning}
-                  key={label}
-                  onClick={() =>
-                    write((old) =>
-                      [
-                        old,
-                        [
-                          "Pull back to reveal an unexpected visitor in the background.",
-                          "Follow the lead through a doorway into a new setting, keeping the same outfit.",
-                          "End on a wide shot and fade to black for the credits.",
-                        ][i],
-                      ]
-                        .filter(Boolean)
-                        .join(" "),
-                    )
-                  }
-                >
-                  {label}
-                </button>
-              ),
-            )}
-          </div>
-          <textarea
-            className="w-full p-3 my-3"
-            maxLength={8000}
-            disabled={busy || planning}
-            value={idea}
-            placeholder="What happens after the final shot? Describe the next scene…"
-            onChange={(e) => write(e.target.value)}
-          />
-          <h4 className="step24">2. Script</h4>
-          <Astra
-            source={m}
-            plan={plan}
-            save={savePlan}
-            settings={settings}
-            brief={idea}
-            write={write}
-            writer={(model) => change({ ...settings, model })}
-            tracks={[]}
-            setTracks={() => {}}
-            disabled={busy || planning}
-            lock={lock}
-          />
-          <h4 className="step24">3. Length and price</h4>
-          <Quote
-            balance={credits}
-            settings={settings}
-            previous={m.duration}
-            disabled={busy || planning}
-            change={change}
-          />
+          <label className="extCheck25">
+            <input
+              type="checkbox"
+              checked={fast}
+              disabled={busy}
+              onChange={(e) => setFast(e.target.checked)}
+            />
+            Faster render (HappyWan Prime)
+          </label>
+          <p className="extMeta25">
+            {fast ? "HappyWan Prime" : "HappyWan"} · {m.resolution} like your movie
+            {credits != null && " · balance " + usd(Math.round(credits * 5))}
+          </p>
           <button
-            disabled={
-              busy ||
-              planning ||
-              !idea.trim() ||
-              (credits != null && credits * 5 < quote({ ...settings, extend: m.id }).max)
-            }
+            type="button"
+            disabled={busy || short || !max}
             className="btn btn-primary mt-3"
             onClick={extend}
           >
-            Create the {total}s version ·{" "}
-            up to {usd(quote({ ...settings, extend: m.id }).max)}
+            {busy ? "Starting…" : "Extend to " + total + "s · up to " + usd(max)}
           </button>
           <p className="fine24">
-            Up to {usd(quote({ ...settings, extend: m.id }).max)} is held from
-            your balance and only what the render uses is charged. If it fails,
-            the hold comes back.
+            {short
+              ? "Your balance is too low for this length. Choose a shorter one or add credit."
+              : "Up to " + usd(max) + " is held and only what the render uses is charged. If it fails, the hold comes back."}
           </p>
-        </>
+        </div>
       )}
       <p role="status">{note}</p>
     </div>
