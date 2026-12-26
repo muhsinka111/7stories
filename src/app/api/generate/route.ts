@@ -140,10 +140,8 @@ export async function POST(request: Request) {
       mergedFacts;
     // Sent with every shot, so the video model keeps the same people and look.
     continuity = [
-      "CONTINUITY: This is the next part of the same film, starting from its final frame.",
-      "Keep exactly the same characters: same faces, age, hair, beard, body and clothes. Keep the same location, time of day, weather, lighting, color grade and camera style.",
-      "Do not add new main characters or change anyone's appearance unless the scene below says so.",
-      "The film so far: " + [opening, ending].filter(Boolean).join("\n").slice(0, 1200),
+      "Continuity: same characters with the same faces, hair and clothes, same place, light and color grade. No new main characters unless the scene says so.",
+      "Film so far: " + [opening, ending].filter(Boolean).join(" ").slice(0, 900),
     ].join("\n");
     if (
       previous + s.duration > 600 ||
@@ -282,6 +280,15 @@ export async function POST(request: Request) {
             (cost) => (spent += cost),
           );
     story.assets = [];
+    // A writer sometimes returns more scenes than clips: fold the extras into the last clip.
+    const clipCount = splitTime(s.duration).length;
+    if (s.model !== "direct" && story.sections.length > clipCount) {
+      const extra = story.sections.splice(clipCount - 1);
+      story.sections.push({
+        heading: extra[0].heading,
+        body: extra.map((x) => x.body).join("\n"),
+      });
+    }
     if (body.planOnly) {
       if (
         story.sections.length !== splitTime(s.duration).length ||
@@ -349,13 +356,14 @@ export async function POST(request: Request) {
         throw Error("Scene count mismatch");
       const prompts = story.sections.map((section) =>
         [
-          continuity,
           style,
           language,
           company && ["brand", "product"].includes(category)
             ? category + " name: " + String(company).slice(0, 100)
             : "",
           section.body,
+          // Last, so HappyWan's 1,500-character limit trims the reference, never the scene.
+          continuity,
         ]
           .filter(Boolean)
           .join("\n"),
@@ -380,7 +388,6 @@ export async function POST(request: Request) {
         // Each scene becomes shots no longer than the model makes at once.
         // All shots render at the same time and are joined in order.
         const look = [
-          continuity,
           style,
           language,
           company && ["brand", "product"].includes(category)
@@ -442,7 +449,7 @@ export async function POST(request: Request) {
               falInput(s.videoModel, {
                 prompt:
                   written?.prompts?.[i] ??
-                  [look, consistent, shot.body].filter(Boolean).join("\n"),
+                  [look, consistent, shot.body, continuity].filter(Boolean).join("\n"),
                 duration: shot.seconds,
                 resolution: s.resolution,
                 aspect,
@@ -539,6 +546,10 @@ export async function POST(request: Request) {
     const amount = await finish(uid, rid, Math.min(price.max, cents(spent)));
     return NextResponse.json({ story, cost: amount / 5, price: usd(amount) });
   } catch (e) {
+    console.warn(
+      "Generation failed:",
+      String(e instanceof Error ? e.message : e).slice(0, 200),
+    );
     await finish(uid, rid, 0);
     return fail(
       e instanceof Error && e.message.includes("(429)")
