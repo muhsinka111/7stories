@@ -321,6 +321,81 @@
 .extend24 .chips24 {
   margin: 10px 0;
 }
+.how24 {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 12px;
+  margin: 12px 0 10px;
+  padding: 12px;
+  border: 1px solid #ffc06b33;
+  border-radius: 14px;
+  background: #ffc06b0d;
+  font-size: 13px;
+}
+.how24 figure {
+  margin: 0;
+}
+.how24 video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 9px;
+  background: #000;
+}
+.how24 figcaption {
+  font-size: 11px;
+  color: #ffc06b;
+  margin-top: 4px;
+}
+.how24 b {
+  color: #ffc06b;
+}
+.how24 ol {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: #c0c4ce;
+  display: grid;
+  gap: 3px;
+}
+.bar24 {
+  display: flex;
+  height: 8px;
+  border-radius: 8px;
+  background: #ffffff14;
+  overflow: hidden;
+}
+.bar24 i:first-child {
+  background: #8a8f9c;
+}
+.bar24 i:last-child {
+  background: #ffc06b;
+}
+.barText24 {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: #c0c4ce;
+  margin: 5px 0 4px;
+}
+.barText24 span:nth-child(2) {
+  color: #ffc06b;
+}
+.step24 {
+  margin: 16px 0 4px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #f3f4f6;
+}
+.extend24 .fine24 {
+  font-size: 12px;
+  color: #9aa0ab;
+}
+@media (max-width: 520px) {
+  .how24 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .wire24 i,
   .spin24,

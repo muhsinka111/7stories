@@ -182,10 +182,8 @@ export default function Astra({
       </strong>
       <p>
         {source
-          ? "I’ll continue from the last frame."
-          : "Describe your movie above."}{" "}
-        Direct arranges your words into timed shots. Choose GPT to write new
-        dialogue and action.
+          ? "GPT reads your film so far and writes the next scenes with the same characters. Direct uses your words as written."
+          : "Describe your movie above. Direct arranges your words into timed shots. Choose GPT to write new dialogue and action."}
       </p>
       <label>
         Screenwriter

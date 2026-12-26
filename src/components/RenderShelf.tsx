@@ -27,12 +27,14 @@ export function ExtendMovie({
   const [settings, change] = useState({
     // Continuing from the last frame uses HappyWan, whatever made the movie.
     videoModel: videoModels[m.model]?.fal ? "happywan" : m.model,
-    model: "direct",
+    // GPT writes the next scenes from the film so far; Direct stays available.
+    model: "gpt-4o-mini",
     resolution: m.resolution,
     duration: Math.min(5, 600 - m.duration),
     assetMode: "video",
   });
 
+  const total = m.duration + settings.duration;
   async function extend() {
     if (!idea.trim()) return;
     wait(true);
@@ -80,13 +82,54 @@ export function ExtendMovie({
         disabled={busy || planning}
         onClick={() => set(!open)}
       >
-        {open ? "Close extension" : "Extend movie +"}
+        {open ? "Close extension" : "Extend this movie +"}
       </button>
       {open && (
         <>
-          <p>
-            Continue from the final frame. Your original stays in My studio.
-          </p>
+          <div className="how24">
+            <figure>
+              <video
+                src={"/api/movie?id=" + m.id + "#t=" + Math.max(0, m.duration - 0.1)}
+                muted
+                playsInline
+                preload="metadata"
+                aria-label="Last frame of your movie"
+              />
+              <figcaption>The new part starts here</figcaption>
+            </figure>
+            <div>
+              <b>How extending works</b>
+              <ol>
+                <li>The new part starts from the last frame of this movie.</li>
+                <li>
+                  The screenwriter reads your film so far and keeps the same
+                  characters, places and look.
+                </li>
+                <li>
+                  You get a new {total}s version. Your {m.duration}s original
+                  stays in My studio.
+                </li>
+                <li>
+                  You can keep extending the new version, up to 10 minutes.
+                  Each extension is charged on its own.
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div
+            className="bar24"
+            role="img"
+            aria-label={m.duration + "s now, plus " + settings.duration + "s new, " + total + "s total of 600s"}
+          >
+            <i style={{ width: (m.duration / 6) + "%" }} />
+            <i style={{ width: (settings.duration / 6) + "%" }} />
+          </div>
+          <div className="barText24">
+            <span>Now {m.duration}s</span>
+            <span>+{settings.duration}s new</span>
+            <span>= {total}s · max 10 min</span>
+          </div>
+          <h4 className="step24">1. What happens next?</h4>
           <div className="chips24">
             {["Reveal a surprise", "Change location", "Roll credits"].map(
               (label, i) => (
@@ -122,6 +165,7 @@ export function ExtendMovie({
             placeholder="What happens after the final shot? Describe the next scene…"
             onChange={(e) => write(e.target.value)}
           />
+          <h4 className="step24">2. Script</h4>
           <Astra
             source={m}
             plan={plan}
@@ -135,6 +179,7 @@ export function ExtendMovie({
             disabled={busy || planning}
             lock={lock}
           />
+          <h4 className="step24">3. Length and price</h4>
           <Quote
             balance={credits}
             settings={settings}
@@ -152,9 +197,14 @@ export function ExtendMovie({
             className="btn btn-primary mt-3"
             onClick={extend}
           >
-            Create {m.duration + settings.duration}s version ·{" "}
+            Create the {total}s version ·{" "}
             up to {usd(quote({ ...settings, extend: m.id }).max)}
           </button>
+          <p className="fine24">
+            Up to {usd(quote({ ...settings, extend: m.id }).max)} is held from
+            your balance and only what the render uses is charged. If it fails,
+            the hold comes back.
+          </p>
         </>
       )}
       <p role="status">{note}</p>
