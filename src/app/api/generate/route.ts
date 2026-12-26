@@ -99,7 +99,8 @@ export async function POST(request: Request) {
   };
   let previous = 0;
   let priorShots: Shot[] = [],
-    priorLengths: number[] = [];
+    priorLengths: number[] = [],
+    continuity = "";
   if (body.extend) {
     const { rows } = await pool.query(
       "select payload from seven.renders join seven.movies using(id) where id=$1 and owner_id=$2 and cost>0",
@@ -125,13 +126,25 @@ export async function POST(request: Request) {
       ];
       priorLengths = [previous];
     }
+    const sections: Shot[] = source.story.sections ?? [];
+    const opening = sections.length > 1 ? sections[0].body.slice(0, 1000) : "";
+    const ending = (sections.at(-1)?.body ?? source.story.hook ?? "").slice(0, 1400);
     mergedFacts =
       "Previous film: " +
       source.story.title +
+      (opening ? "\nOpening scene (cast and look): " + opening : "") +
       "\nFinal scene: " +
-      JSON.stringify(source.story.sections.slice(-1)).slice(0, 1600) +
+      ending +
+      "\nWrite the next part of the same film, starting right after the final scene. Keep the same characters with the same names, faces, clothes and personalities, the same setting and the same visual style. Add new main characters only if the brief asks for them." +
       "\nContinue with: " +
       mergedFacts;
+    // Sent with every shot, so the video model keeps the same people and look.
+    continuity = [
+      "CONTINUITY: This is the next part of the same film, starting from its final frame.",
+      "Keep exactly the same characters: same faces, age, hair, beard, body and clothes. Keep the same location, time of day, weather, lighting, color grade and camera style.",
+      "Do not add new main characters or change anyone's appearance unless the scene below says so.",
+      "The film so far: " + [opening, ending].filter(Boolean).join("\n").slice(0, 1200),
+    ].join("\n");
     if (
       previous + s.duration > 600 ||
       source.resolution !== s.resolution ||
@@ -336,6 +349,7 @@ export async function POST(request: Request) {
         throw Error("Scene count mismatch");
       const prompts = story.sections.map((section) =>
         [
+          continuity,
           style,
           language,
           company && ["brand", "product"].includes(category)
@@ -366,6 +380,7 @@ export async function POST(request: Request) {
         // Each scene becomes shots no longer than the model makes at once.
         // All shots render at the same time and are joined in order.
         const look = [
+          continuity,
           style,
           language,
           company && ["brand", "product"].includes(category)
