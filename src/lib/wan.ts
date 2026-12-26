@@ -2,6 +2,50 @@ import { pool, frame, append } from "./movies";
 import { finish } from "./billing";
 import { cents } from "./rates";
 import { falResult } from "./fal";
+// Codes Alibaba returns when the HappyWan account itself can't render
+// (unpaid bill, service not bought, key revoked). Retrying won't help.
+const ACCOUNT = new Set([
+  "Arrearage",
+  "AccessDenied.Unpurchased",
+  "InvalidApiKey",
+]);
+let down = 0,
+  up = 0;
+export const WAN_DOWN =
+  "HappyWan is unavailable right now. Nothing was charged. Please try again a little later.";
+function seen(code: unknown) {
+  if (typeof code === "string" && ACCOUNT.has(code)) {
+    down = Date.now() + 120000;
+    up = 0;
+    return true;
+  }
+  return false;
+}
+// Fast check before a render starts, so people aren't left waiting on the
+// writer only to fail at the video step.
+export async function wanReady() {
+  const now = Date.now();
+  if (now < down) return false;
+  if (now < up) return true;
+  try {
+    const r = await fetch(
+      "https://ws-hwxfyyrhwhl5207c.ap-southeast-1.maas.aliyuncs.com/api/v1/tasks/" +
+        crypto.randomUUID(),
+      {
+        signal: AbortSignal.timeout(5000),
+        cache: "no-store",
+        redirect: "error",
+        headers: { Authorization: "Bearer " + process.env.DASHSCOPE_API_KEY },
+      },
+    );
+    const code = r.ok ? "" : (await r.json().catch(() => ({}))).code;
+    if (seen(code)) return false;
+  } catch {
+    // Network trouble isn't proof the account is down; let the render try.
+  }
+  up = now + 60000;
+  return true;
+}
 export async function wan(path: string, body?: unknown) {
   const r = await fetch(
     "https://ws-hwxfyyrhwhl5207c.ap-southeast-1.maas.aliyuncs.com/api/v1/" +
@@ -20,13 +64,12 @@ export async function wan(path: string, body?: unknown) {
     },
   );
   if (!r.ok) {
-    console.warn(
-      "Wan request failed",
-      r.status,
-      (await r.json().catch(() => ({}))).code,
-    );
-    throw Error("Wan unavailable");
+    const code = (await r.json().catch(() => ({}))).code;
+    console.warn("Wan request failed", r.status, code);
+    throw Error(seen(code) ? "wan_account" : "Wan unavailable");
   }
+  down = 0;
+  up = Date.now() + 60000;
   return (await r.json()).output;
 }
 

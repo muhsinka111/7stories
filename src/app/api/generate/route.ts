@@ -1,6 +1,6 @@
 import { storyboard, type Shot, type Track } from "@/lib/astra";
 import { cleanMovieTitle } from "@/lib/movieTitle";
-import { wan, advance } from "@/lib/wan";
+import { wan, advance, wanReady, WAN_DOWN } from "@/lib/wan";
 import { frame, pool } from "@/lib/movies";
 import { splitTime, clips, offered } from "@/lib/rates";
 import { NextResponse } from "next/server";
@@ -215,6 +215,8 @@ export async function POST(request: Request) {
   }
   if (body.maxCents !== price.max)
     return fail("Price changed. Refresh the page to review it.", 409);
+  if (price.motion > 0 && !fal && !body.planOnly && !(await wanReady()))
+    return fail(WAN_DOWN, 503);
   if (!(await allowRequest("generate:" + user.id, 60)))
     return fail("Try again later.", 429);
   const uid = user.id,
@@ -552,7 +554,9 @@ export async function POST(request: Request) {
     );
     await finish(uid, rid, 0);
     return fail(
-      e instanceof Error && e.message.includes("(429)")
+      e instanceof Error && e.message === "wan_account"
+        ? WAN_DOWN
+        : e instanceof Error && e.message.includes("(429)")
         ? "OpenAI is currently rate or quota limited. For video, choose Astra · Direct. Your reservation was released."
         : e instanceof Error && e.message === "prompt_limit"
           ? "Shorten your brief or remove a document."
