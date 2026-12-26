@@ -478,7 +478,7 @@ function UserView({ id, version, expired, back, saved }: { id: string; version: 
           <h3>Manage account</h3>
           <label>
             Add or remove balance (US dollars)
-            <input type="number" name="delta" step="0.05" min={Math.max(-5000, -u.credits / 20)} max={5000} defaultValue="0" required />
+            <input type="number" name="delta" step="0.05" min={Math.max(-5000, -Math.floor(u.credits) / 20)} max={5000} defaultValue="0" required />
           </label>
           <div className="admChips">
             {[1, 5, 25, 100].map((n) => (
