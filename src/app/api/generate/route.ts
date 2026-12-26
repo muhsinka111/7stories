@@ -1,8 +1,8 @@
 import { storyboard, type Shot, type Track } from "@/lib/astra";
 import { cleanMovieTitle } from "@/lib/movieTitle";
-import { wan, advance } from "@/lib/wan";
+import { advance } from "@/lib/movieWorker";
 import { frame, pool } from "@/lib/movies";
-import { splitTime, clips, offered } from "@/lib/rates";
+import { splitTime, clips, offered, videoModels } from "@/lib/rates";
 import { NextResponse } from "next/server";
 import { generateStory } from "@/lib/story";
 import {
@@ -13,7 +13,16 @@ import {
 import { getSessionToken } from "@/lib/session";
 import { quote, cents, usd } from "@/lib/rates";
 import { reserve, finish, firstMovieFor } from "@/lib/billing";
-import { usesFal, falInput, falSubmit } from "@/lib/fal";
+import {
+  hfCost,
+  hfReady,
+  hfSubmit,
+  hfSubmitAll,
+  hfUpload,
+  hfUploads,
+  movieClip,
+  shotClip,
+} from "@/lib/higgsfield";
 import { writeShots } from "@/lib/astraPrompt";
 
 /**
@@ -92,7 +101,7 @@ export async function POST(request: Request) {
   const s = {
     assetMode: assetMode ?? "text",
     duration: body.duration ?? 5,
-    // Only HappyWan models are offered; anything else falls back to HappyWan.
+    // A model that isn't offered falls back to HappyWan.
     videoModel: videoModel && offered(videoModel) ? videoModel : "happywan",
     model: model ?? "gpt-4o-mini",
     resolution: resolution ?? "480p",
@@ -195,9 +204,9 @@ export async function POST(request: Request) {
       "Use up to 10 MP3 or WAV clips, 2–45 seconds each and 45 seconds combined, on the opening scene.",
       400,
     );
-  const fal = price.motion > 0 && usesFal(s.videoModel);
+  const textOnly = price.motion > 0 && !!videoModels[s.videoModel].textOnly;
   if (
-    fal &&
+    textOnly &&
     (previous ||
       startFrame !== undefined ||
       tracks.length ||
@@ -207,8 +216,8 @@ export async function POST(request: Request) {
       "This model makes new clips from your words. Choose Movie or Pro to use photos, audio, a starting frame or to continue a movie.",
       400,
     );
-  if (fal && !process.env.FAL_KEY && !body.planOnly)
-    return fail("This model isn't available yet. Choose Movie or Pro.", 503);
+  if (price.motion > 0 && !hfReady() && !body.planOnly)
+    return fail("Movies can't be made right now. Please try again later.", 503);
   if (body.planOnly) {
     if (!price.motion || !price.script) return fail("Choose a writer.", 400);
     price.max = Math.ceil(price.script * 800);
@@ -261,7 +270,7 @@ export async function POST(request: Request) {
             {
               scenes: price.motion ? splitTime(s.duration) : undefined,
               videoModel: price.motion ? s.videoModel : undefined,
-              shots: fal
+              shots: textOnly
                 ? splitTime(s.duration).map((n) => clips(n, s.videoModel))
                 : undefined,
               plotKey,
@@ -362,7 +371,7 @@ export async function POST(request: Request) {
             ? category + " name: " + String(company).slice(0, 100)
             : "",
           section.body,
-          // Last, so HappyWan's 1,500-character limit trims the reference, never the scene.
+          // Last, so a length limit trims the reference, never the scene.
           continuity,
         ]
           .filter(Boolean)
@@ -384,7 +393,7 @@ export async function POST(request: Request) {
         .filter(Boolean)
         .join("\n")
         .slice(0, 20000);
-      if (fal) {
+      if (textOnly) {
         // Each scene becomes shots no longer than the model makes at once.
         // All shots render at the same time and are joined in order.
         const look = [
@@ -442,27 +451,24 @@ export async function POST(request: Request) {
           language: typeof language === "string" ? language : undefined,
         });
         spent += written?.cost ?? 0;
-        const jobs = await Promise.all(
+        const jobs = await hfSubmitAll(
           shots.map((shot, i) =>
-            falSubmit(
-              s.videoModel,
-              falInput(s.videoModel, {
-                prompt:
-                  written?.prompts?.[i] ??
-                  [look, consistent, shot.body, continuity].filter(Boolean).join("\n"),
-                duration: shot.seconds,
-                resolution: s.resolution,
-                aspect,
-                style: typeof style === "string" ? style : undefined,
-              }),
-            ),
+            shotClip(s.videoModel, {
+              prompt:
+                written?.prompts?.[i] ??
+                [look, consistent, shot.body, continuity].filter(Boolean).join("\n"),
+              duration: shot.seconds,
+              resolution: s.resolution,
+              aspect,
+              style: typeof style === "string" ? style : undefined,
+            }),
           ),
         );
         const lengths = shots.map((shot) => shot.seconds);
         const { error } = await db
           .from("renders")
           .update({
-            task: jobs[0].task,
+            task: jobs[0],
             payload: {
               story: {
                 ...story,
@@ -470,6 +476,7 @@ export async function POST(request: Request) {
               },
               spent,
               motion: price.motion,
+              apiCost: hfCost(s.videoModel, s.resolution, s.duration),
               model: s.videoModel,
               aspect,
               resolution: s.resolution,
@@ -478,7 +485,6 @@ export async function POST(request: Request) {
               previous: null,
               total: s.duration,
               prompts,
-              provider: "fal",
               jobs,
             },
           })
@@ -487,47 +493,29 @@ export async function POST(request: Request) {
         if (error) throw Error("Storage failed");
         return NextResponse.json({ rid }, { status: 202 });
       }
-      const job = await wan("services/aigc/video-generation/video-synthesis", {
-        model: s.videoModel,
-        input: {
+      const task = await hfSubmit(
+        movieClip(s.videoModel, {
           prompt,
-          ...(previous || startFrame
-            ? {
-                media: [
-                  {
-                    url: startFrame ?? (await frame(body.extend)),
-                    type: "first_frame",
-                  },
-                ],
-              }
-            : refs.length || tracks.length
-              ? {
-                  media: [
-                    ...refs.map((url) => ({ url, type: "reference_image" })),
-                    ...tracks.map(({ url }) => ({
-                      url,
-                      type: "reference_audio",
-                    })),
-                  ],
-                }
-              : {}),
-        },
-        parameters: {
           duration: parts[0],
-          ratio: previous || startFrame ? "adaptive" : aspect,
-          resolution: s.resolution.toUpperCase(),
-          audio: true,
-        },
-      });
-      if (!job.task_id) throw Error("Submission failed");
+          resolution: s.resolution,
+          aspect,
+          ...(previous || startFrame
+            ? { first: await hfUpload(startFrame ?? (await frame(body.extend))) }
+            : {
+                images: await hfUploads(refs),
+                sounds: await hfUploads(tracks.map(({ url }) => url)),
+              }),
+        }),
+      );
       const { error } = await db
         .from("renders")
         .update({
-          task: job.task_id,
+          task,
           payload: {
             story: { ...story, sections: [...priorShots, ...story.sections] },
             spent,
             motion: price.motion,
+            apiCost: hfCost(s.videoModel, s.resolution, s.duration),
             model: s.videoModel,
             aspect,
             resolution: s.resolution,

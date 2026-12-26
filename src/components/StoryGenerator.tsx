@@ -52,7 +52,7 @@ import {
   categoryToPlot,
   recommendedStyles,
 } from "@/lib/categories";
-import { AssetMode, VIDEO_MODELS, IMAGE_MODELS } from "@/lib/media";
+import { AssetMode, IMAGE_MODELS } from "@/lib/media";
 import { LLM_MODELS } from "@/lib/models";
 import { useToast } from "@/components/Toast";
 import { loadLibrary } from "@/lib/library";

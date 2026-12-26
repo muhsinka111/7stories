@@ -7,12 +7,10 @@ export const modelSlugs: Record<string, string> = {
   magi: "magi-2",
   seedance: "seedance-2",
   kling: "kling-3",
-  omni: "gemini-omni",
   pixverse: "pixverse-v7",
   hailuo: "hailuo-h3",
   grok: "grok-imagine",
-  ltx: "ltx-2-3",
-  vidu: "vidu-q3",
+  ltx: "ltx-2-5",
 };
 export const modelHref = (key: string) =>
   modelSlugs[key] ? "/models/" + modelSlugs[key] : "/models";

@@ -204,7 +204,6 @@ export const sampleCollection = (model: string) => "model:" + model;
 export type ModelSample = { slug: string; video: string; preview?: string; thumb: string; seconds: number; portrait: boolean };
 const sampleFallback: Record<string, string> = {
   seedance26: "a-45-second-story-in-one-shot",
-  omni: "the-dor-brothers-showcase-short-1",
 };
 export async function modelSamples(): Promise<Record<string, ModelSample>> {
   if (process.env.NEXT_PHASE === "phase-production-build" || !process.env.DATABASE_PRIVATE_URL) return {};

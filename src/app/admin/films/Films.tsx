@@ -13,11 +13,11 @@ const sampleModels = Object.keys(videoModels).filter((k) => k !== "happywan-prim
 function sampleQuality(key: string) {
   const r = videoModels[key].rates;
   const i = [1, 2, 0].find((n) => r[n] != null)!;
-  return { quality: qualities[i], cost: r[i]! * 30 };
+  return qualities[i];
 }
 function makeSample(key: string) {
   sessionStorage.setItem("own28", cartoonModels.includes(key) ? ideas.cartoon : ideas.film);
-  const { quality } = sampleQuality(key);
+  const quality = sampleQuality(key);
   location.assign(
     "/dashboard?create=video&from=remix&duration=30&resolution=" + quality + "&videoModel=" + key,
   );
@@ -41,7 +41,7 @@ type Film = {
 };
 const headers = { "x-studio-action": "owner" };
 const busyStates = ["queued", "downloading", "transcoding", "uploading"];
-export default function Films() {
+export default function Films({ costs }: { costs: Record<string, Record<string, number>> }) {
   const [films, setFilms] = useState<Film[]>([]),
     [storage, setStorage] = useState(true),
     [note, say] = useState(""),
@@ -220,7 +220,8 @@ export default function Films() {
       <p>
         Each model card on the home page plays its newest sample. Add one above from an X post link
         or a video file and choose the model, or make a 30-second movie with the model in the studio
-        and choose it here. The fal cost is what fal charges you for 30 seconds.
+        and choose it here. The cost is what Higgsfield charges you for 30 seconds, before
+        discounts.
       </p>
       <table>
         <thead>
@@ -233,7 +234,7 @@ export default function Films() {
         <tbody>
           {sampleModels.map((key) => {
             const m = videoModels[key],
-              { quality, cost } = sampleQuality(key),
+              quality = sampleQuality(key),
               current = films.find((f) => f.collection === "model:" + key),
               own = mine.filter((x) => x.model === key);
             return (
@@ -242,7 +243,7 @@ export default function Films() {
                   {m.label}
                   <br />
                   <small>
-                    {m.fal ? "fal cost about $" + cost.toFixed(2) + " for 30s at " + quality : "Runs on its own credit"}
+                    {"Costs about $" + costs[key][quality].toFixed(2) + " for 30s at " + quality}
                   </small>
                 </td>
                 <td>

@@ -67,7 +67,7 @@ export function continuity(bible: Bible, settings: ProjectSettings) {
     .slice(0, 1800);
 }
 
-// Builds the render payload the existing movie worker (wan.ts advance) already knows how to finish.
+// Builds the render payload the existing movie worker (movieWorker.ts advance) already knows how to finish.
 export function renderPlan(s: Pick<SessionRow, "prompt" | "duration" | "title">, projectTitle: string, bible: Bible, settings: ProjectSettings) {
   const parts = splitTime(s.duration);
   const shots = storyboard(s.prompt, s.duration);
@@ -84,7 +84,8 @@ export type Deps = {
   pool: Pick<Pool, "query">;
   reserve: (uid: string, amount: number) => Promise<string | null>;
   finish: (uid: string, rid: string, charge: number) => Promise<number>;
-  submit: (body: unknown) => Promise<{ task_id?: string }>;
+  // Orders a clip and returns its task.
+  submit: (clip: { model: string; prompt: string; duration: number; resolution: string; aspect: string }) => Promise<string>;
 };
 
 const backoff = (attempts: number) => Math.min(30, 2 ** attempts) + " minutes";
@@ -107,15 +108,16 @@ async function start(deps: Deps, s: SessionRow) {
   await deps.pool.query("update seven.project_sessions set render_id=$2,updated_at=now() where id=$1", [s.id, rid]);
   try {
     const plan = renderPlan(s, rows[0].title, rows[0].bible ?? {}, settings);
-    const job = await deps.submit({
+    const task = await deps.submit({
       model: settings.videoModel,
-      input: { prompt: plan.prompts[0] },
-      parameters: { duration: plan.parts[0], ratio: settings.aspect, resolution: settings.resolution.toUpperCase(), audio: true },
+      prompt: plan.prompts[0],
+      duration: plan.parts[0],
+      resolution: settings.resolution,
+      aspect: settings.aspect,
     });
-    if (!job.task_id) throw Error("No task");
     await deps.pool.query("update seven.renders set task=$2,payload=$3 where id=$1 and owner_id=$4", [
       rid,
-      job.task_id,
+      task,
       JSON.stringify({
         story: plan.story,
         spent: 0,
@@ -207,14 +209,14 @@ export async function runProjectWorker() {
   try {
     const { pool } = await import("./movies");
     const { reserve, finish } = await import("./billing");
-    const { wan } = await import("./wan");
+    const { hfSubmit, movieClip } = await import("./higgsfield");
     const db = await pool.connect();
     try {
       // One worker pass at a time across replicas.
       const lock = await db.query("select pg_try_advisory_lock(700077) as ok");
       if (!lock.rows[0].ok) return;
       try {
-        await projectTick({ pool, reserve, finish, submit: (body) => wan("services/aigc/video-generation/video-synthesis", body) });
+        await projectTick({ pool, reserve, finish, submit: (clip) => hfSubmit(movieClip(clip.model, clip)) });
       } finally {
         await db.query("select pg_advisory_unlock(700077)");
       }

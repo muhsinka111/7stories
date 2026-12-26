@@ -9,20 +9,24 @@ export async function register() {
       5000,
     );
   }
-  if (
-    process.env.NEXT_RUNTIME === "nodejs" &&
-    process.env.DATABASE_PRIVATE_URL &&
-    process.env.DASHSCOPE_API_KEY
-  ) {
-    const { tick } = await import("./lib/wan");
+  if (process.env.NEXT_RUNTIME === "nodejs" && process.env.DATABASE_PRIVATE_URL) {
+    const { tick } = await import("./lib/movieWorker");
     setInterval(
       () => tick().catch(() => console.warn("Movie worker unavailable")),
       20000,
     ).unref();
-    const { runProjectWorker } = await import("./lib/projects");
-    setInterval(
-      () => runProjectWorker().catch(() => console.warn("Project worker unavailable")),
-      15000,
+    const { checkModels, hfReady } = await import("./lib/higgsfield");
+    setTimeout(
+      () => checkModels().catch(() => console.warn("Higgsfield check unavailable")),
+      8000,
     ).unref();
+    // Queued sessions wait while there is no key to film them with.
+    if (hfReady()) {
+      const { runProjectWorker } = await import("./lib/projects");
+      setInterval(
+        () => runProjectWorker().catch(() => console.warn("Project worker unavailable")),
+        15000,
+      ).unref();
+    }
   }
 }

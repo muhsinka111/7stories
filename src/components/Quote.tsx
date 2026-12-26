@@ -56,13 +56,13 @@ export default function Quote({
         <>
           <small>Choose model</small>
           {[
-            ["7Stories", (k: string) => !videoModels[k].fal],
-            ["More models", (k: string) => !!videoModels[k].fal],
+            ["7Stories", (k: string) => !videoModels[k].textOnly],
+            ["More models", (k: string) => !!videoModels[k].textOnly],
           ].map(([title, group]) => {
             const keys = Object.keys(videoModels).filter(
               (k) =>
                 (group as (k: string) => boolean)(k) &&
-                (!previous || !videoModels[k].fal),
+                (!previous || !videoModels[k].textOnly),
             );
             return (
               keys.length > 0 && (
@@ -109,7 +109,7 @@ export default function Quote({
               )
             );
           })}
-          {engine?.fal && (
+          {engine?.textOnly && (
             <small>
               Makes your movie from your words in shots of up to {engine.clip}s
               each. Photos, audio, starting frames and continuing a movie use
@@ -187,10 +187,10 @@ export default function Quote({
           <small>
             {previous > 0 ? "Existing film " + previous + "s + " : ""}
             {settings.duration}s ·{" "}
-            {engine?.fal
+            {engine?.textOnly
               ? clips(settings.duration, settings.videoModel).length + " shot(s)."
               : splitTime(settings.duration).length + " scene(s). "}
-            {!engine?.fal && settings.duration > 45
+            {!engine?.textOnly && settings.duration > 45
               ? "A script links clips up to 45s each using their last frames. Rendering continues in My studio."
               : ""}
           </small>

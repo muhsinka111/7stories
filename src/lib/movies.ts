@@ -17,6 +17,27 @@ export async function studio<T>(fn: (dir: string) => Promise<T>) {
     await rm(dir, { recursive: true, force: true });
   }
 }
+// Turns a customer's sound file into WAV. Only sound formats are opened, so a file
+// posing as sound can't make ffmpeg read anything else.
+export const toWav = (sound: Buffer) =>
+  studio(async (dir) => {
+    await writeFile(dir + "/sound", sound);
+    await run("ffmpeg", [
+      "-loglevel",
+      "error",
+      "-format_whitelist",
+      "mp3,aac,mov,ogg,flac,wav,matroska",
+      "-i",
+      dir + "/sound",
+      "-vn",
+      "-ar",
+      "48000",
+      "-ac",
+      "2",
+      dir + "/sound.wav",
+    ]);
+    return readFile(dir + "/sound.wav");
+  });
 export async function frame(id: string) {
   const { rows } = await pool.query(
     "select media from seven.movies where id=$1",
