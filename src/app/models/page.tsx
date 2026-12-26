@@ -11,7 +11,7 @@ import { base } from "@/lib/site";
 export const revalidate = 300;
 const title = "AI Video Models Compared: Seedance, Kling, Muse, Magi and More | 7Stories";
 const description =
-  "Compare 12 AI video models in one studio: HappyWan, Seedance 2.6, Muse Video 2, Magi 2, Kling 3, Gemini Omni, PixVerse V7, Hailuo H3 and more. Watch samples and see prices.";
+  "Compare " + modelPages.length + " AI video models in one studio: HappyWan, Seedance 2.6, Muse Video 2, Magi 2, Kling 3, PixVerse V7, Hailuo H3 and more. Watch samples and see prices.";
 export const metadata: Metadata = {
   title,
   description,
@@ -24,7 +24,7 @@ const faq: [string, string][] = [
   ["Which AI video model should I choose?", "HappyWan for movies with your own photos or long films, Seedance 2.6 or Magi 2 for cinematic scenes with dialogue, Kling 3 for realistic motion, PixVerse V7 for anime and Hailuo H3 for cartoons. If you are not sure, the studio suggests a model from your story."],
   ["Do I need a separate account for each model?", "No. Every model is available in the 7Stories studio with one account and one balance."],
   ["How are prices calculated?", "Each model has a price per second at each quality. The studio shows the exact price of your movie before you make it, and you only pay for the movies you make."],
-  ["Which models make sound?", "HappyWan, Seedance 2.6, Muse Video 2, Magi 2 and Gemini Omni make movies with sound, and Seedance 2.6 and Magi 2 add lip-synced dialogue."],
+  ["Which models make sound?", "HappyWan, Seedance 2.6, Muse Video 2 and Magi 2 make movies with sound, and Seedance 2.6 and Magi 2 add lip-synced dialogue."],
 ];
 
 export default async function Models() {

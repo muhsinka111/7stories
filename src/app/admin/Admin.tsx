@@ -239,7 +239,7 @@ function OverviewView({ data, open }: { data: Overview; open: (id: string) => vo
         <Kpi label="Paying customers" value={t.paying} sub={(t.users ? Math.round((t.paying / t.users) * 100) : 0) + "% of accounts"} />
         <Kpi label="Accounts" value={t.users} sub={"+" + t.new7 + " this week · +" + t.new30 + " this month"} />
         <Kpi label="Movies made" value={t.movies} sub={t.movies7 + " this week"} />
-        <Kpi label="Movie charges" value={usd(t.charged_cents)} sub={"HappyWan cost ≈ " + dollars(t.provider_usd)} />
+        <Kpi label="Movie charges" value={usd(t.charged_cents)} sub={"API cost ≈ " + dollars(t.provider_usd)} />
         <Kpi label="Gross margin on movies" value={dollars(margin)} sub={t.charged_cents ? Math.round((margin / (t.charged_cents / 100)) * 100) + "% of charges" : "No charges yet"} tone={margin >= 0 ? "" : "red"} />
         <Kpi label="Customer balances" value={dollars(t.balances_usd)} sub="Unspent credit you owe in movies" />
         <Kpi label="Needs attention" value={t.failed7 + data.stuck.length + t.open_orders} sub={t.failed7 + " failed this week · " + data.stuck.length + " stuck · " + t.open_orders + " unpaid orders"} tone={t.failed7 + data.stuck.length ? "red" : ""} />
@@ -266,7 +266,7 @@ function OverviewView({ data, open }: { data: Overview; open: (id: string) => vo
       {data.stuck.length > 0 && (
         <section className="admCard admAlert">
           <h3>Movies stuck rendering for over an hour</h3>
-          <p className="admMuted">The movie worker settles these automatically. If they stay here, check HappyWan and the Railway logs.</p>
+          <p className="admMuted">The movie worker settles these automatically. If they stay here, check Higgsfield and the Railway logs.</p>
           <table className="admTable">
             <tbody>
               {data.stuck.map((s) => (
@@ -607,7 +607,7 @@ function MoviesTable({ movies, open }: { movies: Movie[]; open?: (id: string) =>
             <th>Movie</th>
             {open && <th>Account</th>}
             <th>Status</th><th>Length</th><th>Quality</th><th>Charged</th>
-            {open && <th>HappyWan cost</th>}
+            {open && <th>API cost</th>}
             <th>Created</th>
           </tr>
         </thead>
@@ -679,7 +679,7 @@ function MoviesView({ version, expired, open }: { version: number; expired: () =
           <div className="admKpis">
             <Kpi label="Movies" value={data.summary.n} />
             <Kpi label="Charged" value={usd(data.summary.charged_cents)} tone="gold" />
-            <Kpi label="HappyWan cost ≈" value={dollars(data.summary.provider_usd)} />
+            <Kpi label="API cost ≈" value={dollars(data.summary.provider_usd)} />
             <Kpi label="Margin" value={dollars(data.summary.charged_cents / 100 - data.summary.provider_usd)} />
           </div>
           <MoviesTable movies={data.movies} open={open} />

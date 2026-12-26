@@ -135,25 +135,6 @@ export const modelPages: ModelPage[] = [
     sound: false,
   }),
   page({
-    key: "omni",
-    slug: "gemini-omni",
-    maker: "Google",
-    title: "Gemini Omni Video by Google: Lifelike People and Natural Sound",
-    description:
-      "Make lifelike AI videos with Google Gemini Omni on 7Stories: realistic people, dialogue and natural sound in 15-second shots at 720p or 1080p.",
-    intro: [
-      "Gemini Omni is Google's video model for realism with sound. It is at its best with people: faces, expressions, dialogue and the natural sound around them.",
-      "Use it for scenes that should feel filmed rather than generated, such as an interview, a family dinner or a street scene.",
-    ],
-    goodFor: [
-      ["Lifelike people", "Natural faces and expressions."],
-      ["Dialogue scenes", "Conversations with matching sound."],
-      ["Documentary style", "Scenes that look like real footage."],
-    ],
-    tip: "Give each person a short description and one line of dialogue for the most natural result.",
-    sound: true,
-  }),
-  page({
     key: "pixverse",
     slug: "pixverse-v7",
     maker: "PixVerse",
@@ -178,7 +159,7 @@ export const modelPages: ModelPage[] = [
     maker: "MiniMax",
     title: "Hailuo H3 by MiniMax: AI Cartoon and Pixar-Style Videos",
     description:
-      "Create family cartoons and Pixar-style animation with MiniMax Hailuo H3 on 7Stories. 10-second shots in 480p, 720p or 1080p.",
+      "Create family cartoons and Pixar-style animation with MiniMax Hailuo H3 on 7Stories. 10-second shots in 480p or 720p.",
     intro: [
       "Hailuo H3 from MiniMax draws clean, colorful cartoons. In our tests it made the best 2D and Pixar-style animation from words alone.",
       "It is the model 7Stories suggests for bedtime stories, kids' adventures and animated birthday greetings.",
@@ -212,13 +193,13 @@ export const modelPages: ModelPage[] = [
   }),
   page({
     key: "ltx",
-    slug: "ltx-2-3",
+    slug: "ltx-2-5",
     maker: "Lightricks",
-    title: "LTX-2.3 Fast by Lightricks: Low-Cost Full HD AI Video",
+    title: "LTX-2.5 Fast by Lightricks: Low-Cost Full HD AI Video",
     description:
-      "Make Full HD AI videos for less with Lightricks LTX-2.3 Fast on 7Stories. 1080p shots up to 20 seconds, great for products and portraits.",
+      "Make Full HD AI videos for less with Lightricks LTX-2.5 Fast on 7Stories. 1080p shots up to 10 seconds, great for products and portraits.",
     intro: [
-      "LTX-2.3 Fast from Lightricks gives you 1080p at a value price. It films shots of up to 20 seconds and is especially good with products and portraits.",
+      "LTX-2.5 Fast from Lightricks gives you 1080p at a value price. It films shots of up to 10 seconds and is especially good with products and portraits.",
       "Choose it when you need Full HD on a budget, such as a set of product videos for a shop or a series of portrait shots.",
     ],
     goodFor: [
@@ -226,26 +207,7 @@ export const modelPages: ModelPage[] = [
       ["Portraits", "Close, detailed shots of a person."],
       ["Video series", "Many clips at a steady, low cost."],
     ],
-    tip: "LTX-2.3 Fast works in even lengths, so 6, 8 or 10 seconds are the natural choices.",
-    sound: false,
-  }),
-  page({
-    key: "vidu",
-    slug: "vidu-q3",
-    maker: "Shengshu",
-    title: "Vidu Q3 Turbo AI Video Generator: Budget Clips, Steady Characters",
-    description:
-      "Make budget AI videos with Shengshu Vidu Q3 Turbo on 7Stories: steady characters in 16-second shots from 480p to 1080p.",
-    intro: [
-      "Vidu Q3 Turbo from Shengshu is a budget model that keeps characters steady from shot to shot. It films up to 16 seconds at a time.",
-      "It is a sensible choice for longer drafts and short series where the same character appears again and again.",
-    ],
-    goodFor: [
-      ["Recurring characters", "The same hero across several shots."],
-      ["Drafts", "Rough cuts of a longer movie at a low price."],
-      ["Short series", "Episodes for social channels."],
-    ],
-    tip: "Describe your main character the same way in every scene to keep them consistent.",
+    tip: "LTX-2.5 Fast films shots of 6, 8 or 10 seconds, so those are the natural choices.",
     sound: false,
   }),
 ];
@@ -285,7 +247,7 @@ export const useCases: UseCase[] = [
     path: "/ai-movie-maker",
     title: "AI Movie Maker: Turn Any Idea Into a Movie With Sound",
     description:
-      "7Stories is an AI movie maker: write a few lines, add your cast and get a cinematic movie with sound. Choose from 12 video models and see the price first.",
+      "7Stories is an AI movie maker: write a few lines, add your cast and get a cinematic movie with sound. Choose from " + modelPages.length + " video models and see the price first.",
     kicker: "AI movie maker",
     h1: "Make a real movie from a few lines of text",
     lede:
@@ -301,7 +263,7 @@ export const useCases: UseCase[] = [
       {
         h2: "Choose the model that fits your story",
         body: [
-          "7Stories gives you the leading AI video models in one studio: HappyWan, Seedance 2.6, Muse Video 2, Magi 2, Kling 3, Gemini Omni, PixVerse V7, Hailuo H3 and more. If you do not know which to pick, the studio suggests one from your story.",
+          "7Stories gives you the leading AI video models in one studio: HappyWan, Seedance 2.6, Muse Video 2, Magi 2, Kling 3, PixVerse V7, Hailuo H3 and more. If you do not know which to pick, the studio suggests one from your story.",
           "You see the price of your movie before you make it, and you only pay for the movies you make. There is no subscription.",
         ],
       },

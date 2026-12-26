@@ -69,7 +69,7 @@ export async function POST(request: Request) {
     const out = JSON.parse(data.choices?.[0]?.message?.content ?? "{}");
     const model = Object.hasOwn(strengths, out.model) ? out.model : quick;
     // A model that can't make this length leaves the movie on HappyWan.
-    const fits = !videoModels[model].fal || length <= videoModels[model].max;
+    const fits = !videoModels[model].textOnly || length <= videoModels[model].max;
     return NextResponse.json({
       model: fits ? model : "happywan",
       reason: fits && model !== "happywan" ? String(out.reason ?? "").slice(0, 140) : "",

@@ -42,11 +42,11 @@ export interface GenerateInput {
   style?: string;
   /** Output format. Defaults to story. */
   format?: "story" | "book" | "poem" | "letter";
-  /** Video model key (FAL). Defaults to Veo 3. */
+  /** Video model key (see rates.ts). Defaults to HappyWan. */
   videoModel?: string;
   /** LLM model key (OpenAI-compatible). Defaults to gpt-4o-mini. */
   model?: string;
-  /** Image model key (FAL). */
+  /** Image model key. */
   imageModel?: string;
   /** Reference image URLs/data URLs used as visual input for generation. */
   referenceImages?: string[];
@@ -264,12 +264,7 @@ export async function generateStory(
       style: input.style ?? "cinematic",
       title: story.title,
       hook: story.hook,
-      videoModel: input.videoModel,
-      imageModel: input.imageModel,
-      referenceImages: input.referenceImages,
       aspectRatio: input.aspectRatio,
-      duration: input.duration, brief: input.facts, resolution: input.resolution,
-      seed: input.seed,
     });
     story.assets = assets;
   }

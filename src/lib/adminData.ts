@@ -32,7 +32,7 @@ export async function overview() {
   (select count(*)::int from seven.renders where cost=0 and task is not null and created_at>now()-interval '7 days') as failed7,
   (select count(*)::int from seven.renders where cost is null) as rendering,
   (select coalesce(sum(cost),0)::int from seven.renders where cost>0) as charged_cents,
-  (select coalesce(sum(coalesce((payload->>'motion')::numeric,0)+coalesce((payload->>'spent')::numeric,0)),0)::float
+  (select coalesce(sum(coalesce((payload->>'apiCost')::numeric,(payload->>'motion')::numeric,0)+coalesce((payload->>'spent')::numeric,0)),0)::float
      from seven.renders where cost>0) as provider_usd,
   (select coalesce(sum(credits),0)::float*0.05 from seven.profiles) as balances_usd`),
       pool.query(`select d::date::text as day,
@@ -178,7 +178,7 @@ export async function movies(params: URLSearchParams, all = false) {
       `select r.id,r.cost,r.held,r.created_at,p.email,p.id as user_id,
   r.payload->'story'->>'title' as title,(r.payload->>'total')::int as seconds,
   r.payload->>'resolution' as resolution,r.payload->>'model' as model,r.payload->>'previous' as previous,
-  (coalesce((r.payload->>'motion')::numeric,0)+coalesce((r.payload->>'spent')::numeric,0))::float as provider_usd
+  (coalesce((r.payload->>'apiCost')::numeric,(r.payload->>'motion')::numeric,0)+coalesce((r.payload->>'spent')::numeric,0))::float as provider_usd
   ${movieWhere(q, status)} order by r.created_at desc ${
     all ? "limit 10000" : `limit ${PAGE + 1} offset ${n * PAGE}`
   }`,
@@ -186,7 +186,7 @@ export async function movies(params: URLSearchParams, all = false) {
     ),
     pool.query(
       `select count(*)::int as n,coalesce(sum(r.cost) filter(where r.cost>0),0)::int as charged_cents,
-  coalesce(sum(coalesce((r.payload->>'motion')::numeric,0)+coalesce((r.payload->>'spent')::numeric,0)) filter(where r.cost>0),0)::float as provider_usd
+  coalesce(sum(coalesce((r.payload->>'apiCost')::numeric,(r.payload->>'motion')::numeric,0)+coalesce((r.payload->>'spent')::numeric,0)) filter(where r.cost>0),0)::float as provider_usd
   ${movieWhere(q, status)}`,
       [q],
     ),

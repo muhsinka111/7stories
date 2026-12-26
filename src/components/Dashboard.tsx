@@ -966,7 +966,7 @@ function CreateStory({ onSaved }: { onSaved: (s: SavedStory) => void }) {
           data.error === "config_missing"
             ? "Story engine isn't configured yet (OPENAI_API_KEY missing)."
             : data.error === "media_config_missing"
-              ? data.message || "Image/video needs FAL_KEY in .env.local."
+              ? data.message || "Images and movies are not available right now."
               : data.message || "Generation failed.",
         );
       }

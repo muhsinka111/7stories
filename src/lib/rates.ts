@@ -1,9 +1,7 @@
-// USD per generated second at 480p, 720p and 1080p (null: not offered).
-// HappyWan runs on its own API (Singapore region):
-// https://www.alibabacloud.com/help/en/model-studio/happywan
-// https://www.alibabacloud.com/help/en/model-studio/happywan-prime
-// Every other model runs on fal.ai, with audio where the model makes it:
-// https://fal.ai/models/<endpoint>
+// The price base of every model: USD per generated second at 480p, 720p and
+// 1080p (null: not offered). `cents` below turns it into the customer's price.
+// Every model runs on the Higgsfield API. Its endpoints and what it charges us
+// are in higgsfield.ts.
 export type VideoModel = {
   label: string;
   // The engine's own name, shown under the label.
@@ -20,7 +18,9 @@ export type VideoModel = {
   even?: boolean;
   // What the model is best at, for the picker and the landing page.
   best?: string;
-  fal?: string;
+  // Makes each shot from words alone. Photos, sound, a starting frame and
+  // continuing a movie need HappyWan.
+  textOnly?: boolean;
 };
 export const videoModels: Record<string, VideoModel> = {
   happywan: {
@@ -45,14 +45,12 @@ export const videoModels: Record<string, VideoModel> = {
     label: "Seedance 2.6",
     note: "ByteDance · newest · 30s shots",
     best: "Top cinematic quality with sound and lip-synced speech",
-    // fal bills tokens: (height x width x seconds x 24) / 1024, $0.0234 per
-    // 1,000 at 720p and $0.0256 at 1080p (16:9).
     rates: [null, 0.50544, 1.24416],
     min: 4,
     max: 120,
     clip: 30,
     shotMin: 4,
-    fal: "bytedance/seedance-2.6/text-to-video",
+    textOnly: true,
   },
   muse: {
     label: "Muse Video 2",
@@ -64,7 +62,7 @@ export const videoModels: Record<string, VideoModel> = {
     max: 120,
     clip: 30,
     shotMin: 4,
-    fal: "meta/muse-video-2/text-to-video",
+    textOnly: true,
   },
   magi: {
     label: "Magi 2",
@@ -76,7 +74,7 @@ export const videoModels: Record<string, VideoModel> = {
     max: 120,
     clip: 30,
     shotMin: 4,
-    fal: "sand-ai/magi-2/text-to-video",
+    textOnly: true,
   },
   seedance: {
     label: "Seedance 2.0",
@@ -87,7 +85,7 @@ export const videoModels: Record<string, VideoModel> = {
     max: 120,
     clip: 15,
     shotMin: 4,
-    fal: "bytedance/seedance-2.0/text-to-video",
+    textOnly: true,
   },
   kling: {
     label: "Kling 3",
@@ -98,19 +96,7 @@ export const videoModels: Record<string, VideoModel> = {
     max: 120,
     clip: 15,
     shotMin: 3,
-    fal: "fal-ai/kling-video/v3/standard/text-to-video",
-  },
-  omni: {
-    label: "Gemini Omni",
-    maker: "Google",
-    note: "Realism with sound · 15s shots",
-    best: "Lifelike people, dialogue and natural sound",
-    rates: [null, 0.0819, 0.1229],
-    min: 3,
-    max: 120,
-    clip: 15,
-    shotMin: 3,
-    fal: "google/gemini-omni-flash/v1.2/text-to-video",
+    textOnly: true,
   },
   pixverse: {
     label: "PixVerse V7",
@@ -121,17 +107,18 @@ export const videoModels: Record<string, VideoModel> = {
     max: 120,
     clip: 60,
     shotMin: 3,
-    fal: "pixverse/v7/text-to-video",
+    textOnly: true,
   },
   hailuo: {
     label: "Hailuo H3",
     note: "MiniMax · cartoons · 10s shots",
     best: "Family cartoons and Pixar-style animation",
-    rates: [0.05, 0.08, 0.16],
-    min: 2,
+    rates: [0.05, 0.08, null],
+    min: 4,
     max: 120,
     clip: 10,
-    fal: "minimax/h3-max/text-to-video",
+    shotMin: 4,
+    textOnly: true,
   },
   grok: {
     label: "Grok Imagine",
@@ -141,29 +128,20 @@ export const videoModels: Record<string, VideoModel> = {
     min: 2,
     max: 120,
     clip: 10,
-    fal: "xai/grok-imagine-video/text-to-video",
+    textOnly: true,
   },
   ltx: {
-    label: "LTX-2.3 Fast",
-    note: "Lightricks · Full HD value · 20s shots",
+    label: "LTX-2.5 Fast",
+    note: "Lightricks · Full HD value · 10s shots",
     best: "Low-cost Full HD scenes, products and portraits",
     rates: [null, null, 0.06],
     min: 6,
     max: 120,
-    clip: 20,
+    // Shots of 6, 8 or 10 seconds.
+    clip: 10,
     shotMin: 6,
     even: true,
-    fal: "fal-ai/ltx-2.3/text-to-video/fast",
-  },
-  vidu: {
-    label: "Vidu Q3 Turbo",
-    note: "Shengshu · budget · 16s shots",
-    best: "Budget clips with steady characters",
-    rates: [0.035, 0.077, 0.077],
-    min: 2,
-    max: 120,
-    clip: 16,
-    fal: "fal-ai/vidu/q3/text-to-video/turbo",
+    textOnly: true,
   },
 };
 // The models customers can choose: every model above.
@@ -183,9 +161,7 @@ export function namedModel(text: string) {
     [/\bpix ?verse\b/i, "pixverse"],
     [/\b(hailuo|minimax)\b/i, "hailuo"],
     [/\bgrok\b/i, "grok"],
-    [/\b(gemini( omni)?|veo)\b/i, "omni"],
     [/\b(ltx|lightricks)\b/i, "ltx"],
-    [/\bvidu\b/i, "vidu"],
     [/\bhappy ?wan (pro|prime)\b/i, "happywan-prime"],
     [/\bhappy ?wan\b/i, "happywan"],
   ];
@@ -209,7 +185,7 @@ export function suggestModel(text: string): string | undefined {
 export function astraPick(text: string, length: number, media: boolean) {
   const fits = (k: string | undefined, anyLength: boolean): k is string =>
     !!k &&
-    (!videoModels[k].fal ||
+    (!videoModels[k].textOnly ||
       ((anyLength || length <= videoModels[k].max) && !media));
   const named = namedModel(text),
     guess = suggestModel(text);
@@ -225,7 +201,7 @@ export const explainer = (text: string) =>
   /\b(anatomy|anatomical|organs?|human body|inside (the|your|a|my) body|medical|surgery|surgical|biology|microscopic|magnified|blood ?cells?|red blood|bloodstream|arter(y|ies)|veins?|ventricles?|aortic|digestive|digestion|intestines?|colon|esophagus|stomach|vocal cords?|lungs?|kidneys?|liver|bacteria|virus(es)?|dna|molecules?|neurons?|3d render(ed|ing)?|cgi|scientific|science explainer)\b/i.test(
     text,
   );
-// Lengths of the clips a fal model makes for a movie of this length.
+// Lengths of the shots a text-only model makes for a movie of this length.
 export function clips(total: number, model: string) {
   const m = videoModels[model];
   // Models that only make even lengths get even shots, split in 2s steps.
@@ -250,7 +226,7 @@ export function shotLength(seconds: number, model: string) {
 }
 // Seconds a model renders and bills for a movie of this length.
 export function billedSeconds(total: number, model: string) {
-  if (!videoModels[model]?.fal) return total;
+  if (!videoModels[model]?.textOnly) return total;
   return splitTime(total)
     .flatMap((n) => clips(n, model))
     .reduce((a, n) => a + shotLength(n, model), 0);

@@ -493,9 +493,7 @@ export function storyCategory(id?: string): import("./categories").CategoryKey {
 export const filmModels: Record<string, string> = {
   quake: "kling",
   flight: "seedance",
-  mic: "omni",
   rap: "seedance",
-  premiere: "omni",
   morning: "hailuo",
   sleepyhead: "hailuo",
   footsteps: "hailuo",
@@ -513,8 +511,6 @@ export const filmModels: Record<string, string> = {
   "4": "ltx",
   "5": "ltx",
   spring: "ltx",
-  "1": "vidu",
-  "2": "vidu",
   "3": "grok",
   reveal: "grok",
   reboot: "seedance",
@@ -534,12 +530,6 @@ export const filmModels: Record<string, string> = {
   closed: "kling",
   masquerade: "kling",
   encore: "kling",
-  reunion: "omni",
-  getaway: "omni",
-  keepsake: "omni",
-  crossroads: "omni",
-  summer: "omni",
-  picnic: "omni",
 };
 // Samples 7stories rendered itself with Movie (HappyWan).
 export const madeWithMovie = ["sleigh", "vows", "coast", "dawn", "dragon"];

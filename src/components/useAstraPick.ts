@@ -38,7 +38,7 @@ export function useAstraPick(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, active]);
   const m = read?.key === key ? videoModels[read.model] : undefined;
-  return m && (!m.fal || length <= m.max)
+  return m && (!m.textOnly || length <= m.max)
     ? { model: read!.model, reason: read!.reason }
     : { model: quick, reason: "" };
 }

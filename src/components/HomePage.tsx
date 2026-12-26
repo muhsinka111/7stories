@@ -13,12 +13,10 @@ const brands: Record<string, [string, string]> = {
   muse: ["meta", "#0a84ff"],
   magi: ["magi", "#f0a24a"],
   kling: ["kling", "#16d39a"],
-  omni: ["gemini", "#8b7cf6"],
   pixverse: ["pixverse", "#b45cff"],
   hailuo: ["hailuo", "#ff4f7b"],
   grok: ["grok", "#d9dde3"],
   ltx: ["lightricks", "#ff7a45"],
-  vidu: ["vidu", "#17c3f2"],
 };
 // Every model customers can choose, with the regular price of a 10-second movie
 // at each quality it offers. HappyWan Prime is left out: it films the same as HappyWan, faster.

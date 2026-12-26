@@ -3,7 +3,7 @@
 ## Prerequisites
 1. A Railway account + a paid/supported plan with **Private Networking** (so the Next.js app can read the service's own domain).
 2. The repo pushed to GitHub (Railway deploys from a git repo, not a zip).
-3. The three keys below, added as **service variables** in Railway.
+3. The keys below, added as **service variables** in Railway.
 
 ## Required variables (Railway → your service → Variables)
 | Variable | Why |
@@ -11,6 +11,7 @@
 | `OPENAI_API_KEY` | Required. Any OpenAI-compatible key (OpenAI, OpenRouter, Together, Groq…). Powers `/api/generate`. |
 | `OPENAI_BASE_URL` | Optional. Defaults to OpenAI. Set `https://openrouter.ai/api/v1` to use OpenRouter. |
 | `OPENAI_MODEL` | Optional. Defaults to `gpt-4o-mini`. |
+| `HF_KEY` | Required for movies. The Higgsfield API key as `key id:key secret` (console.higgsfield.ai → API Keys). Every video model runs on it. The log line "Higgsfield check" after a start shows whether it works. |
 | `SUPABASE_URL` | Optional. Enables waitlist persistence. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Optional. Enables waitlist persistence (keep private, server-side only). |
 
