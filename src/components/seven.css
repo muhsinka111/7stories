@@ -374,3 +374,26 @@
   .sxGoodFor { grid-template-columns: repeat(3, 1fr); }
   .sxFootTop { grid-template-columns: 2fr repeat(5, 1fr); }
 }
+
+/* Announcement bar above the header, and the New badge on model cards */
+.sxNews {
+  display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 14px;
+  font-size: 13px; line-height: 1.35; color: var(--sx-ink); text-align: center;
+  background: linear-gradient(90deg, rgba(168, 116, 58, 0.28), rgba(246, 219, 157, 0.16), rgba(168, 116, 58, 0.28));
+  border-bottom: 1px solid var(--sx-line);
+}
+.sxNews b { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--sx-grad); color: #1c1309; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.sxNews em { flex: none; font-style: normal; font-weight: 700; color: var(--sx-gold-hi); }
+.sxNews:hover em { text-decoration: underline; }
+@media (max-width: 640px) { .sxNews em { display: none; } .sxNews { font-size: 12px; } }
+.sxNew {
+  position: absolute; z-index: 2; top: 8px; left: 8px; padding: 3px 9px; border-radius: 999px;
+  font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  background: var(--brand); color: #0b0906; box-shadow: 0 4px 14px -4px var(--brand);
+}
+/* Four facts under the hero fit on one line on phones too */
+@media (max-width: 640px) {
+  .sxFacts { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 14px; }
+  .sxFacts li { font-size: 11px; }
+  .sxFacts b { font-size: 19px; }
+}

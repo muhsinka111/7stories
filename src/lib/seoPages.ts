@@ -40,6 +40,63 @@ export const modelPages: ModelPage[] = [
     sound: true,
   }),
   page({
+    key: "kling45",
+    slug: "kling-4-5-preview",
+    maker: "Kuaishou",
+    title: "Kling 4.5 Preview AI Video Generator: 45-Second Scenes in One Take",
+    description:
+      "Make movies with Kling 4.5 Preview by Kuaishou on 7Stories: scenes of up to 45 seconds in one take, in 480p or 1080p, with music and sound. See the price before you make it.",
+    intro: [
+      "Kling 4.5 Preview is the newest Kling model. It films a whole scene of up to 45 seconds in a single take, so the action, camera moves and cuts flow together instead of being stitched from short clips.",
+      "Choose it for scenes with a clear chain of events, fast action or a long camera move. Kling adds music and sound to the scene itself.",
+    ],
+    goodFor: [
+      ["Long scenes", "Up to 45 seconds of one continuous scene."],
+      ["Action", "Fights, chases and fast camera moves that stay coherent."],
+      ["Cause and effect", "Events that follow each other the way they would in real life."],
+    ],
+    tip: "Describe the scene from start to finish in order, including where the camera moves or cuts.",
+    sound: true,
+  }),
+  page({
+    key: "wan3",
+    slug: "wan-3",
+    maker: "Alibaba",
+    title: "Wan 3.0 AI Video Generator: 30-Second Scenes With Sound",
+    description:
+      "Make movies with Alibaba Wan 3.0 on 7Stories: 30-second scenes with sound in 480p, 720p or 1080p, at the lowest price per second on the site.",
+    intro: [
+      "Wan 3.0 is Alibaba's newest video model. It films scenes of up to 30 seconds with sound and dialogue, in up to 1080p.",
+      "It is the best value on 7Stories: choose it when you want longer scenes with sound without a big budget.",
+    ],
+    goodFor: [
+      ["Story scenes", "30-second scenes with dialogue and sound."],
+      ["Social videos", "Low-cost clips in any frame, tall or wide."],
+      ["Drafts", "Try an idea in 480p before making it in 1080p."],
+    ],
+    tip: "Put spoken lines in quotes and say who speaks them.",
+    sound: true,
+  }),
+  page({
+    key: "cinema",
+    slug: "cinema-studio-4",
+    maker: "Higgsfield",
+    title: "Cinema Studio 4.0 by Higgsfield: Film-Look AI Video",
+    description:
+      "Make film-look scenes with Higgsfield Cinema Studio 4.0 on 7Stories: real camera moves, lenses, lighting and eras, 30-second shots with sound in 480p or 720p.",
+    intro: [
+      "Cinema Studio 4.0 is Higgsfield's own film model. It directs each shot for you, choosing the camera move, lens, lighting, color and era that suit the scene.",
+      "Choose it when the look matters most: a noir scene on 35mm film, an 80s music video or an epic drone shot.",
+    ],
+    goodFor: [
+      ["Film looks", "Scenes that look shot on a real camera and lens."],
+      ["Period pieces", "Stories set in the 60s, 80s, 90s or today."],
+      ["Trailers", "Dramatic shots with strong camera moves and sound."],
+    ],
+    tip: "Name the genre, era and camera move you want, such as a 1980s noir with a slow dolly in.",
+    sound: true,
+  }),
+  page({
     key: "seedance26",
     slug: "seedance-2-6",
     maker: "ByteDance",

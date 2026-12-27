@@ -25,6 +25,11 @@ const prices: Record<string, (number | null)[]> = {
   hailuo: [0.04, 0.06, null],
   grok: [0.08, 0.14, null],
   ltx: [null, null, 0.13],
+  // Higgsfield's price list gives the 480p price; the others are estimates
+  // until the price check below shows the real ones.
+  kling45: [0.049, null, 0.147],
+  wan3: [0.0375, 0.075, 0.15],
+  cinema: [0.2057, 0.4114, null],
 };
 export const hfCost = (model: string, resolution: string, seconds: number) =>
   (prices[model]?.[qualities.indexOf(resolution)] ?? 0) *
@@ -197,6 +202,40 @@ export function shotClip(
           duration,
           resolution: o.resolution,
           aspect_ratio: frame(["16:9", "4:3", "1:1", "3:4", "9:16"]),
+        },
+      };
+    case "kling45":
+      // Kling 4.5 Preview has no sound setting; Kling adds music and sound itself.
+      return {
+        path: "kling-video/v4.5-preview/text-to-video",
+        input: {
+          prompt,
+          duration,
+          resolution: o.resolution === "480p" ? "480p" : "1080p",
+          aspect_ratio: any,
+        },
+      };
+    case "wan3":
+      return {
+        path: "alibaba/wan-3.0/text-to-video",
+        input: {
+          prompt,
+          duration,
+          resolution: o.resolution,
+          aspect_ratio: frame(["16:9", "4:3", "1:1", "3:4", "9:16"]),
+          generate_audio: true,
+        },
+      };
+    case "cinema":
+      // Genre, era, lens and camera are left out, so its director picks them.
+      return {
+        path: "higgsfield/cinema-studio/4.0",
+        input: {
+          prompt,
+          duration,
+          resolution: o.resolution === "480p" ? "480p" : "720p",
+          aspect_ratio: any,
+          generate_audio: true,
         },
       };
     case "ltx":
@@ -382,7 +421,10 @@ export async function checkModels() {
       name +
         " " +
         (await ask("estimate/" + clip.path, clip.input).then(
-          (r) => "$" + (Number(r.usd) / 10).toFixed(4) + "/s",
+          (r) =>
+            Number.isFinite(Number(r.usd))
+              ? "$" + (Number(r.usd) / 10).toFixed(4) + "/s"
+              : "answer " + JSON.stringify(r).slice(0, 160),
           () => (refused++, "REFUSED"),
         )),
     );

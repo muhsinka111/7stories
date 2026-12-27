@@ -22,6 +22,12 @@ export const promptGuide: Record<string, string> = {
     "Write one flowing paragraph in the present tense: the main action first, then movement and gestures, the look of characters and objects, the background, the camera angle and move, lighting and color. Be literal and precise, and describe the sound.",
   hailuo:
     "Describe the subject, action and setting, then the camera with bracketed moves such as [Push in], [Pan left], [Tracking shot], then lighting and mood.",
+  kling45:
+    "Write it as one continuous scene: the subject and its action from start to finish, then the camera moves and cuts in order, lighting and mood. Put spoken lines in quotes with who says them, and name the music and sounds.",
+  wan3:
+    "Write a timed shooting script: subject, action, camera motion, lighting, ambience and exact spoken words in quotes.",
+  cinema:
+    "Write it like a film scene: who is in frame and what they do, the setting, the camera angle and move, the lens look, lighting and color, and the era and genre. Put spoken lines in quotes and describe the sound.",
   grok: "Write two or three clear sentences: subject and action, setting and light, camera move. Describe the sound.",
 };
 

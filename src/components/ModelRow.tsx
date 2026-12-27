@@ -14,6 +14,8 @@ export type ModelCardData = {
   // Price of a 10-second movie at each quality the model offers, e.g. ["720p", "$4.04"].
   prices: [string, string][];
   sample?: ModelSample;
+  // Just added to the site.
+  fresh?: boolean;
 };
 const make = (key: string) => "/dashboard?create=video&videoModel=" + key;
 
@@ -59,6 +61,7 @@ function ModelCard({ m, open }: { m: ModelCardData; open: (m: ModelCardData) => 
           open(m);
         }}
       >
+        {m.fresh && <i className="sxNew">New</i>}
         {m.sample ? (
           <>
             <img src={m.sample.thumb} alt="" loading="lazy" decoding="async" />

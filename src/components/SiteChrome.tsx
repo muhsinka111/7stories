@@ -2,14 +2,30 @@ import "@fontsource/fraunces/600.css";
 import "@fontsource/fraunces/700.css";
 import "./seven.css";
 
+import { videoModels } from "@/lib/rates";
+
+// The models just added, named in the bar above the header.
+const fresh = Object.values(videoModels).filter((m) => m.fresh).map((m) => m.label);
+const list = (names: string[]) =>
+  names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names.at(-1);
+
 export function SiteHeader() {
   return (
+    <>
+    {fresh.length > 0 && (
+      <a className="sxNews" href="/#models">
+        <b>New</b>
+        <span>{list(fresh)} are here.</span>
+        <em>See the models →</em>
+      </a>
+    )}
     <header className="sxTop">
       <a className="sxBrand" href="/" aria-label="7Stories home">
         <img src="/logo.svg" width="124" height="34" alt="7Stories" />
       </a>
       <nav className="sxNav">
         <a href="/#rows">Films</a>
+        <a href="/models">Models</a>
         <a href="/#how">How it works</a>
         <a href="/tutorials/first-movie">Tutorial</a>
         <a href="/credits">Pricing</a>
@@ -20,6 +36,7 @@ export function SiteHeader() {
         <a className="sxBtn sxBtnSm" href="/dashboard?create=video">Make a movie</a>
       </div>
     </header>
+    </>
   );
 }
 export function SiteFooter() {

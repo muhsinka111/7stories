@@ -17,12 +17,17 @@ const brands: Record<string, [string, string]> = {
   hailuo: ["hailuo", "#ff4f7b"],
   grok: ["grok", "#d9dde3"],
   ltx: ["lightricks", "#ff7a45"],
+  kling45: ["kling", "#16d39a"],
+  wan3: ["wan", "#8a6cff"],
+  cinema: ["higgsfield", "#c6f432"],
 };
 // Every model customers can choose, with the regular price of a 10-second movie
 // at each quality it offers. HappyWan Prime is left out: it films the same as HappyWan, faster.
+// Models just added come first, marked New.
 export function modelCards(samples: Record<string, ModelSample>): ModelCardData[] {
   return Object.entries(videoModels)
     .filter(([key]) => key !== "happywan-prime")
+    .sort(([, a], [, b]) => Number(!!b.fresh) - Number(!!a.fresh))
     .map(([key, m]) => ({
       key,
       label: m.label,
@@ -34,6 +39,7 @@ export function modelCards(samples: Record<string, ModelSample>): ModelCardData[
       logo: "/models/" + (brands[key]?.[0] ?? "7stories") + ".svg",
       color: brands[key]?.[1] ?? "#e6c27a",
       sample: samples[key],
+      fresh: m.fresh,
     }));
 }
 
@@ -61,6 +67,7 @@ export default function HomePage({ films, samples = {} }: { films: SiteMovie[]; 
       .map((f) => ({ ...f, video: f.preview || f.video, poster: f.thumb || f.poster })),
   ].map(({ id, title, genre, path, video, poster }) => ({ id, title, genre, path, video, poster }));
   const first = rows.slice(0, 3), rest = rows.slice(3);
+  const models = modelCards(samples);
   return (
     <main className="sx">
       <SiteHeader />
@@ -78,12 +85,14 @@ export default function HomePage({ films, samples = {} }: { films: SiteMovie[]; 
             <a className="sxGhost sxBtnLg" href="#rows">Watch films</a>
           </div>
           <ul className="sxFacts">
+            <li><b>{models.length}</b> top AI models</li>
             <li><b>45s</b> scenes in one take</li>
             <li><b>1080p</b> with sound</li>
             <li><b>Any</b> style or genre</li>
           </ul>
         </div>
       </section>
+      <ModelRow models={models} />
       <nav className="sxChips" aria-label="Categories">
         {rows.map((r) => (
           <a key={r.id} href={"#row-" + r.id}>{r.title}</a>
@@ -93,7 +102,6 @@ export default function HomePage({ films, samples = {} }: { films: SiteMovie[]; 
         {!films.length && <p className="sxEmpty">New films are being prepared. Check back in a few minutes.</p>}
         {first.map((r) => <FilmRow key={r.id} {...r} />)}
       </div>
-      <ModelRow models={modelCards(samples)} />
       {films.length > 0 && (
         <Cta title="Your story could be next." text="Every film here started as a few lines of text. Yours can be on screen in minutes." />
       )}
