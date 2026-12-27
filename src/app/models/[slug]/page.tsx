@@ -33,7 +33,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 const logos: Record<string, string> = {
   happywan: "alibabacloud", seedance26: "bytedance", seedance: "bytedance", muse: "meta",
   magi: "magi", kling: "kling", pixverse: "pixverse", hailuo: "hailuo",
-  grok: "grok", ltx: "lightricks",
+  grok: "grok", ltx: "lightricks", kling45: "kling", wan3: "wan", cinema: "higgsfield",
 };
 const lengths = [5, 10, 30, 60];
 

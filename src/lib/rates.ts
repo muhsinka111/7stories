@@ -21,6 +21,8 @@ export type VideoModel = {
   // Makes each shot from words alone. Photos, sound, a starting frame and
   // continuing a movie need HappyWan.
   textOnly?: boolean;
+  // Just added: the home page shows these first with a "New" badge.
+  fresh?: boolean;
 };
 export const videoModels: Record<string, VideoModel> = {
   happywan: {
@@ -40,6 +42,48 @@ export const videoModels: Record<string, VideoModel> = {
     rates: [0.068, 0.14, 0.28],
     min: 2,
     max: 600,
+  },
+  kling45: {
+    label: "Kling 4.5 Preview",
+    maker: "Kuaishou",
+    note: "Kuaishou · newest · 45s shots",
+    best: "45-second scenes in one take, with music and sound",
+    // Higgsfield lists 480p; 1080p is our estimate until its price check confirms it.
+    rates: [0.049, null, 0.147],
+    min: 3,
+    max: 120,
+    clip: 45,
+    shotMin: 3,
+    textOnly: true,
+    fresh: true,
+  },
+  wan3: {
+    label: "Wan 3.0",
+    maker: "Alibaba",
+    note: "Alibaba · with sound · 30s shots",
+    best: "30-second scenes with sound at the lowest price",
+    // Higgsfield lists 480p; 720p and 1080p are our estimate until its price check confirms them.
+    rates: [0.0375, 0.075, 0.15],
+    min: 2,
+    max: 120,
+    clip: 30,
+    shotMin: 2,
+    textOnly: true,
+    fresh: true,
+  },
+  cinema: {
+    label: "Cinema Studio 4.0",
+    maker: "Higgsfield",
+    note: "Higgsfield · film look · 30s shots",
+    best: "Film-look scenes with real camera moves, lenses and eras",
+    // Higgsfield lists 480p; 720p is our estimate until its price check confirms it.
+    rates: [0.2057, 0.4114, null],
+    min: 4,
+    max: 120,
+    clip: 30,
+    shotMin: 4,
+    textOnly: true,
+    fresh: true,
   },
   seedance26: {
     label: "Seedance 2.6",
@@ -154,6 +198,9 @@ export const videoRates = Object.fromEntries(
 export function namedModel(text: string) {
   const names: [RegExp, string][] = [
     [/\bseedance 2\.6\b/i, "seedance26"],
+    [/\bkling 4\.5\b/i, "kling45"],
+    [/\bwan ?3(\.0)?\b/i, "wan3"],
+    [/\bcinema studio\b/i, "cinema"],
     [/\bseedance\b/i, "seedance"],
     [/\bmuse( video)?\b/i, "muse"],
     [/\bmagi\b/i, "magi"],

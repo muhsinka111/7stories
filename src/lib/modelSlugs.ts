@@ -2,6 +2,9 @@
 // the model cards (client side) can link to them without loading the page copy.
 export const modelSlugs: Record<string, string> = {
   happywan: "happywan",
+  kling45: "kling-4-5-preview",
+  wan3: "wan-3",
+  cinema: "cinema-studio-4",
   seedance26: "seedance-2-6",
   muse: "muse-video-2",
   magi: "magi-2",

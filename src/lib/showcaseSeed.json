@@ -792,5 +792,47 @@
   "kind": "short",
   "sort": 0,
   "tags": []
+ },
+ {
+  "slug": "kling-4-5-preview-45s-scene",
+  "title": "Kling 4.5 Preview sample",
+  "genre": "Model sample",
+  "collection": "model:kling45",
+  "description": "A 45-second scene in one generation, made with Kling 4.5 Preview, from Kling AI's Kling 4.5 Preview page.",
+  "source_url": "https://kling.ai/feature/kling-4-5-preview",
+  "media_url": "https://s16-kling.kling.ai/bs2/upload-ylab-stunt-sgp/cms-material/1797242317/EkO2jtSnPR/kling_20261212_%E8%A7%86%E9%A2%91_%E7%94%9F%E6%88%90%E4%B8%80%E6%94%AF45%E7%A7%92_.mp4?x-kcdn-pid=112372",
+  "start": 0,
+  "seconds": null,
+  "kind": "short",
+  "sort": 0,
+  "tags": []
+ },
+ {
+  "slug": "wan-3-launch",
+  "title": "Wan 3.0 sample",
+  "genre": "Model sample",
+  "collection": "model:wan3",
+  "description": "Alibaba Cloud's launch film made with Wan 3.0.",
+  "source_url": "https://www.alibabacloud.com/blog/wan3-0-30-second-ai-video-generation-from-any-input_603452",
+  "media_url": "https://cloud.video.taobao.com/vod/BydC9r1JYz-TR6hjFnN4OiiRZT8J3vJgEnSU1j0TSMk.mp4",
+  "start": 0,
+  "seconds": null,
+  "kind": "short",
+  "sort": 0,
+  "tags": []
+ },
+ {
+  "slug": "cinema-studio-4-1980s-club",
+  "title": "Cinema Studio 4.0 sample",
+  "genre": "Model sample",
+  "collection": "model:cinema",
+  "description": "A nightclub dance scene set in the 1980s, made with Cinema Studio 4.0, from Higgsfield's launch post.",
+  "source_url": "https://higgsfield.ai/blog/cinema-studio-4-0",
+  "media_url": "https://cdn.sanity.io/files/s479xw3z/production/482981df3d3a293428681dcf15d0501ec94d822b.mp4",
+  "start": 0,
+  "seconds": null,
+  "kind": "short",
+  "sort": 0,
+  "tags": []
  }
 ]
