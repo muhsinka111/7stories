@@ -25,11 +25,10 @@ const prices: Record<string, (number | null)[]> = {
   hailuo: [0.04, 0.06, null],
   grok: [0.08, 0.14, null],
   ltx: [null, null, 0.13],
-  // Higgsfield's price list gives the 480p price; the others are estimates
-  // until the price check below shows the real ones.
-  kling45: [0.049, null, 0.147],
+  kling45: [0.049, null, 0.197],
   wan3: [0.0375, 0.075, 0.15],
-  cinema: [0.2057, 0.4114, null],
+  // Billed by picture size: 720p has 2.25 times the pixels of 480p.
+  cinema: [0.2057, 0.4628, null],
 };
 export const hfCost = (model: string, resolution: string, seconds: number) =>
   (prices[model]?.[qualities.indexOf(resolution)] ?? 0) *
@@ -424,7 +423,7 @@ export async function checkModels() {
           (r) =>
             Number.isFinite(Number(r.usd))
               ? "$" + (Number(r.usd) / 10).toFixed(4) + "/s"
-              : "answer " + JSON.stringify(r).slice(0, 160),
+              : "answer " + String(r.pricing_description ?? JSON.stringify(r)).slice(0, 600),
           () => (refused++, "REFUSED"),
         )),
     );

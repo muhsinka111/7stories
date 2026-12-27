@@ -48,8 +48,8 @@ export const videoModels: Record<string, VideoModel> = {
     maker: "Kuaishou",
     note: "Kuaishou · newest · 45s shots",
     best: "45-second scenes in one take, with music and sound",
-    // Higgsfield lists 480p; 1080p is our estimate until its price check confirms it.
-    rates: [0.049, null, 0.147],
+    // Higgsfield's price check: 480p draft $0.049/s, 1080p $0.197/s.
+    rates: [0.049, null, 0.197],
     min: 3,
     max: 120,
     clip: 45,
@@ -62,7 +62,7 @@ export const videoModels: Record<string, VideoModel> = {
     maker: "Alibaba",
     note: "Alibaba · with sound · 30s shots",
     best: "30-second scenes with sound at the lowest price",
-    // Higgsfield lists 480p; 720p and 1080p are our estimate until its price check confirms them.
+    // Higgsfield's price check: 480p $0.0375/s, 720p $0.075/s, 1080p $0.15/s.
     rates: [0.0375, 0.075, 0.15],
     min: 2,
     max: 120,
@@ -76,8 +76,9 @@ export const videoModels: Record<string, VideoModel> = {
     maker: "Higgsfield",
     note: "Higgsfield · film look · 30s shots",
     best: "Film-look scenes with real camera moves, lenses and eras",
-    // Higgsfield lists 480p; 720p is our estimate until its price check confirms it.
-    rates: [0.2057, 0.4114, null],
+    // Higgsfield bills by picture size: $0.2057/s at 480p, so 720p (2.25 times
+    // the pixels) is about $0.4628/s.
+    rates: [0.2057, 0.4628, null],
     min: 4,
     max: 120,
     clip: 30,
